@@ -4,6 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 remote="${1:-origin}"
-commit=$(git subtree split --prefix site HEAD)
+# One fresh commit with only the site, so no history goes along.
+commit=$(git commit-tree "HEAD:site" -m "Website")
 git push --force "$remote" "$commit:refs/heads/gh-pages"
 echo "Published $commit to $remote/gh-pages."
