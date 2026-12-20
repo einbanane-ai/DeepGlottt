@@ -80,6 +80,15 @@ export function MicButton({
     if (timer.current) clearTimeout(timer.current)
     recorder.current?.stream.getTracks().forEach(track => track.stop())
   }, [])
+  // A lean install leaves speech recognition out (DEEPGLOTTT_SPEECH=0): no microphone then.
+  const [installed, setInstalled] = useState(true)
+  useEffect(() => {
+    let live = true
+    void speechStatus().then(status => live && status && setInstalled(status.available))
+    return () => {
+      live = false
+    }
+  }, [])
 
   async function start() {
     setMessage(null)
@@ -128,6 +137,8 @@ export function MicButton({
   }
 
   const box = size + 16
+  if (!installed) return null
+
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
       <Tooltip label={state === 'recording' ? t('speak.stop') : label ?? t('speak.record')}>

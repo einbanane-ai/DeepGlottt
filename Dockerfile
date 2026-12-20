@@ -91,8 +91,22 @@ ENV PATH="/root/.cargo/bin:${PATH}"
 # Copy requirements and install Python dependencies
 COPY requirements/ ./requirements/
 COPY requirements.txt ./
+# DEEPGLOTTT_SPEECH=0 leaves out speech recognition (faster-whisper and its audio and ML
+# libraries): pronunciation checks then report themselves unavailable.
+# PyMuPDF goes in without its dependencies: since 2.0 it pulls in its layout-analysis add-ons
+# (onnxruntime, numpy, networkx; ~150 MB), and DeepGlottt only reads text, renders pages and
+# runs OCR, which need none of them. With speech on, faster-whisper still brings numpy and
+# onnxruntime; with it off the image is ~300 MB smaller.
+ARG DEEPGLOTTT_SPEECH=1
 RUN pip install --upgrade pip && \
-    pip install -r requirements.txt
+    pymupdf="$(grep -E '^PyMuPDF' requirements/modules/languages.txt)" && \
+    sed -i -E '/^PyMuPDF([<>=!~ ]|$)/d' requirements/modules/languages.txt && \
+    if [ "$DEEPGLOTTT_SPEECH" = "0" ]; then \
+      sed -i -E '/^(faster-whisper|av)([<>=!~ ]|$)/d' requirements/modules/languages.txt; \
+    fi && \
+    pip install -r requirements.txt && \
+    pip install --no-deps "$pymupdf" && \
+    python -c "import pymupdf; print('PyMuPDF', pymupdf.__version__)"
 
 # ============================================
 # Stage 3: Production Image

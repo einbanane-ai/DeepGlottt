@@ -16,6 +16,7 @@ A small local model gets them wrong more than it helps, so by default it is left
 
 from __future__ import annotations
 
+import os
 from typing import Any
 
 from deepglottt.language_learning.store import LanguageStore
@@ -25,9 +26,15 @@ MODES = ("auto", "model", "off")
 LOCAL_PROVIDERS = {"ollama", "lm_studio", "lmstudio", "vllm", "llama_cpp", "llamacpp", "local"}
 
 
+def default_mode() -> str:
+    """The choice before a learner makes one: what the installer was told (DEEPGLOTTT_TUTOR_DEFAULT)."""
+    value = os.environ.get("DEEPGLOTTT_TUTOR_DEFAULT", "").strip().lower()
+    return value if value in MODES else "auto"
+
+
 def settings(store: LanguageStore) -> dict[str, Any]:
     saved = store.learner().get(KEY) or {}
-    mode = saved.get("mode") if saved.get("mode") in MODES else "auto"
+    mode = saved.get("mode") if saved.get("mode") in MODES else default_mode()
     hard = saved.get("hard_tasks")
     return {"mode": mode, "hard_tasks": hard if isinstance(hard, bool) else None}
 

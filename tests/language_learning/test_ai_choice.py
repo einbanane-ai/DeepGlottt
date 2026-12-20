@@ -61,6 +61,16 @@ def test_defaults_and_saving(store):
         ai_choice.save(store, "claude-only")
 
 
+def test_the_installer_sets_the_starting_choice(store, monkeypatch):
+    monkeypatch.setenv("DEEPGLOTTT_TUTOR_DEFAULT", "off")
+    assert ai_choice.settings(store)["mode"] == "off"
+    ai_choice.save(store, "model")  # the learner's own choice wins
+    assert ai_choice.settings(store)["mode"] == "model"
+    monkeypatch.setenv("DEEPGLOTTT_TUTOR_DEFAULT", "nonsense")
+    ai_choice.save(store, hard_tasks=True)
+    assert ai_choice.settings(store)["mode"] == "model"
+
+
 def test_auto_prefers_claude_then_a_cloud_model(store, calls, monkeypatch):
     _model(monkeypatch, CLOUD)
     assert asyncio.run(tutor.claude_complete("s", "p")) == "from claude"

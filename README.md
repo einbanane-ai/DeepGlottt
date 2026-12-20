@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 2.5" src="https://img.shields.io/badge/version-2.5-6084D2">
+  <img alt="Version 2.6" src="https://img.shields.io/badge/version-2.6-6084D2">
   <img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue">
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white">
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white">
@@ -248,15 +248,24 @@ flowchart LR
 On the server (it needs Docker; the script tells you how to get it if it's missing):
 
 ```bash
-git clone <this repository> deepglottt && cd deepglottt
+git clone https://github.com/einbanane-ai/DeepGlottt deepglottt && cd deepglottt
 ./deploy/install.sh
 ```
 
-It asks for your time zone and whether you want accounts, builds and starts the app, the local
-models and the gateway (the first run takes a while: a 10–20 minute build and a ~3.5 GB model
-download), and prints the address to open (`http://<host>:8486`). Run it again to update; it keeps
-your settings and data. `--yes` skips the questions, `--accounts <name>` turns accounts on with
-`<name>` as the admin.
+It asks a few questions, builds and starts the app (the first build takes 10–20 minutes), and
+prints the address to open (`http://<host>:8486`):
+
+- **Which AI the tutor uses.** *Local* runs models on the machine itself (private and free; a
+  ~3.5 GB download and 8 GB of memory). *Cloud* downloads nothing: afterwards you add a key from
+  OpenAI, Anthropic, Google, OpenRouter, Groq or another provider under Settings › Providers.
+  *None* runs the app alone; reviews, words, forms and listening work without AI.
+- **Pronunciation checks** (speech recognition). Saying no makes the app ~300 MB smaller.
+- **Time zone** and **accounts** (several people, one server).
+
+Without local AI only the app's container runs: it uses about 300 MB of memory, against ~5 GB
+more for the local models. Run the script again to update; it keeps your settings and data.
+`--yes` skips the questions (local AI, no accounts), `--ai local|cloud|none` and `--no-speech`
+answer them, `--accounts <name>` turns accounts on with `<name>` as the admin.
 
 To connect a Mac or enable https for the microphone, fill in the addresses in `deploy/pi/.env`
 (see [`.env.example`](deploy/pi/.env.example)) and run the script again.
@@ -335,7 +344,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for conventions (translations, routers, c
 | ✅ | **v2.4 Accessible:** no automated accessibility failures on any page (structure, contrast in every theme), keyboard focus everywhere, Korean filled in |
 | ✅ | **Open source:** public repository and a [website](https://einbanane-ai.github.io/DeepGlottt/) with a live review demo |
 | ✅ | **v2.5 Any AI:** choose the tutor in Settings: your own model (local or any cloud key), Claude on a Mac, or none; hard tasks no longer need Claude |
-| ⬜ | **v2.6 Lean build:** a languages-only build, smaller and faster to install |
+| ✅ | **v2.6 Lean install:** the installer asks which AI (local, cloud or none) and whether to check pronunciation; without local AI one small container runs, ~300 MB smaller without speech |
 | ⬜ | **v3.0 Desktop app:** download and open; a setup that asks which languages and which AI, and fetches big parts only when chosen |
 
 Details, decisions and measured performance are in [DEEPGLOTTT.md](DEEPGLOTTT.md).

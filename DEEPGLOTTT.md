@@ -648,6 +648,23 @@ The tutor no longer depends on Claude on a Mac: each learner chooses in Settings
 - On the Pi nothing changes: *Automatic* is the default and its model (the gateway) is local, so
   hard tasks still go to Claude only.
 
+### v2.6: Lean install *(done 2026-12-20)*
+For people without a big server. Measured on the Pi: the app container uses ~305 MB of memory,
+Ollama ~5.1 GB; the image is 1.91 GB, 763 MB of it Python packages.
+- [x] **The installer asks which AI** (`deploy/install.sh`, or `--ai local|cloud|none`): *local*
+      runs Ollama and the gateway (compose profile `local-ai`) and downloads the models; *cloud*
+      and *none* run the app container alone, download no models and set the tutor's starting
+      choice (`DEEPGLOTTT_TUTOR_DEFAULT`: model / off). Switching away stops the local-AI
+      containers; the models stay on disk. An older `.env` without the answer keeps local AI.
+- [x] **Pronunciation checks are optional** (`--no-speech`, build arg `DEEPGLOTTT_SPEECH=0`):
+      faster-whisper and its audio/ML libraries (148 MB) are left out and the microphone buttons
+      disappear.
+- [x] **PyMuPDF without its add-ons:** PyMuPDF 2.x requires its layout-analysis packages
+      (onnxruntime, numpy, networkx: 157 MB). DeepGlottt only reads text, renders pages and runs
+      OCR, so it's installed with `--no-deps`. With speech on, faster-whisper still needs numpy and
+      onnxruntime; with speech off the two together make the image ~300 MB smaller.
+- Startup stays light: importing the app takes ~1 s and 114 MB; heavy libraries load on first use.
+
 ### Ideas (not scheduled)
 - Never: phone notifications or reminders outside the app (the learner doesn't want them).
 
