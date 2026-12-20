@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+
+const root = process.cwd();
+const sourceRoots = ["app", "components", "features", "hooks", "lib", "tests"];
+
+function filesBelow(relativeRoot: string): string[] {
+  const result: string[] = [];
+  const visit = (directory: string) => {
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+      const target = path.join(directory, entry.name);
+      if (entry.isDirectory()) visit(target);
+      else if (/\.(?:ts|tsx)$/.test(entry.name)) result.push(target);
+    }
+  };
+  visit(path.join(root, relativeRoot));
+  return result;
+}
+
+test("knowledge callers use resource clients instead of the retired barrel", () => {
+  assert.equal(fs.existsSync(path.join(root, "lib/knowledge-api.ts")), false);
+  const violations = sourceRoots
+    .flatMap(filesBelow)
+    .filter((file) =>
+      /from\s+["'][^"']*lib\/knowledge-api["']/.test(
+        fs.readFileSync(file, "utf8"),
+      ),
+    )
+    .map((file) => path.relative(root, file));
+  assert.deepEqual(violations, []);
+});

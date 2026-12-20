@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "calendar",
+  "distribution": "deepglottt-calendar",
+  "requires": [],
+  "optional": [],
+  "paths": [
+    "deepglottt/services/calendar",
+    "deepglottt/services/cron",
+    "deepglottt/api/routers/calendar.py",
+    "deepglottt/tools/cron_tool.py"
+  ],
+  "capabilities": {},
+  "loops": {},
+  "tools": {
+    "cron": {
+      "class_path": "deepglottt.tools.builtin:CronTool",
+      "order": 24
+    }
+  },
+  "routes": [
+    {
+      "reference": "deepglottt.api.routers.calendar:router",
+      "options": {
+        "prefix": "/api/calendar",
+        "tags": [
+          "calendar"
+        ]
+      },
+      "auth": "learning",
+      "order": 640
+    }
+  ],
+  "commands": [],
+  "navigation": [
+    "/calendar"
+  ],
+  "services": [
+    {
+      "id": "cron",
+      "start": "deepglottt.services.cron.module_service:start_cron",
+      "stop": "deepglottt.services.cron.module_service:stop_cron"
+    }
+  ],
+  "requirements": [
+    "croniter>=6.0.0,<7.0.0",
+    "python-dateutil>=2.9.0,<3.0.0"
+  ],
+  "executables": []
+}

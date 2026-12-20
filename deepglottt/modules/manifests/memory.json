@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "memory",
+  "distribution": "deepglottt-memory",
+  "requires": [],
+  "optional": [],
+  "paths": [
+    "deepglottt/services/memory",
+    "deepglottt_cli/memory.py",
+    "deepglottt/api/routers/memory.py",
+    "deepglottt/agents/loop/native_memory.py"
+  ],
+  "capabilities": {},
+  "loops": {},
+  "tools": {
+    "read_memory": {
+      "class_path": "deepglottt.tools.builtin:ReadMemoryTool",
+      "order": 13
+    },
+    "write_memory": {
+      "class_path": "deepglottt.tools.builtin:WriteMemoryTool",
+      "order": 14
+    }
+  },
+  "routes": [
+    {
+      "reference": "deepglottt.api.routers.memory:router",
+      "options": {
+        "prefix": "/api/memory",
+        "tags": [
+          "memory"
+        ]
+      },
+      "auth": "learning",
+      "order": 662
+    }
+  ],
+  "commands": [
+    {
+      "name": "memory",
+      "register": "deepglottt_cli.memory:register",
+      "help": "Manage memory."
+    }
+  ],
+  "navigation": [
+    "/memory"
+  ],
+  "services": [],
+  "requirements": [],
+  "executables": []
+}

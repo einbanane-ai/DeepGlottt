@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>DeepGlottt</string>
+  <key>CFBundleDisplayName</key><string>DeepGlottt</string>
+  <key>CFBundleIdentifier</key><string>com.deepglottt.mac</string>
+  <key>CFBundleExecutable</key><string>DeepGlottt</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>1.0</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleIconFile</key><string>DeepGlottt</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSPrincipalClass</key><string>NSApplication</string>
+  <key>NSMicrophoneUsageDescription</key><string>DeepGlottt listens when you press the microphone to practise speaking.</string>
+  <!-- deepglottt://start, used by the web UI's "Use this Mac" button. -->
+  <key>CFBundleURLTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleURLName</key><string>DeepGlottt model</string>
+      <key>CFBundleURLSchemes</key><array><string>deepglottt</string></array>
+    </dict>
+  </array>
+  <!-- The UI is served over plain HTTP from the Pi (LAN / Tailscale only). -->
+  <key>NSAppTransportSecurity</key>
+  <dict>
+    <key>NSAllowsLocalNetworking</key><true/>
+    <key>NSExceptionDomains</key>
+    <dict>
+      <key>ts.net</key>
+      <dict>
+        <key>NSIncludesSubdomains</key><true/>
+        <key>NSExceptionAllowsInsecureHTTPLoads</key><true/>
+      </dict>
+    </dict>
+  </dict>
+</dict>
+</plist>

@@ -1,0 +1,10 @@
+DeepGlottt
+Copyright 2026 The DeepGlottt authors
+
+This product is based on software developed by the Data Intelligence Lab,
+The University of Hong Kong (Copyright 2025), licensed under the Apache License,
+Version 2.0. That software has been substantially modified: DeepGlottt's files
+differ from the originals.
+
+Third-party components and data, and their licences, are listed in
+THIRD_PARTY_NOTICES.md and deepglottt/language_learning/data/README.md.

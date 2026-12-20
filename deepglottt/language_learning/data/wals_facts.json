@@ -1,0 +1,766 @@
+{
+ "languages": {
+  "ar": {
+   "articles": {
+    "label": "“the” as an ending on the noun",
+    "source": "wals:37A-3"
+   },
+   "gender": {
+    "label": "two genders",
+    "source": "supplement"
+   },
+   "word_order": {
+    "label": "verb–subject–object",
+    "source": "wals:81A-3"
+   },
+   "yes_no_questions": {
+    "label": "a question particle",
+    "source": "wals:116A-1"
+   }
+  },
+  "cs": {
+   "articles": {
+    "label": "no articles",
+    "source": "wals:37A-5,38A-5"
+   },
+   "aspect": {
+    "label": "perfective and imperfective verb pairs",
+    "source": "supplement"
+   },
+   "case": {
+    "label": "7 cases",
+    "source": "supplement"
+   },
+   "gender": {
+    "label": "three genders",
+    "source": "supplement"
+   },
+   "word_order": {
+    "label": "subject–verb–object",
+    "source": "wals:81A-2"
+   },
+   "yes_no_questions": {
+    "label": "the verb moves to the front",
+    "source": "wals:116A-4"
+   }
+  },
+  "da": {
+   "articles": {
+    "label": "“the” as an ending on the noun; a word for “a”",
+    "source": "wals:37A-3,38A-1"
+   },
+   "aspect": {
+    "label": "no perfective/imperfective distinction",
+    "source": "supplement"
+   },
+   "case": {
+    "label": "2 cases",
+    "source": "supplement"
+   },
+   "gender": {
+    "label": "two genders (common, neuter)",
+    "source": "supplement"
+   },
+   "polite_you": {
+    "label": "a familiar and a polite “you”",
+    "source": "wals:45A-2"
+   },
+   "word_order": {
+    "label": "subject–verb–object, verb second in main clauses",
+    "source": "supplement"
+   },
+   "yes_no_questions": {
+    "label": "the verb moves to the front",
+    "source": "wals:116A-4"
+   }
+  },
+  "de": {
+   "articles": {
+    "label": "a word for “the”; an “a” that is also the word for “one”",
+    "source": "wals:37A-1,38A-2"
+   },
+   "aspect": {
+    "label": "no perfective/imperfective distinction",
+    "source": "wals:65A-2"
+   },
+   "case": {
+    "label": "4 cases (nominative, accusative, dative, genitive)",
+    "source": "supplement"
+   },
+   "gender": {
+    "label": "three genders",
+    "source": "wals:30A-3"
+   },
+   "polite_you": {
+    "label": "a familiar and a polite “you”",
+    "source": "wals:45A-2"
+   },
+   "word_order": {
+    "label": "verb second in main clauses, verb last in subordinate clauses",
+    "source": "supplement"
+   },
+   "yes_no_questions": {
+    "label": "the verb moves to the front",
+    "source": "wals:116A-4"
+   }
+  },
+  "el": {
+   "articles": {
+    "label": "a word for “the”; an “a” that is also the word for “one”",
+    "source": "wals:37A-1,38A-2"
+   },
+   "aspect": {
+    "label": "perfective and imperfective marked on the verb",
+    "source": "wals:65A-1"
+   },
+   "case": {
+    "label": "3 cases",
+    "source": "wals:49A-3"
+   },
+   "gender": {
+    "label": "three genders",
+    "source": "wals:30A-3"
+   },
+   "polite_you": {
+    "label": "a familiar and a polite “you”",
+    "source": "wals:45A-2"
+   },
+   "word_order": {
+    "label": "no fixed order",
+    "source": "wals:81A-7"
+   },
+   "yes_no_questions": {
+    "label": "a question particle",
+    "source": "wals:116A-1"
+   }
+  },
+  "en": {
+   "articles": {
+    "label": "a word for “the”; a word for “a”",
+    "source": "wals:37A-1,38A-1"
+   },
+   "aspect": {
+    "label": "no perfective/imperfective distinction",
+    "source": "wals:65A-2"
+   },
+   "case": {
+    "label": "only in pronouns (I/me, he/him)",
+    "source": "supplement"
+   },
+   "gender": {
+    "label": "only in pronouns (he, she, it)",
+    "source": "supplement"
+   },
+   "polite_you": {
+    "label": "one “you” for everyone",
+    "source": "wals:45A-1"
+   },
+   "word_order": {
+    "label": "subject–verb–object",
+    "source": "wals:81A-2"
+   },
+   "yes_no_questions": {
+    "label": "the verb moves to the front",
+    "source": "wals:116A-4"
+   }
+  },
+  "es": {
+   "articles": {
+    "label": "a word for “the”; an “a” that is also the word for “one”",
+    "source": "wals:37A-1,38A-2"
+   },
+   "aspect": {
+    "label": "only in the past: imperfecto vs pretérito",
+    "source": "supplement"
+   },
+   "case": {
+    "label": "no case endings on nouns",
+    "source": "wals:49A-1"
+   },
+   "gender": {
+    "label": "two genders",
+    "source": "wals:30A-2"
+   },
+   "polite_you": {
+    "label": "a familiar and a polite “you”",
+    "source": "wals:45A-2"
+   },
+   "word_order": {
+    "label": "subject–verb–object",
+    "source": "wals:81A-2"
+   },
+   "yes_no_questions": {
+    "label": "the verb moves to the front",
+    "source": "wals:116A-4"
+   }
+  },
+  "fi": {
+   "articles": {
+    "label": "no articles",
+    "source": "wals:37A-5,38A-5"
+   },
+   "aspect": {
+    "label": "no perfective/imperfective distinction",
+    "source": "wals:65A-2"
+   },
+   "case": {
+    "label": "10 or more cases",
+    "source": "wals:49A-8"
+   },
+   "gender": {
+    "label": "no grammatical gender",
+    "source": "wals:30A-1"
+   },
+   "polite_you": {
+    "label": "a familiar and a polite “you”",
+    "source": "wals:45A-2"
+   },
+   "word_order": {
+    "label": "subject–verb–object",
+    "source": "wals:81A-2"
+   },
+   "yes_no_questions": {
+    "label": "a question particle",
+    "source": "wals:116A-1"
+   }
+  },
+  "fr": {
+   "articles": {
+    "label": "a word for “the”; an “a” that is also the word for “one”",
+    "source": "wals:37A-1,38A-2"
+   },
+   "aspect": {
+    "label": "only in the past: imparfait vs passé composé",
+    "source": "supplement"
+   },
+   "case": {
+    "label": "no case endings on nouns",
+    "source": "wals:49A-1"
+   },
+   "gender": {
+    "label": "two genders",
+    "source": "wals:30A-2"
+   },
+   "polite_you": {
+    "label": "a familiar and a polite “you”",
+    "source": "wals:45A-2"
+   },
+   "word_order": {
+    "label": "subject–verb–object",
+    "source": "wals:81A-2"
+   },
+   "yes_no_questions": {
+    "label": "“est-ce que”, inversion or rising intonation",
+    "source": "supplement"
+   }
+  },
+  "he": {
+   "articles": {
+    "label": "“the” as an ending on the noun; an “a” that is also the word for “one”",
+    "source": "wals:37A-3,38A-2"
+   },
+   "aspect": {
+    "label": "no perfective/imperfective distinction",
+    "source": "wals:65A-2"
+   },
+   "case": {
+    "label": "no case endings on nouns",
+    "source": "wals:49A-1"
+   },
+   "gender": {
+    "label": "two genders",
+    "source": "wals:30A-2"
+   },
+   "polite_you": {
+    "label": "one “you” for everyone",
+    "source": "wals:45A-1"
+   },
+   "word_order": {
+    "label": "subject–verb–object",
+    "source": "wals:81A-2"
+   },
+   "yes_no_questions": {
+    "label": "a question particle",
+    "source": "wals:116A-1"
+   }
+  },
+  "hi": {
+   "articles": {
+    "label": "no articles",
+    "source": "wals:37A-5,38A-5"
+   },
+   "aspect": {
+    "label": "perfective and imperfective marked on the verb",
+    "source": "wals:65A-1"
+   },
+   "gender": {
+    "label": "two genders",
+    "source": "wals:30A-2"
+   },
+   "polite_you": {
+    "label": "several levels of polite “you”",
+    "source": "wals:45A-3"
+   },
+   "word_order": {
+    "label": "subject–object–verb (verb last)",
+    "source": "wals:81A-1"
+   },
+   "yes_no_questions": {
+    "label": "a question particle",
+    "source": "wals:116A-1"
+   }
+  },
+  "hu": {
+   "articles": {
+    "label": "a word for “the”; a word for “a”",
+    "source": "wals:37A-1,38A-1"
+   },
+   "aspect": {
+    "label": "no perfective/imperfective distinction",
+    "source": "wals:65A-2"
+   },
+   "case": {
+    "label": "10 or more cases",
+    "source": "wals:49A-8"
+   },
+   "gender": {
+    "label": "no grammatical gender",
+    "source": "wals:30A-1"
+   },
+   "polite_you": {
+    "label": "several levels of polite “you”",
+    "source": "wals:45A-3"
+   },
+   "word_order": {
+    "label": "no fixed order",
+    "source": "wals:81A-7"
+   },
+   "yes_no_questions": {
+    "label": "a question particle",
+    "source": "wals:116A-1"
+   }
+  },
+  "id": {
+   "articles": {
+    "label": "“this/that” used as “the”; no word for “a”",
+    "source": "wals:37A-2,38A-4"
+   },
+   "aspect": {
+    "label": "no perfective/imperfective distinction",
+    "source": "wals:65A-2"
+   },
+   "case": {
+    "label": "no case endings on nouns",
+    "source": "wals:49A-1"
+   },
+   "gender": {
+    "label": "no grammatical gender",
+    "source": "wals:30A-1"
+   },
+   "polite_you": {
+    "label": "avoids “you”: names and titles are polite",
+    "source": "wals:45A-4"
+   },
+   "word_order": {
+    "label": "subject–verb–object",
+    "source": "wals:81A-2"
+   },
+   "yes_no_questions": {
+    "label": "a question particle",
+    "source": "wals:116A-1"
+   }
+  },
+  "it": {
+   "articles": {
+    "label": "a word for “the”; an “a” that is also the word for “one”",
+    "source": "wals:37A-1,38A-2"
+   },
+   "aspect": {
+    "label": "only in the past: imperfetto vs passato prossimo",
+    "source": "supplement"
+   },
+   "case": {
+    "label": "no case endings on nouns",
+    "source": "wals:49A-1"
+   },
+   "gender": {
+    "label": "two genders",
+    "source": "supplement"
+   },
+   "polite_you": {
+    "label": "a familiar and a polite “you”",
+    "source": "wals:45A-2"
+   },
+   "word_order": {
+    "label": "subject–verb–object",
+    "source": "wals:81A-2"
+   },
+   "yes_no_questions": {
+    "label": "only rising intonation",
+    "source": "wals:116A-6"
+   }
+  },
+  "ja": {
+   "articles": {
+    "label": "no articles",
+    "source": "supplement"
+   },
+   "aspect": {
+    "label": "no perfective/imperfective distinction",
+    "source": "wals:65A-2"
+   },
+   "case": {
+    "label": "case particles after the noun (が, を, に…)",
+    "source": "supplement"
+   },
+   "gender": {
+    "label": "no grammatical gender",
+    "source": "supplement"
+   },
+   "polite_you": {
+    "label": "avoids “you”: names and titles are polite",
+    "source": "wals:45A-4"
+   },
+   "word_order": {
+    "label": "subject–object–verb (verb last)",
+    "source": "wals:81A-1"
+   },
+   "yes_no_questions": {
+    "label": "a question particle",
+    "source": "wals:116A-1"
+   }
+  },
+  "ko": {
+   "articles": {
+    "label": "no articles",
+    "source": "wals:37A-5,38A-5"
+   },
+   "aspect": {
+    "label": "perfective and imperfective marked on the verb",
+    "source": "wals:65A-1"
+   },
+   "case": {
+    "label": "6–7 cases",
+    "source": "wals:49A-6"
+   },
+   "gender": {
+    "label": "no grammatical gender",
+    "source": "supplement"
+   },
+   "polite_you": {
+    "label": "avoids “you”: names and titles are polite",
+    "source": "wals:45A-4"
+   },
+   "word_order": {
+    "label": "subject–object–verb (verb last)",
+    "source": "wals:81A-1"
+   },
+   "yes_no_questions": {
+    "label": "a question ending on the verb",
+    "source": "wals:116A-2"
+   }
+  },
+  "nl": {
+   "articles": {
+    "label": "a word for “the”; a word for “a”",
+    "source": "wals:37A-1,38A-1"
+   },
+   "aspect": {
+    "label": "no perfective/imperfective distinction",
+    "source": "supplement"
+   },
+   "case": {
+    "label": "no case endings on nouns",
+    "source": "wals:49A-1"
+   },
+   "gender": {
+    "label": "two genders (common “de”, neuter “het”)",
+    "source": "supplement"
+   },
+   "polite_you": {
+    "label": "a familiar and a polite “you”",
+    "source": "wals:45A-2"
+   },
+   "word_order": {
+    "label": "verb second in main clauses, verb last in subordinate clauses",
+    "source": "supplement"
+   },
+   "yes_no_questions": {
+    "label": "the verb moves to the front",
+    "source": "wals:116A-4"
+   }
+  },
+  "pl": {
+   "articles": {
+    "label": "no articles",
+    "source": "wals:37A-5,38A-5"
+   },
+   "aspect": {
+    "label": "perfective and imperfective verb pairs (robić / zrobić)",
+    "source": "supplement"
+   },
+   "case": {
+    "label": "7 cases",
+    "source": "supplement"
+   },
+   "gender": {
+    "label": "three genders",
+    "source": "supplement"
+   },
+   "polite_you": {
+    "label": "a familiar and a polite “you”",
+    "source": "wals:45A-2"
+   },
+   "word_order": {
+    "label": "subject–verb–object",
+    "source": "wals:81A-2"
+   },
+   "yes_no_questions": {
+    "label": "the particle “czy” or rising intonation",
+    "source": "supplement"
+   }
+  },
+  "pt": {
+   "articles": {
+    "label": "a word for “the”; an “a” that is also the word for “one”",
+    "source": "wals:37A-1,38A-2"
+   },
+   "aspect": {
+    "label": "only in the past: imperfeito vs perfeito",
+    "source": "supplement"
+   },
+   "case": {
+    "label": "no case endings on nouns",
+    "source": "supplement"
+   },
+   "gender": {
+    "label": "two genders",
+    "source": "supplement"
+   },
+   "polite_you": {
+    "label": "a familiar and a polite “you”",
+    "source": "wals:45A-2"
+   },
+   "word_order": {
+    "label": "subject–verb–object",
+    "source": "wals:81A-2"
+   },
+   "yes_no_questions": {
+    "label": "a question particle",
+    "source": "wals:116A-1"
+   }
+  },
+  "ro": {
+   "articles": {
+    "label": "“the” as an ending on the noun; an “a” that is also the word for “one”",
+    "source": "wals:37A-3,38A-2"
+   },
+   "aspect": {
+    "label": "perfective and imperfective marked on the verb",
+    "source": "wals:65A-1"
+   },
+   "case": {
+    "label": "2 cases",
+    "source": "wals:49A-2"
+   },
+   "gender": {
+    "label": "three genders",
+    "source": "supplement"
+   },
+   "polite_you": {
+    "label": "several levels of polite “you”",
+    "source": "wals:45A-3"
+   },
+   "word_order": {
+    "label": "subject–verb–object",
+    "source": "wals:81A-2"
+   },
+   "yes_no_questions": {
+    "label": "only rising intonation",
+    "source": "wals:116A-6"
+   }
+  },
+  "ru": {
+   "articles": {
+    "label": "no articles",
+    "source": "wals:37A-5,38A-5"
+   },
+   "aspect": {
+    "label": "perfective and imperfective verb pairs (делать / сделать)",
+    "source": "supplement"
+   },
+   "case": {
+    "label": "6 cases",
+    "source": "supplement"
+   },
+   "gender": {
+    "label": "three genders",
+    "source": "wals:30A-3"
+   },
+   "polite_you": {
+    "label": "a familiar and a polite “you”",
+    "source": "wals:45A-2"
+   },
+   "word_order": {
+    "label": "subject–verb–object",
+    "source": "wals:81A-2"
+   },
+   "yes_no_questions": {
+    "label": "a question particle",
+    "source": "wals:116A-1"
+   }
+  },
+  "sv": {
+   "articles": {
+    "label": "“the” as an ending on the noun; an “a” that is also the word for “one”",
+    "source": "wals:37A-3,38A-2"
+   },
+   "aspect": {
+    "label": "no perfective/imperfective distinction",
+    "source": "wals:65A-2"
+   },
+   "case": {
+    "label": "2 cases",
+    "source": "wals:49A-2"
+   },
+   "gender": {
+    "label": "two genders (common, neuter)",
+    "source": "supplement"
+   },
+   "polite_you": {
+    "label": "a familiar and a polite “you”",
+    "source": "wals:45A-2"
+   },
+   "word_order": {
+    "label": "subject–verb–object, verb second in main clauses",
+    "source": "supplement"
+   },
+   "yes_no_questions": {
+    "label": "the verb moves to the front",
+    "source": "wals:116A-4"
+   }
+  },
+  "tr": {
+   "articles": {
+    "label": "no word for “the”; an “a” that is also the word for “one”",
+    "source": "wals:37A-4,38A-2"
+   },
+   "aspect": {
+    "label": "perfective and imperfective marked on the verb",
+    "source": "wals:65A-1"
+   },
+   "case": {
+    "label": "6–7 cases",
+    "source": "wals:49A-6"
+   },
+   "gender": {
+    "label": "no grammatical gender",
+    "source": "wals:30A-1"
+   },
+   "polite_you": {
+    "label": "a familiar and a polite “you”",
+    "source": "wals:45A-2"
+   },
+   "word_order": {
+    "label": "subject–object–verb (verb last)",
+    "source": "wals:81A-1"
+   },
+   "yes_no_questions": {
+    "label": "a question particle",
+    "source": "wals:116A-1"
+   }
+  },
+  "uk": {
+   "articles": {
+    "label": "no articles",
+    "source": "wals:37A-5,38A-5"
+   },
+   "aspect": {
+    "label": "perfective and imperfective verb pairs",
+    "source": "supplement"
+   },
+   "case": {
+    "label": "7 cases",
+    "source": "supplement"
+   },
+   "gender": {
+    "label": "three genders",
+    "source": "wals:30A-3"
+   },
+   "word_order": {
+    "label": "subject–verb–object",
+    "source": "wals:81A-2"
+   },
+   "yes_no_questions": {
+    "label": "a question particle",
+    "source": "wals:116A-1"
+   }
+  },
+  "vi": {
+   "articles": {
+    "label": "a word for “the”",
+    "source": "wals:37A-1"
+   },
+   "aspect": {
+    "label": "no perfective/imperfective distinction",
+    "source": "wals:65A-2"
+   },
+   "case": {
+    "label": "no case endings on nouns",
+    "source": "wals:49A-1"
+   },
+   "gender": {
+    "label": "no grammatical gender",
+    "source": "wals:30A-1"
+   },
+   "polite_you": {
+    "label": "avoids “you”: names and titles are polite",
+    "source": "wals:45A-4"
+   },
+   "word_order": {
+    "label": "subject–verb–object",
+    "source": "wals:81A-2"
+   },
+   "yes_no_questions": {
+    "label": "a question particle",
+    "source": "wals:116A-1"
+   }
+  },
+  "zh": {
+   "aspect": {
+    "label": "perfective and imperfective marked on the verb",
+    "source": "wals:65A-1"
+   },
+   "case": {
+    "label": "no case endings on nouns",
+    "source": "wals:49A-1"
+   },
+   "gender": {
+    "label": "no grammatical gender",
+    "source": "wals:30A-1"
+   },
+   "polite_you": {
+    "label": "a familiar and a polite “you”",
+    "source": "wals:45A-2"
+   },
+   "word_order": {
+    "label": "subject–verb–object",
+    "source": "wals:81A-2"
+   },
+   "yes_no_questions": {
+    "label": "a question particle",
+    "source": "wals:116A-1"
+   }
+  }
+ },
+ "source": "WALS Online (Dryer & Haspelmath 2013), https://wals.info, CC BY 4.0, with hand-checked supplements where WALS has no value or would mislead a learner",
+ "topics": {
+  "articles": "Articles",
+  "aspect": "Aspect",
+  "case": "Cases",
+  "gender": "Gender",
+  "polite_you": "Polite “you”",
+  "word_order": "Word order",
+  "yes_no_questions": "Yes/no questions"
+ }
+}

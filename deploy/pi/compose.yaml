@@ -1,0 +1,76 @@
+# DeepGlottt on the Raspberry Pi 5 (arm64), built from this checkout.
+#
+#   ./deploy/install.sh                # first time: settings, build, models, accounts
+#   cd ~/deepglottt && docker compose -f deploy/pi/compose.yaml up -d --build   # updates
+#
+# Services:
+#   deepglottt   backend (8001, internal) + web app (3782), published at :8486
+#   ollama       local models on the Pi: Gemma 4 E2B (fast/fallback) + EmbeddingGemma
+#   llm-gateway  the "main" model endpoint: the Mac's Gemma 4 12B when it's awake,
+#                the Pi's Gemma 4 E2B (thinking off) otherwise. See
+#                deepglottt/language_learning/llm_gateway.py
+# Data (settings, vocabulary progress) lives in ../../data, models in ../../ollama.
+# Network addresses come from deploy/pi/.env (copy .env.example); all of them are optional.
+name: deepglottt
+services:
+  deepglottt:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+      target: production
+    image: deepglottt:local
+    container_name: deepglottt
+    restart: unless-stopped
+    ports:
+      - "8486:3782"
+    volumes:
+      - ../../data:/app/data
+    environment:
+      # Your time zone, for "today", streaks and the study plan (deploy/pi/.env).
+      - TZ=${DEEPGLOTTT_TZ:-UTC}
+      # Read by the languages module for its AI status chip.
+      - DEEPGLOTTT_MAC_LLM=${DEEPGLOTTT_MAC_LLM:-}
+      - DEEPGLOTTT_PI_LLM=http://ollama:11434
+      # Claude via DeepGlottt.app on the Mac (apps/mac/claude_bridge.py), while it's open.
+      - DEEPGLOTTT_CLAUDE_BRIDGE=${DEEPGLOTTT_CLAUDE_BRIDGE:-}
+      # The same app over https on the tailnet (`tailscale serve --bg --https=8487 http://127.0.0.1:8486`),
+      # needed for the microphone. Speech models are cached in data/workspace/languages/whisper.
+      - DEEPGLOTTT_SECURE_URL=${DEEPGLOTTT_SECURE_URL:-}
+    depends_on:
+      - llm-gateway
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: deepglottt-ollama
+    restart: unless-stopped
+    volumes:
+      - ../../ollama:/root/.ollama
+    environment:
+      # Never unload: the gateway loads gemma4:e2b at startup (DEEPGLOTTT_PI_WARM_MODELS) and it
+      # stays in RAM, so short-timeout task calls (titles, hints, suggestions) never hit a cold load.
+      - OLLAMA_KEEP_ALIVE=-1
+      - OLLAMA_CONTEXT_LENGTH=16384
+      - OLLAMA_NUM_PARALLEL=1
+      - OLLAMA_MAX_LOADED_MODELS=2
+
+  llm-gateway:
+    # deepglottt/language_learning/llm_gateway.py, run from the app image (nothing extra to pull).
+    image: deepglottt:local
+    container_name: deepglottt-llm-gateway
+    restart: unless-stopped
+    entrypoint: ["python", "-m", "deepglottt.language_learning.llm_gateway"]
+    healthcheck:
+      disable: true
+    working_dir: /app
+    environment:
+      - DEEPGLOTTT_MAC_LLM=${DEEPGLOTTT_MAC_LLM:-}
+      - DEEPGLOTTT_PI_LLM=http://ollama:11434
+      - DEEPGLOTTT_PI_WARM_MODELS=gemma4:e2b
+    depends_on:
+      - ollama

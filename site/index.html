@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepGlottt: learn new languages through the ones you already know</title>
+<meta name="description" content="A free, open-source language-learning app. Spaced-repetition review, connections between the languages you know, your own textbooks turned into lessons, and an AI tutor you choose. Runs on your own computer.">
+<meta property="og:title" content="DeepGlottt">
+<meta property="og:description" content="Learn new languages through the ones you already know. Free and open source.">
+<meta property="og:image" content="https://einbanane-ai.github.io/DeepGlottt/screens/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#demo">Skip to the demo</a>
+
+<header class="nav">
+  <a class="brand" href="#top" aria-label="DeepGlottt home"><img src="assets/logo.png" alt="" width="30" height="30"><img class="word" src="assets/wordmark.png" alt="DeepGlottt" width="137" height="24"></a>
+  <nav aria-label="Sections">
+    <a href="#demo">Demo</a>
+    <a href="#features">Features</a>
+    <a href="#get">Get it</a>
+    <a class="gh" href="https://github.com/einbanane-ai/DeepGlottt">GitHub</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Free · open source · yours</p>
+      <h1>Learn new languages through the ones you <span class="ink">already know</span>.</h1>
+      <p class="lede">DeepGlottt is a language-learning app that connects every word to the languages in your head: the English look-alike, the German cousin, the French false friend. One daily review, your own textbooks turned into lessons, and an AI tutor you choose. Or none at all.</p>
+      <div class="cta">
+        <a class="btn primary" href="#demo">Try it now</a>
+        <a class="btn" href="https://github.com/einbanane-ai/DeepGlottt">View the code</a>
+      </div>
+      <ul class="langs" aria-label="Languages">
+        <li style="--c:#d4a72c">Deutsch</li><li style="--c:#4f7fd6">Français</li><li style="--c:#d9534f">Polski</li><li style="--c:#c2477a">日本語</li><li style="--c:#e8772e">Nederlands</li>
+      </ul>
+    </div>
+    <div class="hero-pet" aria-hidden="true">
+      <div class="bubble" id="hero-bubble">Hallo! Bonjour! Cześć! こんにちは!</div>
+      <svg class="pet" viewBox="0 0 128 128" data-pet></svg>
+    </div>
+  </section>
+
+  <section id="demo" class="demo-section" aria-labelledby="demo-title">
+    <div class="section-head">
+      <h2 id="demo-title">Five minutes of real review</h2>
+      <p>Real cards from DeepGlottt's starter decks. Pick a language, recall the meaning, then rate yourself; the intervals are the app's own scheduler. Keys: <kbd>Space</kbd> to flip, <kbd>1</kbd>–<kbd>4</kbd> to rate.</p>
+    </div>
+
+    <div class="demo">
+      <div class="demo-side">
+        <div class="picker" role="radiogroup" aria-label="Language to practise" id="picker"></div>
+        <div class="pet-box">
+          <svg class="pet small" viewBox="0 0 128 128" data-pet id="demo-pet"></svg>
+          <p class="pet-says" id="pet-says" aria-live="polite">Pick a language and let's go!</p>
+        </div>
+        <dl class="stats" id="stats">
+          <div><dt>Reviewed</dt><dd id="st-reviewed">0</dd></div>
+          <div><dt>Remembered</dt><dd id="st-acc">–</dd></div>
+          <div><dt>Left</dt><dd id="st-left">–</dd></div>
+        </dl>
+      </div>
+
+      <div class="card-area">
+        <div class="card" id="card" aria-live="polite">
+          <div class="card-loading">Loading cards…</div>
+        </div>
+        <div class="controls" id="controls"></div>
+      </div>
+    </div>
+    <p class="fine">Words, meanings and examples from <a href="https://en.wiktionary.org/">Wiktionary</a> via <a href="https://kaikki.org/">kaikki.org</a> (CC BY-SA 4.0); pronunciations from Wikimedia Commons. In the app, an AI tutor can also explain any card and check your own sentences.</p>
+  </section>
+
+  <section id="features" class="features" aria-labelledby="features-title">
+    <div class="section-head">
+      <h2 id="features-title">Everything a language needs, in one place</h2>
+      <p>Built around one daily habit, with tools for when you want more.</p>
+    </div>
+
+    <div class="feature big">
+      <div class="feature-text">
+        <h3>Words that remember you</h3>
+        <p>About 3,000 of the most common words per language, with meanings, gender, pronunciation, audio and real example sentences. The FSRS scheduler brings each word back just before you'd forget it, and it learns your memory as you go.</p>
+        <ul><li>Coming back after a break? New words pause while you catch up, the words you'd lose first come first.</li><li>Works offline: cards for the next day stay on your device.</li></ul>
+      </div>
+      <figure><img src="screens/review.png" alt="A German review card for 'werden' with Show answer and the day's progress" loading="lazy"></figure>
+    </div>
+
+    <div class="feature big flip">
+      <div class="feature-text">
+        <h3>Your languages, connected</h3>
+        <p>Every card shows what you already know: English look-alikes, words shared with your other languages, borrowed words, roots. And it warns you about false friends before they trip you up: German <i>bekommen</i> doesn't mean <i>become</i>, and French <i>monde</i> is the world, not the German <i>Mond</i>.</p>
+        <ul><li>Concepts: one idea in all your languages, side by side.</li><li>Grammar compared across languages, from the WALS atlas.</li></ul>
+      </div>
+      <figure><img src="screens/words.png" alt="The word list with filters for false friends, English look-alikes and borrowed words" loading="lazy"></figure>
+    </div>
+
+    <div class="feature big">
+      <div class="feature-text">
+        <h3>One habit, every language</h3>
+        <p>The dashboard gathers what's due across all your languages, a word of the day and your streak. Glotti, your companion, stays happy as long as you show up: twenty cards a day are enough.</p>
+        <ul><li>A weekly review of what you learned and what slipped.</li><li>A study plan from your instructor, if you want one.</li></ul>
+      </div>
+      <figure><img src="screens/dashboard.png" alt="The languages dashboard with Glotti, a word of the day and the day's numbers" loading="lazy"></figure>
+    </div>
+
+    <div class="grid">
+      <article class="tile"><h3>Your textbook, as lessons</h3><p>Drop in a PDF coursebook: it's split into lessons with objectives, grammar notes, vocabulary and exercises, and tests are scheduled as you go.</p></article>
+      <article class="tile"><h3>Talk, read, listen, write</h3><p>Role-play conversations, short stories at your level, dictation and shadowing, sound pairs, and a journal the tutor corrects.</p></article>
+      <article class="tile"><h3>Forms and scripts</h3><p>Verb tenses, cases and endings drilled from your own words. For Japanese: kana, then kanji with stroke order you draw yourself.</p></article>
+      <article class="tile"><h3>A study plan that fits</h3><p>Tell it your days and minutes; it builds a plan on a calendar, ticks sessions off by itself and writes you a weekly review.</p></article>
+      <article class="tile"><h3>Glotti</h3><p>A small companion who's happy while your streak lives, and on a Mac sits on your desktop with a word of the day and quick cards.</p></article>
+      <article class="tile"><h3>Made for everyone</h3><p>Phones and desktops, dark and light, keyboard all the way, screen-reader friendly, and an interface in 13 languages.</p></article>
+    </div>
+  </section>
+
+  <section class="principles" aria-labelledby="principles-title">
+    <h2 id="principles-title" class="sr-only">Principles</h2>
+    <div class="principle"><h3>Free, forever</h3><p>No subscription, no ads, no account with us. Apache 2.0.</p></div>
+    <div class="principle"><h3>Your data stays yours</h3><p>Everything lives on your computer or your own server. No tracking.</p></div>
+    <div class="principle"><h3>Any AI, or none</h3><p>Use a free model on your own computer, a key from OpenAI, Anthropic, Google, OpenRouter and others, or no AI at all: reviews, words, forms and listening work without it.</p></div>
+  </section>
+
+  <section id="get" class="get" aria-labelledby="get-title">
+    <div class="section-head">
+      <h2 id="get-title">Get DeepGlottt</h2>
+      <p>Pick what suits you. All three are the same app.</p>
+    </div>
+    <div class="options">
+      <article class="option soon">
+        <span class="tag">Coming soon</span>
+        <h3>Desktop app</h3>
+        <p>Download, open, answer a few questions (which languages, which AI) and start. Large parts like a local AI model are only downloaded if you choose them. Your phone can join over home Wi-Fi.</p>
+        <a class="btn" href="https://github.com/einbanane-ai/DeepGlottt/releases">Watch releases</a>
+      </article>
+      <article class="option">
+        <h3>Your own server</h3>
+        <p>On a Raspberry Pi, a NAS or any Linux box with Docker, one command sets everything up, local AI models included. Share it with your household, each with their own account.</p>
+        <pre><code>git clone https://github.com/einbanane-ai/DeepGlottt
+cd DeepGlottt && ./deploy/install.sh</code></pre>
+      </article>
+      <article class="option">
+        <h3>From source</h3>
+        <p>Python 3.11+ and Node 22. Run the backend and the web app yourself, change anything. Contributions welcome.</p>
+        <a class="btn" href="https://github.com/einbanane-ai/DeepGlottt#readme">Read the guide</a>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div>
+    <img src="assets/logo.png" alt="" width="24" height="24">
+    <p>DeepGlottt is free and open source under the <a href="https://github.com/einbanane-ai/DeepGlottt/blob/main/LICENSE">Apache License 2.0</a>. It is based on Apache-2.0 software by the Data Intelligence Lab, The University of Hong Kong, substantially modified (<a href="https://github.com/einbanane-ai/DeepGlottt/blob/main/NOTICE">NOTICE</a>).</p>
+    <p>Word data: <a href="https://en.wiktionary.org/">Wiktionary</a> via <a href="https://kaikki.org/">kaikki.org</a> (CC BY-SA 4.0), frequencies from <a href="https://github.com/rspeer/wordfreq">wordfreq</a>, grammar facts from <a href="https://wals.info/">WALS Online</a> (CC BY 4.0), stroke order from <a href="https://kanjivg.tagaini.net/">KanjiVG</a> (CC BY-SA 3.0), kanji data from <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project">KANJIDIC2</a> (CC BY-SA 4.0). Full list in <a href="https://github.com/einbanane-ai/DeepGlottt/blob/main/THIRD_PARTY_NOTICES.md">third-party notices</a>.</p>
+  </div>
+</footer>
+
+<script src="assets/demo.js" type="module"></script>
+</body>
+</html>

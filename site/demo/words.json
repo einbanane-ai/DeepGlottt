@@ -1,0 +1,1703 @@
+{
+ "de": {
+  "name": "German",
+  "native_name": "Deutsch",
+  "cards": [
+   {
+    "lang": "de",
+    "word": "Haus",
+    "article": "das",
+    "pos": "noun",
+    "ipa": "[haʊ̯s]",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7e/De-Haus.ogg/De-Haus.ogg.mp3",
+    "meaning": "house, building, home",
+    "example": "In dem Haus haben wir mal gewohnt.",
+    "translation": "We used to live in that house.",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "cognate",
+      "lang": "en",
+      "term": "house",
+      "same": true
+     },
+     {
+      "kind": "cognate",
+      "lang": "nl",
+      "term": "huis"
+     },
+     {
+      "kind": "shared",
+      "lang": "pl",
+      "term": "house",
+      "gloss": "house music, house"
+     }
+    ],
+    "rank": 487
+   },
+   {
+    "lang": "de",
+    "word": "Hand",
+    "article": "die",
+    "pos": "noun",
+    "ipa": "/hant/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/77/De-Hand.ogg/De-Hand.ogg.mp3",
+    "meaning": "hand, handwriting",
+    "example": "Es ist Don Carlos' Hand.",
+    "translation": "It is Don Carlos' handwriting.",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "cognate",
+      "lang": "en",
+      "term": "hand",
+      "same": true
+     },
+     {
+      "kind": "cognate",
+      "lang": "nl",
+      "term": "hand"
+     }
+    ],
+    "rank": 259
+   },
+   {
+    "lang": "de",
+    "word": "Wasser",
+    "article": "das",
+    "pos": "noun",
+    "ipa": "/ˈvasər/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/75/De-Wasser.ogg/De-Wasser.ogg.mp3",
+    "meaning": "water",
+    "example": "Wasser lassen",
+    "translation": "to urinate",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "cognate",
+      "lang": "en",
+      "term": "water",
+      "same": true
+     },
+     {
+      "kind": "cognate",
+      "lang": "nl",
+      "term": "water"
+     },
+     {
+      "kind": "shared",
+      "lang": "pl",
+      "term": "woda",
+      "gloss": "water"
+     }
+    ],
+    "rank": 2538
+   },
+   {
+    "lang": "de",
+    "word": "Kind",
+    "article": "das",
+    "pos": "noun",
+    "ipa": "/kɪnt/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/2f/De-Kind.ogg/De-Kind.ogg.mp3",
+    "meaning": "kid, child",
+    "example": "Er ist das Kind zweier blinder Eltern.",
+    "translation": "He is the child of two blind parents.",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "false_friend",
+      "lang": "en",
+      "term": "kind",
+      "means": "kid"
+     },
+     {
+      "kind": "shared",
+      "lang": "nl",
+      "term": "kind",
+      "gloss": "child, kid, non-adult human"
+     }
+    ],
+    "rank": 116
+   },
+   {
+    "lang": "de",
+    "word": "bekommen",
+    "article": null,
+    "pos": "verb",
+    "ipa": "/bəˈkɔmən/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/74/De-bekommen.ogg/De-bekommen.ogg.mp3",
+    "meaning": "to receive, to get, to catch",
+    "example": "Wenn du Männchen machst, bekommst du von mir ein Leckerli.",
+    "translation": "If you stand on your hind legs, you'll get a treat from me.",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "false_friend",
+      "lang": "en",
+      "term": "become",
+      "means": "to receive"
+     },
+     {
+      "kind": "cognate",
+      "lang": "nl",
+      "term": "bekomen"
+     }
+    ],
+    "rank": 159
+   },
+   {
+    "lang": "de",
+    "word": "Freund",
+    "article": "der",
+    "pos": "noun",
+    "ipa": "/frɔʏ̯nt/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/aa/De-Freund.ogg/De-Freund.ogg.mp3",
+    "meaning": "friend, boyfriend",
+    "example": "Hast du einen Freund?",
+    "translation": "Do you have a boyfriend?",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "cognate",
+      "lang": "en",
+      "term": "friend",
+      "same": true
+     },
+     {
+      "kind": "cognate",
+      "lang": "nl",
+      "term": "vriend"
+     }
+    ],
+    "rank": 199
+   },
+   {
+    "lang": "de",
+    "word": "alt",
+    "article": null,
+    "pos": "adj",
+    "ipa": "/alt/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/9f/De-alt.ogg/De-alt.ogg.mp3",
+    "meaning": "old, ancient",
+    "example": "Wie alt bist du?",
+    "translation": "How old are you?",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "cognate",
+      "lang": "en",
+      "term": "old",
+      "same": true
+     },
+     {
+      "kind": "cognate",
+      "lang": "nl",
+      "term": "oud"
+     }
+    ],
+    "rank": 128
+   },
+   {
+    "lang": "de",
+    "word": "Buch",
+    "article": "das",
+    "pos": "noun",
+    "ipa": "/buːx/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/1b/De-Buch.ogg/De-Buch.ogg.mp3",
+    "meaning": "book",
+    "example": null,
+    "translation": null,
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "cognate",
+      "lang": "en",
+      "term": "book",
+      "same": true
+     },
+     {
+      "kind": "shared",
+      "lang": "nl",
+      "term": "boek",
+      "gloss": "book"
+     }
+    ],
+    "rank": 660
+   },
+   {
+    "lang": "de",
+    "word": "sprechen",
+    "article": null,
+    "pos": "verb",
+    "ipa": "/ˈʃprɛçən/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/74/De-sprechen.ogg/De-sprechen.ogg.mp3",
+    "meaning": "to speak",
+    "example": "Ich spreche Deutsch.",
+    "translation": "I speak German.",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "cognate",
+      "lang": "en",
+      "term": "speak",
+      "same": true
+     },
+     {
+      "kind": "cognate",
+      "lang": "nl",
+      "term": "spreken"
+     }
+    ],
+    "rank": 188
+   },
+   {
+    "lang": "de",
+    "word": "Arm",
+    "article": "der",
+    "pos": "noun",
+    "ipa": "/arm/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/25/De-Arm.ogg/De-Arm.ogg.mp3",
+    "meaning": "an arm, a sleeve",
+    "example": "mit langem Arm",
+    "translation": "long-sleeved (technical)",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "cognate",
+      "lang": "en",
+      "term": "arm",
+      "same": true
+     },
+     {
+      "kind": "cognate",
+      "lang": "nl",
+      "term": "arm"
+     }
+    ],
+    "rank": 1826
+   },
+   {
+    "lang": "de",
+    "word": "Mond",
+    "article": "der",
+    "pos": "noun",
+    "ipa": "/moːnt/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/72/De-Mond.ogg/De-Mond.ogg.mp3",
+    "meaning": "moon",
+    "example": "Ganymed ist der größte Mond des Sonnensystems.",
+    "translation": "Ganymede is the biggest moon of the Solar System.",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "false_friend",
+      "lang": "nl",
+      "term": "mond",
+      "gloss": "mouth",
+      "means": "moon"
+     },
+     {
+      "kind": "false_friend",
+      "lang": "fr",
+      "term": "monde",
+      "gloss": "world",
+      "means": "moon"
+     },
+     {
+      "kind": "cognate",
+      "lang": "en",
+      "term": "moon",
+      "same": true
+     }
+    ],
+    "rank": 2470
+   },
+   {
+    "lang": "de",
+    "word": "Rat",
+    "article": "der",
+    "pos": "noun",
+    "ipa": "/raːt/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/6b/De-Rat.ogg/De-Rat.ogg.mp3",
+    "meaning": "advice, counsel, council",
+    "example": null,
+    "translation": null,
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "false_friend",
+      "lang": "nl",
+      "term": "rat",
+      "gloss": "a rat, medium-sized rodent belonging to the genus Rattus, or",
+      "means": "advice, counsel"
+     },
+     {
+      "kind": "false_friend",
+      "lang": "en",
+      "term": "rat",
+      "means": "advice, counsel"
+     },
+     {
+      "kind": "cognate",
+      "lang": "en",
+      "term": "read"
+     }
+    ],
+    "rank": 2792
+   }
+  ]
+ },
+ "fr": {
+  "name": "French",
+  "native_name": "Français",
+  "cards": [
+   {
+    "lang": "fr",
+    "word": "monde",
+    "article": "le",
+    "pos": "noun",
+    "ipa": "/mɔ̃d/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b9/Fr-monde.ogg/Fr-monde.ogg.mp3",
+    "meaning": "world, people",
+    "example": "Le monde m'agace quelquefois.",
+    "translation": "People annoy me sometimes.",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "false_friend",
+      "lang": "de",
+      "term": "Mond",
+      "gloss": "moon",
+      "means": "world"
+     },
+     {
+      "kind": "false_friend",
+      "lang": "nl",
+      "term": "mond",
+      "gloss": "mouth",
+      "means": "world"
+     }
+    ],
+    "rank": 90
+   },
+   {
+    "lang": "fr",
+    "word": "temps",
+    "article": "le",
+    "pos": "noun",
+    "ipa": "/tɑ̃/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/6f/Fr-temps.ogg/Fr-temps.ogg.mp3",
+    "meaning": "time, weather",
+    "example": "il faut encore du temps",
+    "translation": "I need more time",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "shared",
+      "lang": "pl",
+      "term": "tempo",
+      "gloss": "tempo"
+     },
+     {
+      "kind": "shared",
+      "lang": "nl",
+      "term": "tempo",
+      "gloss": "tempo"
+     }
+    ],
+    "rank": 83
+   },
+   {
+    "lang": "fr",
+    "word": "main",
+    "article": "la",
+    "pos": "noun",
+    "ipa": "/mɛ̃/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/17/Fr-main.ogg/Fr-main.ogg.mp3",
+    "meaning": "hand, handball",
+    "example": null,
+    "translation": null,
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "false_friend",
+      "lang": "en",
+      "term": "main",
+      "means": "hand"
+     }
+    ],
+    "rank": 256
+   },
+   {
+    "lang": "fr",
+    "word": "eau",
+    "article": "l'",
+    "pos": "noun",
+    "ipa": "/o/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/04/Fr-eau.ogg/Fr-eau.ogg.mp3",
+    "meaning": "water",
+    "example": "Il buvait un verre d’eau fraîche.",
+    "translation": "He drank a cool glass of water.",
+    "example_ruby": null,
+    "links": [],
+    "rank": 248
+   },
+   {
+    "lang": "fr",
+    "word": "maison",
+    "article": "la",
+    "pos": "noun",
+    "ipa": "/mɛ.zɔ̃/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/03/Fr-une_maison-fr-ouest.ogg/Fr-une_maison-fr-ouest.ogg.mp3",
+    "meaning": "house, home",
+    "example": "une grande tarte maison",
+    "translation": "a big home-made pie",
+    "example_ruby": null,
+    "links": [],
+    "rank": 206
+   },
+   {
+    "lang": "fr",
+    "word": "parler",
+    "article": null,
+    "pos": "verb",
+    "ipa": "/paʁ.le/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c3/Fr-parler.ogg/Fr-parler.ogg.mp3",
+    "meaning": "to speak, talk",
+    "example": "Il a commencé à parler à l’âge de quatre ans.",
+    "translation": "He began to speak at the age of four.",
+    "example_ruby": null,
+    "links": [],
+    "rank": 95
+   },
+   {
+    "lang": "fr",
+    "word": "livre",
+    "article": "le",
+    "pos": "noun",
+    "ipa": "/livʁ/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b0/Fr-un_livre-fr-ouest.ogg/Fr-un_livre-fr-ouest.ogg.mp3",
+    "meaning": "book",
+    "example": null,
+    "translation": null,
+    "example_ruby": null,
+    "links": [],
+    "rank": 1284
+   },
+   {
+    "lang": "fr",
+    "word": "chance",
+    "article": "la",
+    "pos": "noun",
+    "ipa": "/ʃɑ̃s/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/6d/Fr-Chance-fr-Paris.ogg/Fr-Chance-fr-Paris.ogg.mp3",
+    "meaning": "chance, luck",
+    "example": "Il y a des fortes chances que vos neurones fonctionnent bien",
+    "translation": "There's every chance your neurons are working well",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "cognate",
+      "lang": "en",
+      "term": "chance",
+      "same": true
+     },
+     {
+      "kind": "shared",
+      "lang": "nl",
+      "term": "kans",
+      "gloss": "chance"
+     },
+     {
+      "kind": "shared",
+      "lang": "pl",
+      "term": "szansa",
+      "gloss": "chance, opportunity"
+     }
+    ],
+    "rank": 467
+   },
+   {
+    "lang": "fr",
+    "word": "mal",
+    "article": "le",
+    "pos": "noun",
+    "ipa": "/mal/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b9/Fr-mal.ogg/Fr-mal.ogg.mp3",
+    "meaning": "trouble, difficulty, pain",
+    "example": "J'ai mal à la tête.",
+    "translation": "I have a headache.",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "false_friend",
+      "lang": "de",
+      "term": "Mal",
+      "gloss": "time",
+      "means": "trouble, difficulty"
+     },
+     {
+      "kind": "false_friend",
+      "lang": "de",
+      "term": "mal",
+      "gloss": "times",
+      "means": "trouble, difficulty"
+     }
+    ],
+    "rank": 162
+   },
+   {
+    "lang": "fr",
+    "word": "entendre",
+    "article": null,
+    "pos": "verb",
+    "ipa": "/ɑ̃.tɑ̃dʁ/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/74/Fr-entendre.ogg/Fr-entendre.ogg.mp3",
+    "meaning": "to hear, to be able to hear",
+    "example": "Qu'entendez-vous par là ?",
+    "translation": "What do you mean by that?",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "false_friend",
+      "lang": "en",
+      "term": "intend",
+      "means": "to hear"
+     }
+    ],
+    "rank": 200
+   },
+   {
+    "lang": "fr",
+    "word": "personne",
+    "article": "la",
+    "pos": "noun",
+    "ipa": "/pɛʁ.sɔn/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/01/Fr-personne.ogg/Fr-personne.ogg.mp3",
+    "meaning": "person",
+    "example": "donner de sa personne",
+    "translation": "to give of oneself",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "shared",
+      "lang": "nl",
+      "term": "persoon",
+      "gloss": "person, individual"
+     }
+    ],
+    "rank": 88
+   },
+   {
+    "lang": "fr",
+    "word": "grand",
+    "article": null,
+    "pos": "adj",
+    "ipa": "/ɡʁɑ̃/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/bc/Fr-grand.ogg/Fr-grand.ogg.mp3",
+    "meaning": "big, tall",
+    "example": "un garçon grand et maigre",
+    "translation": "a tall, skinny boy",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "cognate",
+      "lang": "en",
+      "term": "grand",
+      "same": true
+     }
+    ],
+    "rank": 67
+   }
+  ]
+ },
+ "pl": {
+  "name": "Polish",
+  "native_name": "Polski",
+  "cards": [
+   {
+    "lang": "pl",
+    "word": "dom",
+    "article": null,
+    "pos": "noun",
+    "ipa": "/ˈdɔm/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": null,
+    "meaning": "house, home",
+    "example": "Idę do domu.",
+    "translation": "I'm going home.",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "false_friend",
+      "lang": "nl",
+      "term": "dom",
+      "gloss": "dumb, brainless",
+      "means": "house"
+     },
+     {
+      "kind": "shared",
+      "lang": "de",
+      "term": "Zimmer",
+      "gloss": "room"
+     }
+    ],
+    "rank": 128
+   },
+   {
+    "lang": "pl",
+    "word": "czas",
+    "article": null,
+    "pos": "noun",
+    "ipa": "/ˈt͡ʂas/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": null,
+    "meaning": "time",
+    "example": "o te czasy",
+    "translation": "at that time/hour",
+    "example_ruby": null,
+    "links": [],
+    "rank": 43
+   },
+   {
+    "lang": "pl",
+    "word": "akcja",
+    "article": null,
+    "pos": "noun",
+    "ipa": "/ˈak.t͡sja/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": null,
+    "meaning": "action, mission, campaign",
+    "example": "składna akcja",
+    "translation": "a neat attack",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "false_friend",
+      "lang": "de",
+      "term": "Aktie",
+      "gloss": "share, stock",
+      "means": "action, mission, campaign, operation"
+     },
+     {
+      "kind": "shared",
+      "lang": "fr",
+      "term": "action",
+      "gloss": "action, act, deed"
+     },
+     {
+      "kind": "shared",
+      "lang": "nl",
+      "term": "actie",
+      "gloss": "action, activity, movement"
+     }
+    ],
+    "rank": 456
+   },
+   {
+    "lang": "pl",
+    "word": "kot",
+    "article": null,
+    "pos": "noun",
+    "ipa": "/ˈkɔt/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": null,
+    "meaning": "cat",
+    "example": "dać kota",
+    "translation": "to win at this game",
+    "example_ruby": null,
+    "links": [],
+    "rank": 934
+   },
+   {
+    "lang": "pl",
+    "word": "woda",
+    "article": null,
+    "pos": "noun",
+    "ipa": "/ˈvɔ.da/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": null,
+    "meaning": "water",
+    "example": null,
+    "translation": null,
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "shared",
+      "lang": "nl",
+      "term": "water",
+      "gloss": "water"
+     },
+     {
+      "kind": "shared",
+      "lang": "de",
+      "term": "Wasser",
+      "gloss": "water"
+     }
+    ],
+    "rank": 239
+   },
+   {
+    "lang": "pl",
+    "word": "chleb",
+    "article": null,
+    "pos": "noun",
+    "ipa": "/ˈxlɛp/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": null,
+    "meaning": "bread",
+    "example": "kromka chleba",
+    "translation": "a slice of bread",
+    "example_ruby": null,
+    "links": [],
+    "rank": 1758
+   },
+   {
+    "lang": "pl",
+    "word": "mówić",
+    "article": null,
+    "pos": "verb",
+    "ipa": "/ˈmu.vit͡ɕ/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": null,
+    "meaning": "to say, to tell",
+    "example": "mówić do kogoś Janik",
+    "translation": "to call someone Janik",
+    "example_ruby": null,
+    "links": [],
+    "rank": 67
+   },
+   {
+    "lang": "pl",
+    "word": "książka",
+    "article": null,
+    "pos": "noun",
+    "ipa": "/ˈkɕɔw̃ʂ.ka/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": null,
+    "meaning": "book",
+    "example": null,
+    "translation": null,
+    "example_ruby": null,
+    "links": [],
+    "rank": 307
+   },
+   {
+    "lang": "pl",
+    "word": "szkoła",
+    "article": null,
+    "pos": "noun",
+    "ipa": "/ˈʂkɔ.wa/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": null,
+    "meaning": "school",
+    "example": null,
+    "translation": null,
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "shared",
+      "lang": "nl",
+      "term": "school",
+      "gloss": "a school, educational institution that provides education, w"
+     }
+    ],
+    "rank": 159
+   },
+   {
+    "lang": "pl",
+    "word": "pies",
+    "article": null,
+    "pos": "noun",
+    "ipa": "/ˈpjɛs/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": null,
+    "meaning": "dog",
+    "example": null,
+    "translation": null,
+    "example_ruby": null,
+    "links": [],
+    "rank": 479
+   },
+   {
+    "lang": "pl",
+    "word": "rodzina",
+    "article": null,
+    "pos": "noun",
+    "ipa": "/rɔˈd͡ʑi.na/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": null,
+    "meaning": "family",
+    "example": null,
+    "translation": null,
+    "example_ruby": null,
+    "links": [],
+    "rank": 160
+   },
+   {
+    "lang": "pl",
+    "word": "moment",
+    "article": null,
+    "pos": "noun",
+    "ipa": "/ˈmɔ.mɛnt/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": null,
+    "meaning": "moment",
+    "example": "moment gnący / moment zginający",
+    "translation": "bending moment",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "cognate",
+      "lang": "en",
+      "term": "moment",
+      "same": true
+     },
+     {
+      "kind": "shared",
+      "lang": "fr",
+      "term": "moment",
+      "gloss": "moment"
+     },
+     {
+      "kind": "shared",
+      "lang": "nl",
+      "term": "moment",
+      "gloss": "moment"
+     }
+    ],
+    "rank": 317
+   }
+  ]
+ },
+ "ja": {
+  "name": "Japanese",
+  "native_name": "日本語",
+  "cards": [
+   {
+    "lang": "ja",
+    "word": "名前",
+    "article": null,
+    "pos": "noun",
+    "ipa": "[na̠ma̠e̞]",
+    "reading": "なまえ",
+    "ruby": [
+     [
+      "名",
+      "な"
+     ],
+     [
+      "前",
+      "まえ"
+     ]
+    ],
+    "romanization": "namae",
+    "audio": null,
+    "meaning": "a name, a given name",
+    "example": null,
+    "translation": null,
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "cognate",
+      "lang": "en",
+      "term": "name",
+      "same": true
+     },
+     {
+      "kind": "shared",
+      "lang": "nl",
+      "term": "naam",
+      "gloss": "name"
+     },
+     {
+      "kind": "shared",
+      "lang": "fr",
+      "term": "nom",
+      "gloss": "name"
+     }
+    ],
+    "rank": 315
+   },
+   {
+    "lang": "ja",
+    "word": "水",
+    "article": null,
+    "pos": "noun",
+    "ipa": "[mʲizɨ]",
+    "reading": "みず",
+    "ruby": [
+     [
+      "水",
+      "みず"
+     ]
+    ],
+    "romanization": "mizu",
+    "audio": null,
+    "meaning": "water, drinking water",
+    "example": null,
+    "translation": null,
+    "example_ruby": null,
+    "links": [],
+    "rank": 365
+   },
+   {
+    "lang": "ja",
+    "word": "学校",
+    "article": null,
+    "pos": "noun",
+    "ipa": "[ɡa̠k̚ko̞ː]",
+    "reading": "がっこう",
+    "ruby": [
+     [
+      "学",
+      "がっ"
+     ],
+     [
+      "校",
+      "こう"
+     ]
+    ],
+    "romanization": "gakkō",
+    "audio": null,
+    "meaning": "school",
+    "example": null,
+    "translation": null,
+    "example_ruby": null,
+    "links": [],
+    "rank": 376
+   },
+   {
+    "lang": "ja",
+    "word": "食べる",
+    "article": null,
+    "pos": "verb",
+    "ipa": "[ta̠be̞ɾɯ̟]",
+    "reading": "たべる",
+    "ruby": [
+     [
+      "食",
+      "た"
+     ]
+    ],
+    "romanization": "taberu",
+    "audio": null,
+    "meaning": "to eat",
+    "example": "箸で食べる",
+    "translation": "to eat with chopsticks",
+    "example_ruby": [
+     [
+      "箸",
+      "はし"
+     ],
+     [
+      "食",
+      "た"
+     ]
+    ],
+    "links": [],
+    "rank": 918
+   },
+   {
+    "lang": "ja",
+    "word": "ゲーム",
+    "article": null,
+    "pos": "noun",
+    "ipa": "[ɡe̞ːmɯ̟]",
+    "reading": "ゲーム",
+    "ruby": null,
+    "romanization": "gēmu",
+    "audio": null,
+    "meaning": "game, video game",
+    "example": "ゲーム依存",
+    "translation": "video game addiction",
+    "example_ruby": [
+     [
+      "依",
+      "い"
+     ],
+     [
+      "存",
+      "ぞん"
+     ]
+    ],
+    "links": [
+     {
+      "kind": "borrowed",
+      "lang": "en",
+      "term": "game"
+     },
+     {
+      "kind": "shared",
+      "lang": "de",
+      "term": "Game",
+      "gloss": "video game"
+     },
+     {
+      "kind": "shared",
+      "lang": "nl",
+      "term": "gamen",
+      "gloss": "to play a video game"
+     }
+    ],
+    "rank": 229
+   },
+   {
+    "lang": "ja",
+    "word": "パン",
+    "article": null,
+    "pos": "noun",
+    "ipa": "[pã̠ɴ]",
+    "reading": "パン",
+    "ruby": null,
+    "romanization": "pan",
+    "audio": null,
+    "meaning": "bread",
+    "example": null,
+    "translation": null,
+    "example_ruby": null,
+    "links": [],
+    "rank": 1003
+   },
+   {
+    "lang": "ja",
+    "word": "猫",
+    "article": null,
+    "pos": "noun",
+    "ipa": "[ne̞ko̞]",
+    "reading": "ねこ",
+    "ruby": [
+     [
+      "猫",
+      "ねこ"
+     ]
+    ],
+    "romanization": "neko",
+    "audio": null,
+    "meaning": "a cat",
+    "example": "猫が二匹居る。",
+    "translation": "There are two cats.",
+    "example_ruby": [
+     [
+      "猫",
+      "ねこ"
+     ],
+     [
+      "二",
+      "に"
+     ],
+     [
+      "匹",
+      "ひき"
+     ],
+     [
+      "居",
+      "い"
+     ]
+    ],
+    "links": [],
+    "rank": 663
+   },
+   {
+    "lang": "ja",
+    "word": "友達",
+    "article": null,
+    "pos": "noun",
+    "ipa": "[to̞mo̞da̠t͡ɕi]",
+    "reading": "ともだち",
+    "ruby": [
+     [
+      "友",
+      "とも"
+     ],
+     [
+      "達",
+      "だち"
+     ]
+    ],
+    "romanization": "tomodachi",
+    "audio": null,
+    "meaning": "friend",
+    "example": null,
+    "translation": null,
+    "example_ruby": null,
+    "links": [],
+    "rank": 413
+   },
+   {
+    "lang": "ja",
+    "word": "電話",
+    "article": null,
+    "pos": "noun",
+    "ipa": "[dẽ̞ɰ̃β̞a̠]",
+    "reading": "でんわ",
+    "ruby": [
+     [
+      "電",
+      "でん"
+     ],
+     [
+      "話",
+      "わ"
+     ]
+    ],
+    "romanization": "denwa",
+    "audio": null,
+    "meaning": "telephone",
+    "example": "電話を引く",
+    "translation": "to install a telephone",
+    "example_ruby": [
+     [
+      "電話",
+      "でんわ"
+     ],
+     [
+      "引",
+      "ひ"
+     ]
+    ],
+    "links": [],
+    "rank": 472
+   },
+   {
+    "lang": "ja",
+    "word": "先生",
+    "article": null,
+    "pos": "noun",
+    "ipa": "[sẽ̞ɰ̃se̞ː]",
+    "reading": "せんせい",
+    "ruby": [
+     [
+      "先",
+      "せん"
+     ],
+     [
+      "生",
+      "せい"
+     ]
+    ],
+    "romanization": "sensei",
+    "audio": null,
+    "meaning": "teacher, doctor",
+    "example": null,
+    "translation": null,
+    "example_ruby": null,
+    "links": [],
+    "rank": 392
+   },
+   {
+    "lang": "ja",
+    "word": "アンケート",
+    "article": null,
+    "pos": "noun",
+    "ipa": "[ã̠ŋke̞ːto̞]",
+    "reading": "アンケート",
+    "ruby": null,
+    "romanization": "ankēto",
+    "audio": null,
+    "meaning": "questionnaire, survey",
+    "example": null,
+    "translation": null,
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "borrowed",
+      "lang": "fr",
+      "term": "enquête",
+      "gloss": "inquest"
+     }
+    ],
+    "rank": 2984
+   }
+  ]
+ },
+ "nl": {
+  "name": "Dutch",
+  "native_name": "Nederlands",
+  "cards": [
+   {
+    "lang": "nl",
+    "word": "man",
+    "article": "de",
+    "pos": "noun",
+    "ipa": "/mɑn/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/2b/Nl-man.ogg/Nl-man.ogg.mp3",
+    "meaning": "man, human male",
+    "example": "De man liep rustig door het park.",
+    "translation": "The man walked calmly through the park.",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "false_friend",
+      "lang": "de",
+      "term": "man",
+      "gloss": "one, you, they",
+      "means": "man, human male, either adult or age-irrespective"
+     },
+     {
+      "kind": "cognate",
+      "lang": "en",
+      "term": "man",
+      "same": true
+     },
+     {
+      "kind": "shared",
+      "lang": "de",
+      "term": "Mann",
+      "gloss": "man, male human being"
+     }
+    ],
+    "rank": 96
+   },
+   {
+    "lang": "nl",
+    "word": "net",
+    "article": "het",
+    "pos": "noun",
+    "ipa": "/nɛt/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": null,
+    "meaning": "net",
+    "example": "Ik was net te laat om de bus te halen.",
+    "translation": "I was just too late to catch the bus.",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "false_friend",
+      "lang": "de",
+      "term": "nett",
+      "gloss": "nice",
+      "means": "net"
+     },
+     {
+      "kind": "cognate",
+      "lang": "en",
+      "term": "net",
+      "same": true
+     },
+     {
+      "kind": "shared",
+      "lang": "fr",
+      "term": "net",
+      "gloss": "clean, tidy"
+     }
+    ],
+    "rank": 129
+   },
+   {
+    "lang": "nl",
+    "word": "wereld",
+    "article": "de",
+    "pos": "noun",
+    "ipa": "/ˈʋeː.rəlt/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c7/Nl-wereld.ogg/Nl-wereld.ogg.mp3",
+    "meaning": "world",
+    "example": "De werelden van wetenschap en kunst kunnen soms samenkomen.",
+    "translation": "The worlds of science and art can sometimes intersect.",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "cognate",
+      "lang": "en",
+      "term": "world",
+      "same": true
+     },
+     {
+      "kind": "shared",
+      "lang": "de",
+      "term": "Welt",
+      "gloss": "world"
+     }
+    ],
+    "rank": 205
+   },
+   {
+    "lang": "nl",
+    "word": "groen",
+    "article": null,
+    "pos": "adj",
+    "ipa": "/ɣrun/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a0/Nl-groen.ogg/Nl-groen.ogg.mp3",
+    "meaning": "green",
+    "example": "De bomen worden in de lente groen.",
+    "translation": "The trees turn green in the spring.",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "cognate",
+      "lang": "en",
+      "term": "green",
+      "same": true
+     },
+     {
+      "kind": "shared",
+      "lang": "de",
+      "term": "grün",
+      "gloss": "green"
+     }
+    ],
+    "rank": 631
+   },
+   {
+    "lang": "nl",
+    "word": "bed",
+    "article": "het",
+    "pos": "noun",
+    "ipa": "/bɛt/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/40/Nl-bed.ogg/Nl-bed.ogg.mp3",
+    "meaning": "bed",
+    "example": "Ik wil vroeg naar bed gaan vanavond.",
+    "translation": "I want to go to bed early tonight.",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "cognate",
+      "lang": "en",
+      "term": "bed",
+      "same": true
+     },
+     {
+      "kind": "shared",
+      "lang": "de",
+      "term": "Bett",
+      "gloss": "bed"
+     }
+    ],
+    "rank": 599
+   },
+   {
+    "lang": "nl",
+    "word": "arm",
+    "article": "de",
+    "pos": "noun",
+    "ipa": "/ɑrm/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b9/Nl-arm.ogg/Nl-arm.ogg.mp3",
+    "meaning": "arm, branch",
+    "example": "Iemand kneep in mijn arm.",
+    "translation": "Someone pinched my arm.",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "cognate",
+      "lang": "en",
+      "term": "arm",
+      "same": true
+     },
+     {
+      "kind": "shared",
+      "lang": "de",
+      "term": "arm",
+      "gloss": "poor"
+     }
+    ],
+    "rank": 683
+   },
+   {
+    "lang": "nl",
+    "word": "huis",
+    "article": "het",
+    "pos": "noun",
+    "ipa": "/ɦœy̯s/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e3/Nl-huis.ogg/Nl-huis.ogg.mp3",
+    "meaning": "house, home",
+    "example": "Ik woon in een klein huis aan de rand van de stad.",
+    "translation": "I live in a small house on the outskirts of the city.",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "shared",
+      "lang": "de",
+      "term": "Haus",
+      "gloss": "house, building"
+     },
+     {
+      "kind": "shared",
+      "lang": "pl",
+      "term": "house",
+      "gloss": "house music, house"
+     },
+     {
+      "kind": "shared",
+      "lang": "ja",
+      "term": "ハウス",
+      "gloss": "a house, a residence"
+     }
+    ],
+    "rank": 687
+   },
+   {
+    "lang": "nl",
+    "word": "hond",
+    "article": "de",
+    "pos": "noun",
+    "ipa": "/ɦɔnt/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/05/Nl-hond.ogg/Nl-hond.ogg.mp3",
+    "meaning": "dog",
+    "example": "De hond rent achter de bal aan.",
+    "translation": "The dog is running after the ball.",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "shared",
+      "lang": "de",
+      "term": "Hund",
+      "gloss": "dog, hound"
+     },
+     {
+      "kind": "shared",
+      "lang": "fr",
+      "term": "chien",
+      "gloss": "dog"
+     }
+    ],
+    "rank": 621
+   },
+   {
+    "lang": "nl",
+    "word": "eten",
+    "article": null,
+    "pos": "verb",
+    "ipa": "/ˈeː.tə(n)/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/4f/Nl-eten.ogg/Nl-eten.ogg.mp3",
+    "meaning": "to eat, food",
+    "example": null,
+    "translation": null,
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "shared",
+      "lang": "de",
+      "term": "essen",
+      "gloss": "to eat"
+     },
+     {
+      "kind": "shared",
+      "lang": "pl",
+      "term": "jeść",
+      "gloss": "to eat"
+     },
+     {
+      "kind": "shared",
+      "lang": "pl",
+      "term": "jedzenie",
+      "gloss": "food"
+     }
+    ],
+    "rank": 200
+   },
+   {
+    "lang": "nl",
+    "word": "spreken",
+    "article": null,
+    "pos": "verb",
+    "ipa": "/ˈspreːkə(n)/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/3c/Nl-spreken.ogg/Nl-spreken.ogg.mp3",
+    "meaning": "to speak",
+    "example": "Hij spreekt vloeiend Nederlands.",
+    "translation": "He speaks Dutch fluently.",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "shared",
+      "lang": "de",
+      "term": "sprechen",
+      "gloss": "to speak"
+     }
+    ],
+    "rank": 242
+   },
+   {
+    "lang": "nl",
+    "word": "water",
+    "article": "het",
+    "pos": "noun",
+    "ipa": "/ˈʋaː.tər/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/1a/Nl-water_%28Netherlands%29.ogg/Nl-water_%28Netherlands%29.ogg.mp3",
+    "meaning": "water, body of water",
+    "example": "Het water kookte.",
+    "translation": "The water boiled.",
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "false_friend",
+      "lang": "de",
+      "term": "Vater",
+      "gloss": "father",
+      "means": "water"
+     },
+     {
+      "kind": "cognate",
+      "lang": "en",
+      "term": "water",
+      "same": true
+     },
+     {
+      "kind": "shared",
+      "lang": "de",
+      "term": "Wasser",
+      "gloss": "water"
+     }
+    ],
+    "rank": 1568
+   },
+   {
+    "lang": "nl",
+    "word": "boek",
+    "article": "het",
+    "pos": "noun",
+    "ipa": "/buk/",
+    "reading": null,
+    "ruby": null,
+    "romanization": null,
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/0c/Nl-boek.ogg/Nl-boek.ogg.mp3",
+    "meaning": "book",
+    "example": null,
+    "translation": null,
+    "example_ruby": null,
+    "links": [
+     {
+      "kind": "cognate",
+      "lang": "en",
+      "term": "book",
+      "same": true
+     },
+     {
+      "kind": "shared",
+      "lang": "de",
+      "term": "Buch",
+      "gloss": "book"
+     }
+    ],
+    "rank": 538
+   }
+  ]
+ }
+}

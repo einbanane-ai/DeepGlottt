@@ -1,0 +1,37 @@
+[importlinter]
+root_package = deepglottt
+
+[importlinter:contract:core-purity]
+name = Core contains values and protocols only
+type = forbidden
+source_modules =
+    deepglottt.core
+forbidden_modules =
+    deepglottt.app
+    deepglottt.api
+    deepglottt.runtime
+    deepglottt.services
+
+[importlinter:contract:no-api-backimports]
+name = Runtime and service layers do not import API adapters
+type = forbidden
+source_modules =
+    deepglottt.runtime
+    deepglottt.services
+    deepglottt.knowledge
+    deepglottt.learning
+    deepglottt.multi_user
+    deepglottt.capabilities
+    deepglottt.agents
+forbidden_modules =
+    deepglottt.api
+ignore_imports =
+    deepglottt.learning.tests.** -> deepglottt.api.**
+
+[importlinter:contract:app-adapter-direction]
+name = Application does not import API adapters
+type = forbidden
+source_modules =
+    deepglottt.app
+forbidden_modules =
+    deepglottt.api

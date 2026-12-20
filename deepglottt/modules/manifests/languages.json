@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "languages",
+  "distribution": "deepglottt-languages",
+  "requires": [],
+  "optional": [],
+  "paths": [
+    "deepglottt/language_learning",
+    "deepglottt/api/routers/languages.py"
+  ],
+  "capabilities": {},
+  "loops": {},
+  "tools": {},
+  "routes": [
+    {
+      "reference": "deepglottt.api.routers.languages:router",
+      "options": {
+        "prefix": "/api/languages",
+        "tags": [
+          "languages"
+        ]
+      },
+      "auth": "learning",
+      "order": 645
+    }
+  ],
+  "commands": [],
+  "navigation": [
+    "/languages"
+  ],
+  "services": [],
+  "requirements": [
+    "fsrs>=6.3,<7.0",
+    "fsrs-rs-python>=0.9.3,<0.10",
+    "tzdata>=2024.1",
+    "PyMuPDF>=1.26.0",
+    "faster-whisper>=1.1,<2.0",
+    "av>=12,<16",
+    "zstandard>=0.22,<1"
+  ],
+  "executables": []
+}

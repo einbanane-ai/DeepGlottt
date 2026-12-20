@@ -1,0 +1,3385 @@
+{
+  "fingerprint": "7c0827111268322fb1eb4be81c000d22903374860b6f2748889a19d6b0b6cd3d",
+  "routers": {
+    "deepglottt.api.routers.auth:router": [
+      {
+        "path": "/openai-codex/callback",
+        "name": "receive_codex_oauth_callback",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/status",
+        "name": "auth_status",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/login",
+        "name": "login",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/device-login",
+        "name": "device_login",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/session-handoff",
+        "name": "create_session_handoff",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/session-handoff/exchange",
+        "name": "exchange_session_handoff",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/session-handoff/complete",
+        "name": "complete_session_handoff",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/device/heartbeat",
+        "name": "device_heartbeat",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/logout",
+        "name": "logout",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/register",
+        "name": "register",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/is_first_user",
+        "name": "check_is_first_user",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/profile",
+        "name": "get_profile",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/profile",
+        "name": "update_profile",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/profile/avatar",
+        "name": "upload_avatar",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/profile/avatar",
+        "name": "remove_avatar",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/avatar/{user_id}",
+        "name": "get_avatar_image",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/profile/password",
+        "name": "change_password",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/devices",
+        "name": "list_devices",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/devices",
+        "name": "issue_device",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/devices/{device_credential_id}",
+        "name": "revoke_device",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/users",
+        "name": "get_users",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/profile/learner-profile",
+        "name": "get_current_learner_profile",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/profile/learner-profile",
+        "name": "put_current_learner_profile",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/users/{username}/learner-profile",
+        "name": "get_learner_profile",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/users/{username}/learner-profile",
+        "name": "put_learner_profile",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/users",
+        "name": "admin_create_user",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/users/import",
+        "name": "admin_import_users",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/users/{username}",
+        "name": "remove_user",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/users/batch-delete",
+        "name": "batch_remove_users",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/users/{username}/role",
+        "name": "update_user_role",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/users/{username}/password",
+        "name": "admin_reset_password",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.outputs:router": [
+      {
+        "path": "/{output_path:path}",
+        "name": "read_output",
+        "kind": "http",
+        "methods": [
+          "HEAD"
+        ]
+      },
+      {
+        "path": "/{output_path:path}",
+        "name": "read_output",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.multi_user:router": [
+      {
+        "path": "/admin/resources",
+        "name": "admin_resources",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/admin/books",
+        "name": "admin_books",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/guardians",
+        "name": "list_guardian_relationships",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/guardians",
+        "name": "authorize_guardian_relationship",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/guardians/{relationship_id}",
+        "name": "revoke_guardian_relationship",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/me/guardianships",
+        "name": "my_guardianships",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/me/guardianships/{relationship_id}",
+        "name": "revoke_my_guardianship",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/learners/{learner_user_id}/guardian-report",
+        "name": "guardian_report",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/learners/{learner_user_id}/materials",
+        "name": "guardian_material_catalog",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/learners/{learner_user_id}/materials",
+        "name": "assign_guardian_materials",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/learners/{learner_user_id}/restrictions",
+        "name": "get_guardian_restrictions",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/learners/{learner_user_id}/restrictions",
+        "name": "put_guardian_restrictions",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/learners/{learner_user_id}/credentials/reset",
+        "name": "reset_learner_credentials",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/users/{user_id}/grants",
+        "name": "get_user_grants",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/users/{user_id}/grants",
+        "name": "put_user_grants",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/users/{user_id}/book-permission",
+        "name": "get_user_book_permission",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/users/{user_id}/book-permission",
+        "name": "put_user_book_permission",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/admin/skills/install",
+        "name": "admin_install_skill",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/users",
+        "name": "multi_user_list_users",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.file_preview:router": [
+      {
+        "path": "/pdf",
+        "name": "preview_office_source",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/pdf",
+        "name": "preview_office_upload",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.imports:router": [
+      {
+        "path": "/chat-history",
+        "name": "import_chat_history",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/chat-history",
+        "name": "list_imported_chat_history",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.dashboard:router": [
+      {
+        "path": "/recent",
+        "name": "get_recent_activities",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/suggestions",
+        "name": "get_starter_suggestions",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/suggestions/refresh",
+        "name": "refresh_starter_suggestions",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/learning-index",
+        "name": "get_learning_index",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/source-library/{kind}",
+        "name": "get_source_library",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/learning-library/{kind}",
+        "name": "get_learning_library",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{entry_id}",
+        "name": "get_activity_entry",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.file_library:router": [
+      {
+        "path": "/",
+        "name": "list_library_files",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/",
+        "name": "add_library_file",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/search",
+        "name": "search_library_files",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{file_id}",
+        "name": "get_library_file",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{file_id}/download",
+        "name": "download_library_file",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{file_id}/download",
+        "name": "download_library_file_head",
+        "kind": "http",
+        "methods": [
+          "HEAD"
+        ]
+      },
+      {
+        "path": "/{file_id}",
+        "name": "delete_library_file",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/{file_id}/restore",
+        "name": "restore_library_file",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.task_board:router": [
+      {
+        "path": "",
+        "name": "get_board",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/events",
+        "name": "board_events",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/cards",
+        "name": "create_card",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/cards/{card_id}",
+        "name": "update_card",
+        "kind": "http",
+        "methods": [
+          "PATCH"
+        ]
+      },
+      {
+        "path": "/colors",
+        "name": "update_colors",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/sessions/{session_id}",
+        "name": "link_tasks",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/sessions/{session_id}/status",
+        "name": "link_status",
+        "kind": "http",
+        "methods": [
+          "PATCH"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.calendar:router": [
+      {
+        "path": "/export.ics",
+        "name": "export_ics",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/calendars",
+        "name": "calendars",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/calendars",
+        "name": "create_calendar",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/calendars/{id}",
+        "name": "update_calendar",
+        "kind": "http",
+        "methods": [
+          "PATCH"
+        ]
+      },
+      {
+        "path": "/calendars/{id}",
+        "name": "delete_calendar",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/events",
+        "name": "events",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/events",
+        "name": "create_event",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/events/{id}",
+        "name": "update_event",
+        "kind": "http",
+        "methods": [
+          "PATCH"
+        ]
+      },
+      {
+        "path": "/events/{id}",
+        "name": "delete_event",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/undo/{token}",
+        "name": "undo",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/search",
+        "name": "search",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/layers",
+        "name": "layers",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/automations/{job_id}",
+        "name": "cancel_automation",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/stream",
+        "name": "stream",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/task-blocks",
+        "name": "task_blocks",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.languages:router": [
+      {
+        "path": "/ai-status",
+        "name": "ai_status",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/overview",
+        "name": "overview",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/quick-card",
+        "name": "quick_card",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/word-of-the-day",
+        "name": "word_of_the_day",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/backup",
+        "name": "backup_download",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/backup/restore",
+        "name": "backup_restore",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/profile",
+        "name": "get_profile",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/profile",
+        "name": "update_profile",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/{lang}/queue",
+        "name": "review_queue",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/review",
+        "name": "review",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/offline-pack",
+        "name": "offline_pack",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/status",
+        "name": "set_status",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/words",
+        "name": "words",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/explain",
+        "name": "explain",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/practice/sentence",
+        "name": "practice_sentence",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/progress",
+        "name": "progress",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/practice",
+        "name": "practice_history",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/mistakes",
+        "name": "mistakes",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/setup",
+        "name": "get_setup",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/setup",
+        "name": "put_setup",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/pet",
+        "name": "put_pet",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/{lang}/placement",
+        "name": "placement",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/placement",
+        "name": "submit_placement",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/fast-track",
+        "name": "leave_fast_track",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/{lang}/comeback",
+        "name": "set_comeback",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/conversation",
+        "name": "conversation",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/personas",
+        "name": "personas",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/plan/today",
+        "name": "plan_today",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/plan/setup",
+        "name": "plan_setup",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/plan",
+        "name": "get_shared_plan",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/plan",
+        "name": "make_shared_plan",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/plan",
+        "name": "delete_shared_plan",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/{lang}/plan",
+        "name": "get_plan",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/plan/sessions/{session_id}/done",
+        "name": "plan_session_done",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/plan/sessions/{session_id}/done",
+        "name": "plan_session_done",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/drills",
+        "name": "drills",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/drills",
+        "name": "new_drill",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/mixups",
+        "name": "mixups",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/drills/{drill_id}",
+        "name": "drill",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/drills/{drill_id}/check",
+        "name": "check_drill",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/forms",
+        "name": "forms_overview",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/forms",
+        "name": "forms_set",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/forms/check",
+        "name": "forms_check",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/forms/table",
+        "name": "forms_table",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/script",
+        "name": "script_overview",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/script/char",
+        "name": "script_character",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/script/practice",
+        "name": "script_practice",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/material/text",
+        "name": "material_text",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/material/add",
+        "name": "material_add",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/material/kindle",
+        "name": "material_kindle",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/material/subtitles",
+        "name": "material_subtitles",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/anki/preview",
+        "name": "anki_preview",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/anki/import",
+        "name": "anki_import",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/anki/export",
+        "name": "anki_export",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/journal",
+        "name": "journal_entries",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/journal",
+        "name": "journal_write",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/journal/{entry_id}/correct",
+        "name": "journal_correct",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/tests",
+        "name": "lesson_tests",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/tests",
+        "name": "new_lesson_test",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/tests/{test_id}",
+        "name": "lesson_test",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/tests/{test_id}/check",
+        "name": "check_lesson_test",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/readings",
+        "name": "readings",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/readings",
+        "name": "new_reading",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/readings/{reading_id}",
+        "name": "reading",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/readings/{reading_id}/check",
+        "name": "check_reading",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/listening",
+        "name": "listening_sets",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/listening",
+        "name": "new_listening",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/listening/{set_id}",
+        "name": "listening_set",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/listening/{set_id}/check",
+        "name": "check_listening",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/readings/queue",
+        "name": "queue_reading_words",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/speech/status",
+        "name": "speech_status",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/speech",
+        "name": "recognize_speech",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/speech/command",
+        "name": "speech_command",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/shadowing",
+        "name": "shadowing",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/shadowing",
+        "name": "shadowing_result",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/pairs",
+        "name": "pair_contrasts",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/pairs/set",
+        "name": "pair_set",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/pairs",
+        "name": "pair_answers",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/concepts",
+        "name": "concepts",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/concepts/review",
+        "name": "concept_review",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/concepts/study",
+        "name": "study_concept",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/weekly-review",
+        "name": "weekly_review",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/textbook-progress",
+        "name": "textbook_progress",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{lang}/courses",
+        "name": "upload_course",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{lang}/courses",
+        "name": "list_courses",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/courses/{course_id}",
+        "name": "get_course",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/courses/{course_id}",
+        "name": "delete_course",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/courses/{course_id}/lessons/{lesson_id}",
+        "name": "edit_lesson",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/courses/{course_id}/lessons/{lesson_id}/compare",
+        "name": "compare_lesson_grammar",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/courses/{course_id}/lessons/{lesson_id}/study",
+        "name": "study_lesson",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/courses/{course_id}/lessons/{lesson_id}/retry",
+        "name": "retry_lesson",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/courses/{course_id}/lessons/{lesson_id}/check",
+        "name": "check_exercises",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.memory:router": [
+      {
+        "path": "/overview",
+        "name": "get_overview",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/resolve_entry/{entry_id}",
+        "name": "resolve_entry",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/backup",
+        "name": "list_backups",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/doc/{layer}/{key}",
+        "name": "get_doc",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/doc/{layer}/{key}",
+        "name": "put_doc",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/doc/{layer}/{key}/entry/{entry_id}",
+        "name": "delete_entry",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/doc/{layer}/{key}/reset",
+        "name": "reset_doc",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/runs/start",
+        "name": "start_run",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/runs/{run_id}",
+        "name": "get_run",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/runs/{run_id}/cancel",
+        "name": "cancel_run",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/runs/{run_id}/undo",
+        "name": "undo_run_edit",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/runs",
+        "name": "list_runs",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/runs/{run_id}/events",
+        "name": "stream_run_events",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/doc/{layer}/{key}/update",
+        "name": "update_doc",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/doc/{layer}/{key}/audit",
+        "name": "audit_doc",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/doc/{layer}/{key}/dedup",
+        "name": "dedup_doc",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/doc/{layer}/{key}/lines",
+        "name": "get_doc_lines",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/settings",
+        "name": "get_memory_settings_endpoint",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/settings",
+        "name": "put_memory_settings",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/doc/{layer}/{key}/apply",
+        "name": "apply_doc_ops",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/trace/{surface}",
+        "name": "get_trace",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/trace/{surface}",
+        "name": "clear_trace",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/trace/{surface}/day/{day}",
+        "name": "clear_trace_day",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/snapshot/{surface}",
+        "name": "get_snapshot",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/snapshot/{surface}/refresh",
+        "name": "refresh_snapshot",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/snapshot/{surface}/changes",
+        "name": "get_changes",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/snapshot/{surface}/changes",
+        "name": "clear_snapshot_changes",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.learning_journal:router": [
+      {
+        "path": "",
+        "name": "overview",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.capabilities_settings:router": [
+      {
+        "path": "/settings",
+        "name": "get_capabilities_settings_endpoint",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/settings",
+        "name": "put_capabilities_settings",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.capabilities:router": [
+      {
+        "path": "/registered",
+        "name": "list_registered_capabilities",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.sessions:router": [
+      {
+        "path": "/capabilities",
+        "name": "session_store_capabilities",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/submission-replacement",
+        "name": "replace_submission",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "",
+        "name": "list_sessions",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/search",
+        "name": "search_sessions",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/recycle-bin",
+        "name": "list_recycle_bin",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{session_id}/migrate-watching",
+        "name": "migrate_watching_session",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{session_id}",
+        "name": "get_session",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{session_id}/organization",
+        "name": "get_session_organization",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{session_id}/threads",
+        "name": "list_session_threads",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{session_id}/messages/{message_id}/events",
+        "name": "get_message_events",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{session_id}/ask-hint",
+        "name": "get_session_ask_hint",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{session_id}",
+        "name": "rename_session",
+        "kind": "http",
+        "methods": [
+          "PATCH"
+        ]
+      },
+      {
+        "path": "/{session_id}/reply-language",
+        "name": "update_session_reply_language",
+        "kind": "http",
+        "methods": [
+          "PATCH"
+        ]
+      },
+      {
+        "path": "/{session_id}/organization",
+        "name": "update_session_organization",
+        "kind": "http",
+        "methods": [
+          "PATCH"
+        ]
+      },
+      {
+        "path": "/{session_id}",
+        "name": "delete_session",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/{session_id}/restore",
+        "name": "restore_session",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{session_id}/purge",
+        "name": "purge_session",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/{session_id}/branch-selection",
+        "name": "update_branch_selection",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/{session_id}/messages/{message_id}",
+        "name": "delete_turn_by_message",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/{session_id}/quiz-results",
+        "name": "record_quiz_results",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.settings:public_router": [
+      {
+        "path": "/ui",
+        "name": "get_ui_settings",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.settings:router": [
+      {
+        "path": "",
+        "name": "get_settings",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/providers/openai-codex/oauth/start",
+        "name": "start_openai_codex_oauth",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/providers/openai-codex/oauth/status",
+        "name": "get_openai_codex_oauth_status",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/providers/openai-codex/oauth/complete",
+        "name": "complete_openai_codex_oauth",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/providers/openai-codex/oauth/cancel",
+        "name": "cancel_openai_codex_oauth",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/providers/openai-codex/oauth/logout",
+        "name": "logout_openai_codex_oauth",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/providers/openai-codex/models/refresh",
+        "name": "refresh_openai_codex_models",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/providers/codebuddy/auth/status",
+        "name": "get_codebuddy_auth_status",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/providers/codebuddy/auth/start",
+        "name": "start_codebuddy_auth",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/providers/codebuddy/auth/cancel",
+        "name": "cancel_codebuddy_auth",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/providers/codebuddy/auth/logout",
+        "name": "logout_codebuddy_auth",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/providers/openai-codex/models/reasoning-effort",
+        "name": "update_openai_codex_reasoning_effort",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/catalog",
+        "name": "get_catalog",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/network",
+        "name": "get_network_settings",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/network",
+        "name": "update_network_settings",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/web-fetch",
+        "name": "get_web_fetch_settings",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/web-fetch",
+        "name": "update_web_fetch_settings",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/chat-attachments",
+        "name": "get_chat_attachment_settings",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/chat-starters",
+        "name": "get_chat_starter_settings",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/chat-starters",
+        "name": "update_chat_starter_settings",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/chat-attachments",
+        "name": "update_chat_attachment_settings",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/mineru",
+        "name": "get_mineru_settings",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/mineru",
+        "name": "update_mineru_settings",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/document-parsing",
+        "name": "get_document_parsing_settings",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/readiness",
+        "name": "get_settings_readiness",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/profile",
+        "name": "get_settings_profile",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/profile/diff",
+        "name": "diff_settings_profile",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/presets",
+        "name": "get_settings_presets",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/presets/{preset_id}/draft",
+        "name": "stage_settings_preset",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/document-parsing",
+        "name": "update_document_parsing_settings",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/document-parsing/test",
+        "name": "test_document_parsing",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/document-parsing/docling/test",
+        "name": "test_docling_remote_connection",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/document-parsing/tika/test",
+        "name": "test_tika_remote_connection",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/document-parsing/install",
+        "name": "start_document_parsing_install",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/document-parsing/models/download",
+        "name": "start_document_parsing_model_download",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/document-parsing/job/status",
+        "name": "document_parsing_job_status",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/document-parsing/job/cancel",
+        "name": "cancel_document_parsing_job",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/mineru/models/download",
+        "name": "start_mineru_models_download",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/mineru/models/download/status",
+        "name": "mineru_models_download_status",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/mineru/models/download/cancel",
+        "name": "cancel_mineru_models_download",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/mineru/test",
+        "name": "test_mineru_connection",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/llm-options",
+        "name": "get_llm_options",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/catalog",
+        "name": "update_catalog",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/apply/registry",
+        "name": "apply_registry_edit",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/apply/provider",
+        "name": "apply_provider_edit",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/apply/service",
+        "name": "apply_catalog_service",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/draft",
+        "name": "get_settings_draft",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/draft",
+        "name": "update_settings_draft",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/draft",
+        "name": "discard_settings_draft",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/apply",
+        "name": "apply_catalog",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/test-provider",
+        "name": "test_provider_connection",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/fetch-models",
+        "name": "fetch_models_from_provider",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/model-capabilities",
+        "name": "resolve_model_capabilities",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/theme",
+        "name": "update_theme",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/language",
+        "name": "update_language",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/voice-autoplay",
+        "name": "update_voice_autoplay",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/voice-math-speak",
+        "name": "update_voice_math_speak",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/chat-response-timeout",
+        "name": "update_chat_response_timeout",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/page-customization",
+        "name": "get_page_customization",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/page-customization/chat",
+        "name": "update_chat_page_customization",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/page-customization/learning",
+        "name": "update_learning_page_customization",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/display",
+        "name": "get_display_settings",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/ui",
+        "name": "update_ui_settings",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/reset",
+        "name": "reset_settings",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/themes",
+        "name": "get_themes",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/sidebar",
+        "name": "get_sidebar_settings",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/sidebar/description",
+        "name": "update_sidebar_description",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/sidebar/nav-order",
+        "name": "update_sidebar_nav_order",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/enabled-tools",
+        "name": "update_enabled_tools",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/voice/voices",
+        "name": "list_voice_choices",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/voice/preview",
+        "name": "preview_voice",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/services/{service}/preview",
+        "name": "preview_service",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/tests/{service}/start",
+        "name": "start_service_test",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/tests/{service}/{run_id}/events",
+        "name": "stream_service_test_events",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/tests/{service}/{run_id}/cancel",
+        "name": "cancel_service_test",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/tour/status",
+        "name": "tour_status",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/tour/complete",
+        "name": "complete_tour",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/tour/reopen",
+        "name": "reopen_tour",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/usage",
+        "name": "get_usage_statistics",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.workspace:settings_router": [
+      {
+        "path": "/folders",
+        "name": "list_server_folders",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/knowledge-bases/preview-move",
+        "name": "preview_knowledge_move",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/knowledge-bases/move",
+        "name": "move_knowledge_base",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/data/discover",
+        "name": "discover_workspace_data",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/data/preview",
+        "name": "preview_workspace_data",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/data/migrate",
+        "name": "migrate_workspace_data",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/data/export",
+        "name": "export_workspace_data",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/data/operations",
+        "name": "workspace_data_operations",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/data/operations/{operation_id}/recover",
+        "name": "recover_workspace_migration",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/data/exports/{operation_id}",
+        "name": "download_workspace_export",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/registrations",
+        "name": "list_workspaces",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/registrations/migrate-root",
+        "name": "migrate_workspace_root",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/registrations/{workspace_id}/migrate",
+        "name": "migrate_registered_workspace",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/registrations/system-snapshot",
+        "name": "system_workspace_snapshot",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/registrations/system-snapshot",
+        "name": "system_workspace_snapshot",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/resource-usage",
+        "name": "workspace_resource_usage",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/resources",
+        "name": "workspace_resource_catalog",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/registrations",
+        "name": "create_workspace",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/registrations/{workspace_id}",
+        "name": "update_registered_workspace",
+        "kind": "http",
+        "methods": [
+          "PATCH"
+        ]
+      },
+      {
+        "path": "",
+        "name": "get_workspace_settings",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/validate",
+        "name": "validate_workspace",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "",
+        "name": "update_workspace",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.mcp_settings:router": [
+      {
+        "path": "",
+        "name": "get_mcp_settings",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "",
+        "name": "update_mcp_settings",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/servers/{name}",
+        "name": "upsert_mcp_server",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/servers/{name}",
+        "name": "delete_mcp_server",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/test",
+        "name": "test_mcp_server",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.space_mcp:router": [
+      {
+        "path": "/servers",
+        "name": "list_servers",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/servers/{name}",
+        "name": "upsert_server",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/servers/{name}",
+        "name": "remove_server",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/servers/{name}/authorize",
+        "name": "authorize_server",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/oauth/callback",
+        "name": "oauth_callback",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/servers/{name}/test",
+        "name": "test_server",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/catalog",
+        "name": "get_catalog",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/catalog/{entry_id}/install",
+        "name": "install_catalog_entry",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.skills:router": [
+      {
+        "path": "/tags/list",
+        "name": "list_tags",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/tags/create",
+        "name": "create_tag",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/tags/{tag}",
+        "name": "rename_tag",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/tags/{tag}",
+        "name": "delete_tag",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/list",
+        "name": "list_skills",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/hub/catalog",
+        "name": "hub_catalog",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/hub/detail",
+        "name": "hub_detail",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{name}",
+        "name": "get_skill",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/create",
+        "name": "create_skill",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/install",
+        "name": "install_skill",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{name}",
+        "name": "update_skill",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/{name}",
+        "name": "delete_skill",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.subagents:router": [
+      {
+        "path": "/detect",
+        "name": "detect_subagents",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/backends/options",
+        "name": "backend_options",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/backends/{kind}/sync",
+        "name": "sync_backend",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/connections",
+        "name": "list_connections",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/connections",
+        "name": "create_connection",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/connections/{name}",
+        "name": "delete_connection",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/connections/{name}/message",
+        "name": "message_connection",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/settings",
+        "name": "get_settings",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/settings",
+        "name": "update_settings",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.personas:router": [
+      {
+        "path": "/personas",
+        "name": "list_personas",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/personas/{name}",
+        "name": "get_persona",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/personas",
+        "name": "create_persona",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/personas/{name}",
+        "name": "update_persona",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/personas/{name}",
+        "name": "delete_persona",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.plugins:router": [
+      {
+        "path": "/extensions",
+        "name": "list_extensions",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{plugin_id}/pages/{extension_id}",
+        "name": "redirect_plugin_frontend_page",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{plugin_id}/pages/{extension_id}/",
+        "name": "get_plugin_frontend_page",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{plugin_id}/pages/{extension_id}/assets/{asset_path:path}",
+        "name": "get_plugin_frontend_asset",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/catalog",
+        "name": "plugin_catalog",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/state",
+        "name": "plugin_state",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{plugin_id}/info",
+        "name": "plugin_info",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{plugin_id}/approve",
+        "name": "approve_plugin",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{plugin_id}/enable",
+        "name": "enable_plugin",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{plugin_id}/disable",
+        "name": "disable_plugin",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{plugin_id}/install",
+        "name": "install_plugin",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{plugin_id}/rollback",
+        "name": "rollback_plugin",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{plugin_id}/installation",
+        "name": "uninstall_plugin",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/{plugin_id}/{plugin_path:path}",
+        "name": "dispatch_plugin_route",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{plugin_id}/{plugin_path:path}",
+        "name": "dispatch_plugin_route",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{plugin_id}/{plugin_path:path}",
+        "name": "dispatch_plugin_route",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/{plugin_id}/{plugin_path:path}",
+        "name": "dispatch_plugin_route",
+        "kind": "http",
+        "methods": [
+          "PATCH"
+        ]
+      },
+      {
+        "path": "/{plugin_id}/{plugin_path:path}",
+        "name": "dispatch_plugin_route",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.tools:router": [
+      {
+        "path": "",
+        "name": "list_builtin_tools",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.system:router": [
+      {
+        "path": "/runtime",
+        "name": "get_runtime_status",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/update",
+        "name": "get_update_status",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/update/check",
+        "name": "check_for_update",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/update/settings",
+        "name": "update_check_settings",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/update/job",
+        "name": "get_update_job",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/update",
+        "name": "request_managed_update",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/status",
+        "name": "get_system_status",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/memory",
+        "name": "get_memory_usage",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/test/llm",
+        "name": "test_llm_connection",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/test/embeddings",
+        "name": "test_embeddings_connection",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/test/search",
+        "name": "test_search_connection",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.agent_config:router": [
+      {
+        "path": "/agents",
+        "name": "get_agent_config",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/agents/{agent_type}",
+        "name": "get_single_agent_config",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.attachments:router": [
+      {
+        "path": "/{session_id}/{attachment_id}/{filename:path}",
+        "name": "get_attachment",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.unified_ws:router": [
+      {
+        "path": "/ws",
+        "name": "unified_websocket",
+        "kind": "websocket",
+        "methods": []
+      }
+    ],
+    "deepglottt.api.routers.quiz_judge:router": [
+      {
+        "path": "/questions/judge",
+        "name": "websocket_quiz_judge",
+        "kind": "websocket",
+        "methods": []
+      }
+    ],
+    "deepglottt.api.routers.creations:router": [
+      {
+        "path": "/drafts/{draft_id}",
+        "name": "get_creation_draft",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/drafts/{draft_id}/approve",
+        "name": "approve_creation_draft",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      }
+    ],
+    "deepglottt.api.routers.modules:router": [
+      {
+        "path": "",
+        "name": "list_modules",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      }
+    ]
+  }
+}
