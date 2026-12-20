@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Loader2, NotebookPen } from 'lucide-react'
 import { correctJournal, getJournal, writeJournal, type JournalEntry, type LangCode } from '../api'
+import { TutorOffNote } from './AiTutor'
 
 function Entry({ lang, entry, onUpdate }: { lang: LangCode; entry: JournalEntry; onUpdate: (entry: JournalEntry) => void }) {
   const { t, i18n } = useTranslation()
@@ -102,6 +103,7 @@ export default function Journal({ lang }: { lang: LangCode }) {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-[13.5px] text-[var(--muted-foreground)]">{t('journal.intro')}</p>
+      <TutorOffNote />
       <form
         onSubmit={event => {
           event.preventDefault()

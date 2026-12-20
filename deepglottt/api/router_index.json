@@ -1,5 +1,5 @@
 {
-  "fingerprint": "7c0827111268322fb1eb4be81c000d22903374860b6f2748889a19d6b0b6cd3d",
+  "fingerprint": "6dc6e914c2939d0facbbbb88921be429ce49cf20f0975d6019daf37ae9874924",
   "routers": {
     "deepglottt.api.routers.auth:router": [
       {
@@ -770,6 +770,22 @@
         "kind": "http",
         "methods": [
           "GET"
+        ]
+      },
+      {
+        "path": "/ai-tutor",
+        "name": "set_ai_tutor",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/ai-tutor/test",
+        "name": "test_ai_tutor",
+        "kind": "http",
+        "methods": [
+          "POST"
         ]
       },
       {

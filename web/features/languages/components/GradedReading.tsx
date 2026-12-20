@@ -20,6 +20,7 @@ import {
   type ReadingSummary,
   type SpeechResult,
 } from '../api'
+import { TutorOffNote } from './AiTutor'
 
 const card = 'rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4'
 const small = 'rounded-lg border border-[var(--border)] px-3 py-1.5 text-[12.5px] font-medium hover:bg-[var(--muted)] disabled:opacity-50'
@@ -248,6 +249,7 @@ export default function GradedReading({ lang }: { lang: LangCode }) {
 
   return (
     <div className="flex flex-col gap-4">
+      <TutorOffNote />
       <p className="text-[13.5px] text-[var(--muted-foreground)]">{t('read.intro')}</p>
       <div className="flex flex-col gap-2">
         <span className="text-[12.5px] font-medium">{t('read.pickTopic')}</span>

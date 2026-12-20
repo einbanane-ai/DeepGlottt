@@ -16,6 +16,8 @@ import TodayPlan from './TodayPlan'
 import { CircleHelp, Cpu, Flame, Languages } from 'lucide-react'
 import { GuideBanner } from './Guide'
 import { FeaturePage, PageHeader, pageActionClass, pageGridClass } from '@/components/layout/FeaturePage'
+import { Dialog } from '@/shared/ui/Dialog'
+import { AiTutorPanel } from './AiTutor'
 import { getAiStatus, getOverview, type AiStatus, accentText, LANGUAGE_ACCENT, type LangCode, type LanguageSummary, type Overview } from '../api'
 
 const AUTO_START_KEY = 'deepglottt.autoStartMac'
@@ -38,6 +40,7 @@ function AiStatusChip() {
   const [starting, setStarting] = useState(false)
   const [autoStart, setAutoStart] = useState(readAutoStart)
   const [mac] = useState(onMacBrowser)
+  const [open, setOpen] = useState(false)
 
   const startMac = useCallback(() => {
     setStarting(true)
@@ -70,20 +73,40 @@ function AiStatusChip() {
     return () => controller.abort()
   }, [mac, startMac])
 
-  if (!status || status.active === 'unconfigured') return null
-  const tone =
-    status.active === 'mac' ? 'text-[var(--dt-good)]' : status.active === 'pi' ? 'text-[var(--dt-warn)]' : 'text-[var(--muted-foreground)]'
-  const label = status.active === 'mac' ? t('ai.mac') : status.active === 'pi' ? t('ai.pi') : t('ai.offline')
-  const canWake = mac && status.mac && !status.mac.online
+  if (!status) return null
+  const tutor = status.tutor
+  const off = tutor?.mode === 'off'
+  const pi = status.active !== 'unconfigured' && !off && tutor?.mode !== 'model'
+  const noModel = tutor && !tutor.model.configured && !(tutor.claude_available && tutor.mode === 'auto')
+  const tone = off || noModel
+    ? 'text-[var(--muted-foreground)]'
+    : pi
+      ? status.active === 'mac' ? 'text-[var(--dt-good)]' : status.active === 'pi' ? 'text-[var(--dt-warn)]' : 'text-[var(--muted-foreground)]'
+      : 'text-[var(--dt-good)]'
+  const label = off
+    ? t('ai.off')
+    : pi
+      ? status.active === 'mac' ? t('ai.mac') : status.active === 'pi' ? t('ai.pi') : t('ai.offline')
+      : noModel
+        ? t('ai.none')
+        : t('ai.model', { name: tutor?.model.name ?? '' })
+  const canWake = pi && mac && status.mac && !status.mac.online
   return (
     <span data-tour="tour-ai" className="inline-flex flex-wrap items-center gap-1.5">
-      <span
-        title={t('ai.help')}
-        className="inline-flex items-center gap-1 rounded-md bg-[var(--muted)] px-2 py-0.5 text-[11px] font-medium text-[var(--muted-foreground)]"
-      >
-        <Cpu size={12} className={tone} />
-        {label}
-      </span>
+      <Tooltip label={t('AI tutor')} description={pi ? t('ai.help') : t('tutor.intro')}>
+        <button
+          type="button"
+          aria-label={`${label} · ${t('AI tutor')}`}
+          onClick={() => setOpen(true)}
+          className="inline-flex items-center gap-1 rounded-md bg-[var(--muted)] px-2 py-0.5 text-[11px] font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+        >
+          <Cpu size={12} className={tone} />
+          {label}
+        </button>
+      </Tooltip>
+      <Dialog open={open} title={t('AI tutor')} description={t('tutor.intro')} onClose={() => setOpen(false)} size="md">
+        <AiTutorPanel onChange={next => setStatus(current => (current ? { ...current, tutor: next } : current))} />
+      </Dialog>
       {canWake && (
         <>
           <button

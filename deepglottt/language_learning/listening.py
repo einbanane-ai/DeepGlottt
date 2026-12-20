@@ -14,6 +14,7 @@ import logging
 import re
 from uuid import uuid4
 
+from deepglottt.language_learning import ai_choice
 from deepglottt.language_learning.graded_reading import vocabulary
 from deepglottt.language_learning.languages import require_language
 from deepglottt.language_learning.speech import compare
@@ -141,7 +142,7 @@ async def make_set(store: LanguageStore, code: str, focus: str | None = None) ->
     reply = await claude_complete(system, prompt)
     source = "claude"
     items = clean_items(parse_json_object(reply), code) if reply else []
-    if len(items) < 4:
+    if len(items) < 4 and not ai_choice.is_off(store):
         source = "local"
         try:
             raw = await complete(

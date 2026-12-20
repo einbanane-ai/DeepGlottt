@@ -21,6 +21,7 @@ import sqlite3
 from typing import Any
 from uuid import uuid4
 
+from deepglottt.language_learning import ai_choice
 from deepglottt.language_learning.languages import require_language
 from deepglottt.language_learning.store import LanguageStore
 from deepglottt.language_learning.tutor import (
@@ -565,7 +566,7 @@ async def write_plan(
     reply = await claude_complete(system, prompt)
     source = "claude"
     data = parse_json_object(reply) if reply else None
-    if data is None:
+    if data is None and not ai_choice.is_off(store):
         source = "local"
         try:
             raw = await complete(

@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from datetime import datetime
 from typing import Literal
 
-from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import PlainTextResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
@@ -25,6 +25,20 @@ def errors():
         raise HTTPException(404, str(exc).strip("'\"")) from exc
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
+
+
+TUTOR_OFF = "The AI tutor is off. Turn it on under Languages → AI tutor."
+
+
+def tutor_on() -> None:
+    """Dependency for routes that only an AI can answer: a clear 409 when the learner chose none."""
+    from deepglottt.language_learning import ai_choice
+
+    if ai_choice.is_off(get_language_store()):
+        raise HTTPException(409, TUTOR_OFF)
+
+
+NEEDS_AI = [Depends(tutor_on)]
 
 
 class ProfileUpdate(BaseModel):
@@ -50,9 +64,37 @@ class StatusRequest(BaseModel):
 
 @router.get("/ai-status")
 def ai_status():
+    from deepglottt.language_learning import ai_choice
     from deepglottt.language_learning.ai_status import ai_status as probe
 
-    return probe()
+    return {**probe(), "tutor": ai_choice.status(get_language_store())}
+
+
+class TutorChoice(BaseModel):
+    mode: Literal["auto", "model", "off"] | None = None
+    # True/False: the learner's model does (not) take hard tasks; None: decide by where it runs.
+    hard_tasks: bool | None = None
+    reset_hard_tasks: bool = False
+
+
+@router.put("/ai-tutor")
+def set_ai_tutor(payload: TutorChoice):
+    from deepglottt.language_learning import ai_choice
+
+    store = get_language_store()
+    hard = (
+        ... if payload.hard_tasks is None and not payload.reset_hard_tasks else payload.hard_tasks
+    )
+    with errors():
+        ai_choice.save(store, payload.mode, hard)
+    return ai_choice.status(store)
+
+
+@router.post("/ai-tutor/test")
+async def test_ai_tutor():
+    from deepglottt.language_learning import ai_choice
+
+    return await ai_choice.test_model()
 
 
 @router.get("/overview")
@@ -197,7 +239,7 @@ def _word(lang: str, lexeme_id: str) -> dict:
     return word
 
 
-@router.post("/{lang}/explain")
+@router.post("/{lang}/explain", dependencies=NEEDS_AI)
 async def explain(lang: str, payload: ExplainRequest):
     from deepglottt.language_learning.tutor import claude_bridge_online, explain_stream
 
@@ -218,7 +260,7 @@ async def explain(lang: str, payload: ExplainRequest):
     )
 
 
-@router.post("/{lang}/practice/sentence")
+@router.post("/{lang}/practice/sentence", dependencies=NEEDS_AI)
 async def practice_sentence(lang: str, payload: SentenceRequest):
     from deepglottt.language_learning.tutor import check_sentence
 
@@ -386,7 +428,7 @@ class ConversationRequest(BaseModel):
     corrections: bool = True  # False: just a conversation, nothing corrected or logged as a mistake
 
 
-@router.post("/{lang}/conversation")
+@router.post("/{lang}/conversation", dependencies=NEEDS_AI)
 async def conversation(lang: str, payload: ConversationRequest):
     from deepglottt.language_learning.tutor import converse
 
@@ -522,7 +564,7 @@ def drills(lang: str):
         return {"drills": recent_drills(get_language_store(), lang)}
 
 
-@router.post("/{lang}/drills")
+@router.post("/{lang}/drills", dependencies=NEEDS_AI)
 async def new_drill(lang: str, payload: DrillRequest):
     from deepglottt.language_learning.instructor import make_drill
 
@@ -794,7 +836,7 @@ async def journal_write(lang: str, payload: JournalEntry):
         return await journal.write(get_language_store(), lang, payload.text)
 
 
-@router.post("/{lang}/journal/{entry_id}/correct")
+@router.post("/{lang}/journal/{entry_id}/correct", dependencies=NEEDS_AI)
 async def journal_correct(lang: str, entry_id: str):
     from deepglottt.language_learning import journal
 
@@ -826,7 +868,7 @@ def lesson_tests(lang: str):
         }
 
 
-@router.post("/{lang}/tests")
+@router.post("/{lang}/tests", dependencies=NEEDS_AI)
 async def new_lesson_test(lang: str, payload: LessonTestRequest):
     from deepglottt.language_learning.lesson_tests import make_test
 
@@ -875,7 +917,7 @@ def readings(lang: str):
         return {"readings": recent_readings(get_language_store(), lang)}
 
 
-@router.post("/{lang}/readings")
+@router.post("/{lang}/readings", dependencies=NEEDS_AI)
 async def new_reading(lang: str, payload: ReadingRequest):
     from deepglottt.language_learning.graded_reading import make_reading
 
@@ -1173,7 +1215,7 @@ def textbook_progress():
     return compute(get_language_store())
 
 
-@router.post("/{lang}/courses")
+@router.post("/{lang}/courses", dependencies=NEEDS_AI)
 async def upload_course(lang: str, file: UploadFile = File(...)):
     import uuid
 

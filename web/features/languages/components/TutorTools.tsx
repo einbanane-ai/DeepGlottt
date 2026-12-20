@@ -5,6 +5,7 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Lightbulb, PenLine, RefreshCw } from 'lucide-react'
 import { checkSentence, explainWord, type SentenceFeedback, type Word } from '../api'
+import { useTutorOff } from './AiTutor'
 
 // The markdown renderer is only needed once an explanation is shown.
 const MarkdownRenderer = dynamic(() => import('@/components/common/MarkdownRenderer'))
@@ -25,6 +26,7 @@ export default function TutorTools({ word }: { word: Word }) {
   const [explanation, setExplanation] = useState('')
   const [source, setSource] = useState<string | null>(null)
   const [explaining, setExplaining] = useState(false)
+  const tutorOff = useTutorOff()
   const [practising, setPractising] = useState(false)
   const [sentence, setSentence] = useState('')
   const [checking, setChecking] = useState(false)
@@ -60,6 +62,8 @@ export default function TutorTools({ word }: { word: Word }) {
       setChecking(false)
     }
   }
+
+  if (tutorOff) return null // the learner chose no AI: no tutor buttons on the card
 
   const button = 'inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--foreground)] hover:bg-[var(--muted)] disabled:opacity-50'
 

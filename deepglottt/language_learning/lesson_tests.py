@@ -402,15 +402,26 @@ async def write_waiting_tests(store: LanguageStore) -> int:
     return written
 
 
+def _accurate_ready(store: LanguageStore) -> bool:
+    """Can a queued test be written now: Claude is allowed and up, or the learner's model may."""
+    from deepglottt.language_learning import ai_choice
+    from deepglottt.language_learning.tutor import claude_bridge_online
+
+    mode = ai_choice.settings(store)["mode"]
+    if mode == "off":
+        return False
+    if mode == "auto" and claude_bridge_online():
+        return True
+    return ai_choice.model_does_hard_tasks(store)
+
+
 _workers: dict[str, asyncio.Task] = {}  # one loop per language database (per account)
 
 
 async def _queue_loop(store: LanguageStore) -> None:
-    from deepglottt.language_learning.tutor import claude_bridge_online
-
     while True:
         try:
-            if waiting_tests(store) and await asyncio.to_thread(claude_bridge_online):
+            if waiting_tests(store) and await asyncio.to_thread(_accurate_ready, store):
                 written = await write_waiting_tests(store)
                 if written:
                     logger.info("Wrote %d queued lesson test(s)", written)

@@ -281,6 +281,28 @@ export interface AiStatus {
   pi: { online: boolean; model: string } | null
   /** Claude through DeepGlottt.app on the Mac (accurate explanations and grading). */
   claude?: { online: boolean } | null
+  /** The learner's AI tutor choice (v2.5). */
+  tutor?: TutorStatus
+}
+
+export type TutorMode = 'auto' | 'model' | 'off'
+
+export interface TutorStatus {
+  mode: TutorMode
+  /** null: decided by where the model runs (cloud yes, local no). */
+  hard_tasks: boolean | null
+  hard_tasks_on_model: boolean
+  /** Whether Claude through DeepGlottt.app on a Mac is set up on this server. */
+  claude_available: boolean
+  model: { configured: boolean; name: string | null; provider: string | null; local: boolean; error: string | null }
+}
+
+export function setAiTutor(body: { mode?: TutorMode; hard_tasks?: boolean; reset_hard_tasks?: boolean }): Promise<TutorStatus> {
+  return json('/ai-tutor', { method: 'PUT', body: JSON.stringify(body) })
+}
+
+export function testAiTutor(): Promise<{ ok: boolean; seconds: number | null; error: string | null }> {
+  return json('/ai-tutor/test', { method: 'POST' })
 }
 
 export function getAiStatus(signal?: AbortSignal): Promise<AiStatus> {
@@ -393,7 +415,16 @@ export async function explainWord(
     body: JSON.stringify({ lexeme_id: lexemeId, regenerate: options.regenerate ?? false }),
     signal: options.signal,
   })
-  if (!response.ok || !response.body) throw new Error(`Request failed (${response.status})`)
+  if (!response.ok || !response.body) {
+    let detail = `Request failed (${response.status})`
+    try {
+      const body = await response.json()
+      if (typeof body?.detail === 'string') detail = body.detail
+    } catch {
+      /* keep the generic message */
+    }
+    throw new Error(detail)
+  }
   const reader = response.body.getReader()
   const decoder = new TextDecoder()
   let text = ''

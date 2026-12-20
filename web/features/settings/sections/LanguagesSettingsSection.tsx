@@ -12,6 +12,7 @@ import {
   updatePet,
   type LanguageSummary,
 } from "@/features/languages/api";
+import { AiTutorPanel } from "@/features/languages/components/AiTutor";
 
 /** Everything about learning in one place: the pet, and a door into each language's settings. */
 export default function LanguagesSettingsSection() {
@@ -86,6 +87,12 @@ export default function LanguagesSettingsSection() {
             />
           }
         />
+      </SettingSection>
+
+      <SettingSection title={t("AI tutor")} description={t("tutor.intro")}>
+        <div className="py-3">
+          <AiTutorPanel />
+        </div>
       </SettingSection>
 
       <SettingSection title={t("Languages")}>

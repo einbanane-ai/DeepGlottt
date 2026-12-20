@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 2.4" src="https://img.shields.io/badge/version-2.4-6084D2">
+  <img alt="Version 2.5" src="https://img.shields.io/badge/version-2.5-6084D2">
   <img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue">
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white">
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white">
@@ -126,6 +126,9 @@ The first learner is an English speaker working on five languages at once:
 - **A word browser** to search by word or meaning and filter by progress or kind of connection.
 
 ### Learning with an AI tutor
+- **Any AI, or none:** use a model on your own computer (Ollama, LM Studio), a key from any
+  provider (OpenAI, Anthropic, Google, OpenRouter, Groq, DeepSeek…), Claude through the Mac app, or
+  no AI at all. Reviews, words, forms and listening work without one; the AI tools say they're off.
 - **Explain and Practice on every card:** write a sentence and get corrections that also flag
   mix-ups between your languages.
 - **One study plan for all your languages:** one daily time budget split by priority (focus,
@@ -140,8 +143,8 @@ The first learner is an English speaker working on five languages at once:
   vocabulary and exercises. Book series are worked through in upload order, and bundled workbooks
   are paired with their course-book chapters.
 - **Lesson tests** written from the current lesson or every lesson so far, marked per grammar point,
-  with a one-click drill for anything weak. Asked for while the Mac is away, a test is queued and
-  written as soon as it's back.
+  with a one-click drill for anything weak. Asked for while no capable model is around, a test is
+  queued and written as soon as one is.
 - **Grammar drills, role-play conversations, graded reading** built from words you know, and
   **mix-up drills** for interference between your languages.
 
@@ -331,7 +334,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for conventions (translations, routers, c
 | ✅ | **v2.3 Coming back:** after a break, new words pause while you catch up, the words you'd lose first come first, and a welcome back says how long it takes |
 | ✅ | **v2.4 Accessible:** no automated accessibility failures on any page (structure, contrast in every theme), keyboard focus everywhere, Korean filled in |
 | ✅ | **Open source:** public repository and a [website](https://einbanane-ai.github.io/DeepGlottt/) with a live review demo |
-| ⬜ | **v2.5 Any AI:** pick the tutor model in Settings (a local model, any cloud provider's key, or none) |
+| ✅ | **v2.5 Any AI:** choose the tutor in Settings: your own model (local or any cloud key), Claude on a Mac, or none; hard tasks no longer need Claude |
 | ⬜ | **v2.6 Lean build:** a languages-only build, smaller and faster to install |
 | ⬜ | **v3.0 Desktop app:** download and open; a setup that asks which languages and which AI, and fetches big parts only when chosen |
 

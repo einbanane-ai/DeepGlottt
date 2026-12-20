@@ -191,6 +191,7 @@ async def test_claude_answers_first_and_local_models_are_the_fallback(
         return '{"correct": true, "corrected": "x", "issues": [], "note": ""}'
 
     monkeypatch.setattr(tutor, "claude_complete", claude_up)
+    monkeypatch.setattr(tutor, "_bridge_complete", claude_up)  # explain asks the bridge itself
     monkeypatch.setattr("deepglottt.services.llm.stream", local_stream)
     monkeypatch.setattr("deepglottt.services.llm.complete", local_complete)
     text = "".join([c async for c in tutor.explain_stream(store, word)])
@@ -203,6 +204,7 @@ async def test_claude_answers_first_and_local_models_are_the_fallback(
         return None
 
     monkeypatch.setattr(tutor, "claude_complete", claude_down)
+    monkeypatch.setattr(tutor, "_bridge_complete", claude_down)
     text = "".join([c async for c in tutor.explain_stream(store, word)])
     assert text == "- local answer"
     assert store.note("de:Haus", "explain")["source"] == "local"

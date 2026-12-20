@@ -626,6 +626,28 @@ Before: 7 rule failures on up to 68 pages; after: none.
       sign-in, sidebar), now translated; German, Polish and Ukrainian had two navigation strings
       in English.
 
+### v2.5: Any AI *(done 2026-12-20)*
+The tutor no longer depends on Claude on a Mac: each learner chooses in Settings → Languages & pet
+→ AI tutor (also from the dashboard's AI chip). `deepglottt/language_learning/ai_choice.py`.
+- [x] **Three choices:** *Automatic* (Claude through DeepGlottt.app when it's set up and open, else
+      your model; only offered when a Mac bridge is configured), *Your model* (whatever Settings →
+      Language models names: any cloud key or a local server) and *No AI*.
+- [x] **Hard tasks without Claude:** lesson tests, splitting textbooks into lessons, weekly review
+      notes and grammar notes used to wait for Claude. `tutor.claude_complete` is now the accurate
+      tier: Claude when allowed, else the learner's model if it runs in the cloud (a small local
+      model is left out by default; a checkbox overrides either way). Queued lesson tests are
+      written as soon as either can.
+- [x] **No AI:** nothing is sent anywhere. Routes that only an AI can answer (explain, sentence
+      check, talk, drills, readings, lesson tests, textbook import, journal re-correction) return
+      409 with a clear message; the card's tutor buttons disappear and those pages say the tutor is
+      off. Study plans fall back to rules, listening uses your own texts, journal entries are kept
+      for correction later.
+- [x] **Setup help:** the panel names the active model and where it runs, a *Test* button times one
+      tiny request, and with no model set up it links to the model settings with free options
+      (Ollama, or free keys from Groq, Google, OpenRouter).
+- On the Pi nothing changes: *Automatic* is the default and its model (the gateway) is local, so
+  hard tasks still go to Claude only.
+
 ### Ideas (not scheduled)
 - Never: phone notifications or reminders outside the app (the learner doesn't want them).
 

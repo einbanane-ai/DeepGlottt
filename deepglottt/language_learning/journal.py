@@ -82,6 +82,7 @@ def journal_prompt(store: LanguageStore, code: str, text: str) -> tuple[str, str
 
 
 async def correct(store: LanguageStore, code: str, text: str) -> dict:
+    from deepglottt.language_learning import ai_choice
     from deepglottt.language_learning.tutor import (
         claude_complete,
         clean_feedback,
@@ -89,6 +90,8 @@ async def correct(store: LanguageStore, code: str, text: str) -> dict:
     )
     from deepglottt.services.llm import complete
 
+    if ai_choice.is_off(store):
+        return {}  # saved uncorrected; corrected once the tutor is back on
     system, prompt = journal_prompt(store, code, text)
     data = None
     reply = await claude_complete(system, prompt)

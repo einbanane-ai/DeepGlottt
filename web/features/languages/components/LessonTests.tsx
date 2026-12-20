@@ -15,6 +15,7 @@ import {
   type TestResult,
   type TestScope,
 } from '../api'
+import { TutorOffNote } from './AiTutor'
 
 const card = 'rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4'
 const small = 'rounded-lg border border-[var(--border)] px-3 py-1.5 text-[12.5px] font-medium hover:bg-[var(--muted)] disabled:opacity-50'
@@ -225,6 +226,7 @@ export function TestsPanel({ lang, onStart, onOpen, refresh = 0 }: {
   const date = new Intl.DateTimeFormat(i18n.language, { month: 'short', day: 'numeric' })
   return (
     <section className={card} data-tour="tour-tests">
+      <TutorOffNote />
       <div className="mb-1 flex items-center gap-2">
         <ClipboardCheck size={16} className="text-[var(--muted-foreground)]" />
         <h2 className="text-[14px] font-semibold">{t('test.heading')}</h2>

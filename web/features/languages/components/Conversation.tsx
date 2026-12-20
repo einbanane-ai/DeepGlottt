@@ -7,6 +7,7 @@ import { Send, RotateCcw } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
 import { MicButton, SpeakButton } from './Speak'
 import { converse, getPersonas, LANGUAGE_ACCENT, TOPICS, type LangCode, type Persona, type SentenceIssue } from '../api'
+import { TutorOffNote } from './AiTutor'
 
 interface Message {
   role: 'user' | 'tutor'
@@ -133,6 +134,7 @@ export default function Conversation({ lang }: { lang: LangCode }) {
   if (!topic) {
     return (
       <div className="flex flex-col gap-3">
+        <TutorOffNote />
         <p className="text-[13.5px] text-[var(--muted-foreground)]">{t('talk.pickTopic')}</p>
         <div className="flex flex-col gap-0.5">
           <CorrectionsToggle on={corrections} onChange={setCorrections} />
@@ -164,6 +166,7 @@ export default function Conversation({ lang }: { lang: LangCode }) {
 
   return (
     <div className="flex flex-col gap-3">
+      <TutorOffNote />
       <div className="flex items-center justify-between text-[12px] text-[var(--muted-foreground)]">
         <span>{persona ? `${persona.name} · ${persona.role}` : (TOPICS as readonly string[]).includes(topic) ? t(`talk.topic.${topic}`) : ''}</span>
         <span className="ml-auto mr-4"><CorrectionsToggle on={corrections} onChange={setCorrections} /></span>

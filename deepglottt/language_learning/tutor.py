@@ -12,8 +12,10 @@ open, the Pi otherwise).
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import AsyncIterator
 import json
+import logging
 import os
 import re
 from typing import Any
@@ -22,6 +24,8 @@ import httpx
 
 from deepglottt.language_learning.languages import LANGUAGES, require_language
 from deepglottt.language_learning.store import LanguageStore
+
+logger = logging.getLogger(__name__)
 
 LANGUAGE_GUIDANCE = {
     "de": (
@@ -82,7 +86,47 @@ def claude_bridge_online() -> bool:
 
 
 async def claude_complete(system: str, prompt: str, model: str = "haiku") -> str | None:
-    """Claude's answer, or None when the bridge isn't reachable (the caller falls back)."""
+    """The accurate tier's answer, or None (the caller falls back or does without).
+
+    Follows the learner's AI tutor choice (ai_choice): Claude through the Mac bridge when it's
+    allowed and up, else the model from Settings → Models when it's capable enough for hard
+    tasks (a cloud model, or one the learner vouched for). ``model`` picks Claude's size, and
+    for the learner's model how long an answer may be.
+    """
+    from deepglottt.language_learning import ai_choice
+    from deepglottt.language_learning.store import get_language_store
+
+    store = get_language_store()
+    mode = ai_choice.settings(store)["mode"]
+    if mode == "off":
+        return None
+    if mode == "auto":
+        text = await _bridge_complete(system, prompt, model)
+        if text:
+            return text
+    if await asyncio.to_thread(ai_choice.model_does_hard_tasks, store):
+        return await _model_complete(system, prompt, model)
+    return None
+
+
+async def _model_complete(system: str, prompt: str, model: str) -> str | None:
+    from deepglottt.services.llm import complete
+
+    try:
+        text = await complete(
+            prompt=prompt,
+            system_prompt=system,
+            temperature=0.2,
+            max_tokens=4000 if model == "sonnet" else 1500,
+            max_retries=1,
+        )
+    except Exception:
+        logger.warning("The tutor model could not answer", exc_info=True)
+        return None
+    return str(text or "").strip() or None
+
+
+async def _bridge_complete(system: str, prompt: str, model: str) -> str | None:
     url = claude_bridge_url()
     if not url:
         return None
@@ -175,12 +219,15 @@ def explain_prompt(store: LanguageStore, word: dict) -> tuple[str, str]:
 
 
 async def explain_stream(store: LanguageStore, word: dict) -> AsyncIterator[str]:
-    """Claude when the Mac bridge is up, else stream the local task model; cache the result."""
+    """Claude when allowed and the Mac bridge is up, else stream the learner's model; cache it."""
+    from deepglottt.language_learning import ai_choice
     from deepglottt.services.llm import stream
     from deepglottt.services.model_selection.tasks import TaskKind, task_llm_scope
 
     system, prompt = explain_prompt(store, word)
-    text = await claude_complete(system, prompt)
+    # Only Claude answers whole; the learner's own model streams, so words appear at once.
+    auto = ai_choice.settings(store)["mode"] == "auto"
+    text = await _bridge_complete(system, prompt, "haiku") if auto else None
     if text:
         store.save_note(word["id"], "explain", text, source="claude")
         yield text
