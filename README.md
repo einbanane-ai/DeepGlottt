@@ -246,8 +246,8 @@ flowchart LR
 
 Download **DeepGlottt for Mac** from the [latest release](https://github.com/einbanane-ai/DeepGlottt/releases/latest),
 open the disk image and drag DeepGlottt into Applications. The app is free and not notarized by
-Apple, so the first time, right-click it and choose **Open** (or allow it under System Settings ›
-Privacy & Security).
+Apple, so macOS blocks the first open: click **Done**, then open System Settings › Privacy & Security
+and click **Open Anyway** (on macOS 14 and older, right-click the app and choose **Open**).
 
 The first start asks two questions and then downloads only what the answers need into
 `~/Library/Application Support/DeepGlottt` (about 400 MB without a local AI):
