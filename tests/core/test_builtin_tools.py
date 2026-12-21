@@ -425,11 +425,11 @@ def test_exec_tool_uses_windows_shell_syntax(monkeypatch: pytest.MonkeyPatch) ->
     command = ExecTool._command_for_platform(
         "python",
         has_stdin=True,
-        call_dir="C:/Deep Tutor/runtime/exec_calls/python_1",
+        call_dir="C:/Deep Glottt/runtime/exec_calls/python_1",
     )
     assert command == (
-        "Get-Content 'C:\\Deep Tutor\\runtime\\exec_calls\\python_1\\stdin.txt' | "
-        "python 'C:\\Deep Tutor\\runtime\\exec_calls\\python_1\\main.py'"
+        "Get-Content 'C:\\Deep Glottt\\runtime\\exec_calls\\python_1\\stdin.txt' | "
+        "python 'C:\\Deep Glottt\\runtime\\exec_calls\\python_1\\main.py'"
     )
 
 

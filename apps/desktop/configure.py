@@ -6,6 +6,7 @@ Run by DeepGlottt for Mac with its own Python, after the packages are installed:
     python configure.py --home DIR --ai cloud --provider openai --model gpt-x   (key in DEEPGLOTTT_SETUP_KEY)
     python configure.py --home DIR --ai claude --model sonnet
     python configure.py --home DIR --ai none
+    python configure.py --home DIR --ai none --language de   (first setup: the app starts in German)
 
 Writes the chat and quick-task models into DIR/data/user/settings/model_catalog.json. Profiles
 made in Settings → Language models stay; the previous file is kept as *.bak. The key comes from
@@ -91,6 +92,17 @@ def configure(catalog: dict, profile: dict | None) -> dict:
     return catalog
 
 
+def set_language(home: Path, language: str) -> None:
+    """Starts the interface, and the tutor's replies, in the language of the setup screens."""
+    from deepglottt.services.settings.interface_settings import (
+        _normalize_language,
+        update_ui_settings,
+    )
+
+    code = _normalize_language(language)
+    update_ui_settings({"language": code, "response_language": code})
+
+
 def init_home(home: Path) -> None:
     """Creates data/user/settings with the app's defaults on a first run."""
     os.environ["DEEPGLOTTT_HOME"] = str(home)
@@ -106,10 +118,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--provider", default="")
     parser.add_argument("--base-url", default="")
     parser.add_argument("--model", default="")
+    parser.add_argument("--language", default="", help="only used on the first setup")
     args = parser.parse_args(argv)
 
     home = args.home.expanduser().resolve()
+    first = not (home / "data" / "user" / "settings" / "interface.json").exists()
     init_home(home)
+    if first and args.language:
+        set_language(home, args.language)
 
     profile = build_profile(args, os.environ.get("DEEPGLOTTT_SETUP_KEY", "").strip())
     path = home / "data" / "user" / "settings" / "model_catalog.json"

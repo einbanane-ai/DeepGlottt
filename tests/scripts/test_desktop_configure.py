@@ -102,3 +102,14 @@ def test_cloud_without_key_is_refused(tmp_path, monkeypatch):
         configure.main(
             ["--home", str(tmp_path), "--ai", "cloud", "--provider", "openai", "--model", "m"]
         )
+
+
+def test_language_only_on_the_first_setup(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(configure, "set_language", lambda home, lang: calls.append(lang))
+    configure.main(["--home", str(tmp_path), "--ai", "none", "--language", "de"])
+    assert calls == ["de"]
+    interface = tmp_path / "data/user/settings/interface.json"
+    interface.write_text('{"language": "fr"}')
+    configure.main(["--home", str(tmp_path), "--ai", "none", "--language", "de"])
+    assert calls == ["de"]  # the learner's own choice stays

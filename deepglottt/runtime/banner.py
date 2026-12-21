@@ -14,18 +14,17 @@ from rich.text import Text
 
 from deepglottt.__version__ import __version__
 
-_ASCII_LOGO = r""" ____                  _____      _
-|  _ \  ___  ___ _ __ |_   _|   _| |_ ___  _ __
-| | | |/ _ \/ _ \ '_ \  | || | | | __/ _ \| '__|
-| |_| |  __/  __/ |_) | | || |_| | || (_) | |
-|____/ \___|\___| .__/  |_| \__,_|\__\___/|_|
-                |_|"""
+_ASCII_LOGO = r""" ____                       ____  _         _    _    _
+|  _ \   ___   ___  _ __   / ___|| |  ___  | |_ | |_ | |_
+| | | | / _ \ / _ \| '_ \ | |  _ | | / _ \ | __|| __|| __|
+| |_| ||  __/|  __/| |_) || |_| || || (_) || |_ | |_ | |_
+|____/  \___| \___|| .__/  \____||_| \___/  \__| \__| \__|
+                   |_|"""
 
 
 LABELS: dict[str, dict[str, str]] = {
     "en": {
-        "tagline": "Agent-Native Personalized Tutoring",
-        "lab": "Data Intelligence Lab @ HKU",
+        "tagline": "Learn new languages through the ones you already know",
         # init
         "init.mode": "Workspace initializer",
         "init.workspace": "Workspace",
@@ -148,8 +147,7 @@ LABELS: dict[str, dict[str, str]] = {
         "start.port_freed": "Port {port} released.",
     },
     "fr": {
-        "tagline": "Tutorat personnalisé natif par agents",
-        "lab": "Data Intelligence Lab @ HKU",
+        "tagline": "Apprenez de nouvelles langues grâce à celles que vous connaissez déjà",
         "init.mode": "Initialisation de l’espace de travail",
         "init.workspace": "Espace de travail",
         "init.note_settings_dir": "Les paramètres seront écrits dans data/user/settings.",
@@ -256,8 +254,7 @@ LABELS: dict[str, dict[str, str]] = {
         "start.port_freed": "Port {port} libéré.",
     },
     "zh": {
-        "tagline": "智能体原生的个性化辅导",
-        "lab": "香港大学数据智能实验室",
+        "tagline": "借助你已掌握的语言学习新语言",
         # init
         "init.mode": "工作目录初始化",
         "init.workspace": "工作目录",
@@ -378,8 +375,7 @@ LABELS: dict[str, dict[str, str]] = {
         "start.port_freed": "端口 {port} 已释放。",
     },
     "de": {
-        "tagline": "Agent-native, personalisierte Lernbegleitung",
-        "lab": "Data Intelligence Lab @ HKU",
+        "tagline": "Neue Sprachen lernen mit denen, die du schon kannst",
         "init.mode": "Workspace-Einrichtung",
         "init.workspace": "Workspace",
         "init.note_settings_dir": "Einstellungen werden unter data/user/settings gespeichert.",
@@ -486,8 +482,7 @@ LABELS: dict[str, dict[str, str]] = {
         "start.port_freed": "Port {port} freigegeben.",
     },
     "uk": {
-        "tagline": "Агентно-орієнтоване персоналізоване навчання",
-        "lab": "Data Intelligence Lab @ HKU",
+        "tagline": "Вивчайте нові мови через ті, які вже знаєте",
         "init.mode": "Майстер ініціалізації робочого простору",
         "init.workspace": "Робочий простір",
         "init.note_settings_dir": "Налаштування буде записано в data/user/settings.",
@@ -594,8 +589,7 @@ LABELS: dict[str, dict[str, str]] = {
         "start.port_freed": "Порт {port} звільнено.",
     },
     "pt": {
-        "tagline": "Assistente de aprendizagem personalizada com arquitetura nativa de agentes",
-        "lab": "Data Intelligence Lab @ HKU",
+        "tagline": "Aprenda novas línguas através das que já conhece",
         "init.mode": "Configuração do espaço de trabalho",
         "init.workspace": "Espaço de trabalho",
         "init.note_settings_dir": "As configurações serão salvas em data/user/settings.",
@@ -702,8 +696,7 @@ LABELS: dict[str, dict[str, str]] = {
         "start.port_freed": "Porta {port} liberada.",
     },
     "tr": {
-        "tagline": "Ajan tabanlı kişiselleştirilmiş eğitim",
-        "lab": "Data Intelligence Lab @ HKU",
+        "tagline": "Bildiğiniz dillerden yola çıkarak yeni diller öğrenin",
         "init.mode": "Çalışma alanı başlatıcı",
         "init.workspace": "Çalışma alanı",
         "init.note_settings_dir": "Ayarlar data/user/settings altına yazılacak.",
@@ -871,8 +864,6 @@ def render_banner(language: str | None, *, mode_key: str | None = None) -> Panel
     body.append(logo)
     body.append("\n\n")
     body.append(tagline_line, style="bold white")
-    body.append("\n")
-    body.append(strings["lab"], style="dim")
     if mode_key and mode_key in strings:
         body.append("\n")
         body.append(strings[mode_key], style="italic bright_magenta")

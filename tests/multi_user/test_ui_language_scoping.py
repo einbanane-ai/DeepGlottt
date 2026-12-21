@@ -117,3 +117,12 @@ def test_learning_display_uses_existing_user_and_shared_admin_scopes(mu_isolated
             for settings in (get_ui_settings(), load_ui_settings()):
                 assert settings["content_font_scale"] == scale
                 assert settings["content_line_spacing"] == spacing
+
+
+def test_korean_is_kept(mu_isolated_root, as_user):
+    settings = mu_isolated_root / "data" / "user" / "settings" / "interface.json"
+    settings.parent.mkdir(parents=True, exist_ok=True)
+    settings.write_text(json.dumps({"language": "ko"}))
+    with as_user("u_admin", role="admin"):
+        assert get_ui_language() == "ko"
+        assert get_ui_settings()["language"] == "ko"

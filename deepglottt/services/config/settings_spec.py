@@ -136,6 +136,7 @@ _LANGUAGE_CHOICES: tuple[tuple[str, str, str], ...] = (
     ("vi", "Tiếng Việt", "Interface and replies in Vietnamese."),
     ("ja", "日本語", "Interface and replies in Japanese."),
     ("tr", "Türkçe", "Interface and replies in Turkish."),
+    ("ko", "한국어", "Interface and replies in Korean."),
     ("it", "Italiano", "Interface and replies in Italian."),
     ("hu", "Magyar", "Interface and replies in Hungarian."),
 )

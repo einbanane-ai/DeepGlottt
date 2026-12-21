@@ -36,7 +36,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: "DeepGlottt",
-  description: "Agent-native intelligent learning companion",
+  description: "Learn new languages through the ones you already know",
   applicationName: "DeepGlottt",
   appleWebApp: { capable: true, title: "DeepGlottt", statusBarStyle: "default" },
   icons: {
