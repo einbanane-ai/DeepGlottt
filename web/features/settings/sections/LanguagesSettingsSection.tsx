@@ -21,6 +21,7 @@ export default function LanguagesSettingsSection() {
   const [petName, setPetName] = useState("");
   const [savedName, setSavedName] = useState("");
   const [desktop, setDesktop] = useState(false);
+  const [desktopOffered, setDesktopOffered] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -30,6 +31,7 @@ export default function LanguagesSettingsSection() {
         setPetName(overview.learner.pet_name);
         setSavedName(overview.learner.pet_name);
         setDesktop(Boolean(overview.learner.desktop_pet));
+        setDesktopOffered(overview.learner.desktop_pet_offered !== false);
       })
       .catch(() => setError(t("Couldn't load your languages.")));
   }, [t]);
@@ -74,19 +76,21 @@ export default function LanguagesSettingsSection() {
             </form>
           }
         />
-        <SettingRow
-          title={t("settings.desktopPet", { name })}
-          description={t("settings.desktopPetHelp", { name })}
-          control={
-            <Toggle
-              checked={desktop}
-              onChange={next => {
-                setDesktop(next);
-                save({ desktop: next });
-              }}
-            />
-          }
-        />
+        {desktopOffered && (
+          <SettingRow
+            title={t("settings.desktopPet", { name })}
+            description={t("settings.desktopPetHelp", { name })}
+            control={
+              <Toggle
+                checked={desktop}
+                onChange={next => {
+                  setDesktop(next);
+                  save({ desktop: next });
+                }}
+              />
+            }
+          />
+        )}
       </SettingSection>
 
       <SettingSection title={t("AI tutor")} description={t("tutor.intro")}>

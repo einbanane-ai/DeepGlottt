@@ -299,3 +299,9 @@ dmypy.json
 !/docs/
 /docs/*
 !/docs/polyglott/
+
+# Desktop app build output
+/apps/desktop/src-tauri/target/
+/apps/desktop/src-tauri/resources/
+/apps/desktop/src-tauri/gen/
+/web/.next-desktop/

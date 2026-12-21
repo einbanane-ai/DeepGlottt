@@ -1,0 +1,27 @@
+[package]
+name = "deepglottt-desktop"
+version = "3.0.0"
+description = "DeepGlottt for Mac: the whole app on your own computer"
+license = "Apache-2.0"
+edition = "2021"
+
+[lib]
+name = "deepglottt_desktop"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+libc = "0.2"
+
+[profile.release]
+strip = true
+lto = true
+opt-level = "s"

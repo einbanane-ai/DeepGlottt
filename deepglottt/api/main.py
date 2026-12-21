@@ -7,6 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 
+from deepglottt.__version__ import __version__
 from deepglottt.api.security_guard import install_security_guard
 from deepglottt.logging import configure_logging
 from deepglottt.modules.catalog import module_enabled
@@ -381,7 +382,7 @@ from deepglottt.services.workspace.activity import WorkspaceActivityMiddleware
 
 app = FastAPI(
     title="DeepGlottt API",
-    version="1.0.0",
+    version=__version__,
     lifespan=lifespan,
     # Disable automatic trailing slash redirects to prevent protocol downgrade issues
     # when deployed behind HTTPS reverse proxies (e.g., nginx).

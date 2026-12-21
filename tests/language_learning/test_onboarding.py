@@ -55,6 +55,14 @@ def test_setup_asks_about_the_desktop_pet_and_it_can_change_later(store: Languag
     assert onboarding.update_pet(store, name="   ") == {"pet_name": "Pip", "desktop_pet": False}
 
 
+def test_mac_app_does_not_offer_the_desktop_pet(store: LanguageStore, monkeypatch) -> None:
+    monkeypatch.delenv("DEEPGLOTTT_DESKTOP", raising=False)
+    assert onboarding.setup_state(store)["desktop_pet_offered"] is True
+    monkeypatch.setenv("DEEPGLOTTT_DESKTOP", "1")
+    assert onboarding.setup_state(store)["desktop_pet_offered"] is False
+    assert service.overview(store)["learner"]["desktop_pet_offered"] is False
+
+
 def test_pet_route(store: LanguageStore, monkeypatch) -> None:
     from fastapi import FastAPI
     from fastapi.testclient import TestClient

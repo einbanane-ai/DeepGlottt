@@ -92,7 +92,7 @@ export interface Comeback {
 
 export interface Overview {
   /** desktop_pet: the pet on the Mac desktop; null until setup has asked. */
-  learner: { onboarded: boolean; pet_name: string; fluent: string[]; desktop_pet?: boolean | null }
+  learner: { onboarded: boolean; pet_name: string; fluent: string[]; desktop_pet?: boolean | null; desktop_pet_offered?: boolean }
   languages: LanguageSummary[]
   totals: { due: number; new_available: number; reviews_today: number }
   activity: { days: { date: string; by_lang: Partial<Record<LangCode, number>> }[]; streak: number; studied_today: boolean }
@@ -318,6 +318,8 @@ export interface SetupState {
   want?: string[]
   pet_name: string
   desktop_pet?: boolean | null
+  /** false in DeepGlottt for Mac, which has no desktop pet */
+  desktop_pet_offered?: boolean
   skills?: Partial<Record<LangCode, Partial<Record<Skill, SkillRating>>>>
   fluent_choices: Record<string, string>
   deck_languages: Record<LangCode, string>

@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from deepglottt.language_learning import srs
 from deepglottt.language_learning.languages import LANGUAGES, require_language
+from deepglottt.language_learning.onboarding import desktop_pet_offered
 from deepglottt.language_learning.store import LanguageStore, card_state, iso, now_utc
 
 # A card due again within this window is shown again in the same session.
@@ -118,9 +119,12 @@ def overview(store: LanguageStore, tz_name: str | None = None) -> dict:
         },
         "activity": activity(store, now, tz),
         "learner": {
-            k: v
-            for k, v in store.learner().items()
-            if k in {"onboarded", "pet_name", "fluent", "desktop_pet"}
+            **{
+                k: v
+                for k, v in store.learner().items()
+                if k in {"onboarded", "pet_name", "fluent", "desktop_pet"}
+            },
+            "desktop_pet_offered": desktop_pet_offered(),
         },
     }
 

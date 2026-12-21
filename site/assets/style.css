@@ -199,3 +199,4 @@ pre { margin: 0; width: 100%; overflow-x: auto; background: #0f0e0d; border: 1px
 .foot { padding-top: 40px; padding-bottom: 60px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
 .foot div { display: grid; gap: 8px; }
 .foot p { margin: 0; max-width: 70em; }
+.option p.small { flex: 0 0 auto; font-size: 13px; color: var(--muted); margin-top: 10px; }

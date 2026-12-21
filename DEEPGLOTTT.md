@@ -29,7 +29,8 @@ v0.4 seeds first.
 | `deepglottt/` | Backend: FastAPI app, agent runtime, module system |
 | `deepglottt/language_learning/` | Decks, FSRS review, tutor, intro test, courses, instructor |
 | `web/` | Next.js frontend; language pages in `web/features/languages/` |
-| `apps/mac/` | DeepGlottt.app: the app window, the model + Claude bridge while it's open, and Glotti, the desktop pet (stays when the window closes, if it's on) |
+| `apps/desktop/` | DeepGlottt for Mac (Tauri): the whole app on one computer, set up by a few questions |
+| `apps/mac/` | DeepGlottt.app (companion for a server): the app window, the model + Claude bridge while it's open, and Glotti, the desktop pet (stays when the window closes, if it's on) |
 | `deploy/pi/` | Docker Compose for the Raspberry Pi |
 | `docs/polyglott/` | The Polyglott spec, kept under its MIT license |
 
@@ -664,6 +665,32 @@ Ollama ~5.1 GB; the image is 1.91 GB, 763 MB of it Python packages.
       OCR, so it's installed with `--no-deps`. With speech on, faster-whisper still needs numpy and
       onnxruntime; with speech off the two together make the image ~300 MB smaller.
 - Startup stays light: importing the app takes ~1 s and 114 MB; heavy libraries load on first use.
+
+### v3.0: DeepGlottt for Mac *(done 2026-12-20)*
+For people who just want to download an app. `apps/desktop/` (Tauri 2, Rust + a plain HTML setup).
+- [x] **Small download, parts on demand:** the bundle carries only the DeepGlottt code and the built
+      web interface (~100 MB). Setup downloads into `~/Library/Application Support/DeepGlottt`: uv
+      (which fetches Python 3.11 and the packages), Node.js for the web interface, the text
+      recognition data for scanned textbooks, and, if chosen, Ollama and a model. Every download
+      is pinned and checked against its SHA-256; every step skips what's already there, so "Try
+      again" and "Change setup" re-run the same code.
+- [x] **The questions:** which AI (a model on this Mac: Gemma 4 E2B or 12B by memory, or a model
+      from an Ollama that's already running; a cloud key, checked against the provider's model
+      list, which also fills the model menu; Claude through the learner's Claude Code sign-in via
+      the `claude_code` provider; or none), pronunciation checks, and phones on the same Wi-Fi.
+      Languages are not asked here: the app's own welcome asks them once.
+- [x] **Running:** the server listens on 127.0.0.1 only; the web interface (which proxies the API)
+      listens on the network only when phones are allowed. Ports 8606/3806, or the next free ones.
+      Quitting the app stops everything it started; an Ollama the learner already runs is left
+      alone. The key reaches curl on stdin and the app's model settings through the environment,
+      never a command line. `apps/desktop/configure.py` owns one model profile and leaves the
+      learner's own profiles alone.
+- [x] **Fits the app:** no desktop-pet question in the Mac app (`DEEPGLOTTT_DESKTOP=1`), Setup menu
+      with Change setup…, Use on your phone… (QR code) and Show logs.
+- Tested end to end without windows (`cargo run --example headless`): first install with AI off,
+  re-run with speech and phones on against a read-only bundle, our own Ollama with a model, the
+  Claude sign-in; and key checks against OpenAI, Anthropic, Gemini and OpenRouter.
+- Not notarized (no paid Apple developer account): the first open needs right-click › Open.
 
 ### Ideas (not scheduled)
 - Never: phone notifications or reminders outside the app (the learner doesn't want them).

@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 2.6" src="https://img.shields.io/badge/version-2.6-6084D2">
+  <img alt="Version 3.0" src="https://img.shields.io/badge/version-3.0-6084D2">
   <img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue">
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white">
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white">
@@ -51,8 +51,8 @@ Three ideas shape the project:
    "kind", French *pain* isn't "pain", Polish *data* means "date".
 2. **Review is the daily habit.** Words come back just before you'd forget them (FSRS), drawn from the
    ~3,000 most common words of each language, so the time goes to vocabulary you'll actually meet.
-3. **Your data and your AI stay at home.** It runs on a Raspberry Pi with a local model, and borrows a
-   Mac's GPU for heavy lifting while the Mac app is open. No subscriptions, no per-request API keys.
+3. **Your data and your AI stay at home.** It runs as an app on your Mac, or on a Raspberry Pi for
+   the whole household, with a local model if you like. No subscriptions, no accounts, free forever.
 
 The first learner is an English speaker working on five languages at once:
 
@@ -127,8 +127,8 @@ The first learner is an English speaker working on five languages at once:
 
 ### Learning with an AI tutor
 - **Any AI, or none:** use a model on your own computer (Ollama, LM Studio), a key from any
-  provider (OpenAI, Anthropic, Google, OpenRouter, Groq, DeepSeek…), Claude through the Mac app, or
-  no AI at all. Reviews, words, forms and listening work without one; the AI tools say they're off.
+  provider (OpenAI, Anthropic, Google, OpenRouter, Groq, DeepSeek…), Claude with your Claude
+  sign-in, or no AI at all. Reviews, words, forms and listening work without one; the AI tools say they're off.
 - **Explain and Practice on every card:** write a sentence and get corrections that also flag
   mix-ups between your languages.
 - **One study plan for all your languages:** one daily time budget split by priority (focus,
@@ -155,6 +155,9 @@ The first learner is an English speaker working on five languages at once:
 - Speech recognition runs offline on the server (faster-whisper).
 
 ### Everything around it
+- **A Mac app that sets itself up:** download, open, answer two questions (which AI, which
+  extras); it downloads only what those need and runs everything on the Mac. Phones on the same
+  Wi-Fi join by scanning a QR code.
 - **Progress:** study time, retention, vocabulary growth, a two-week review forecast, grammar
   mastery and recurring mistakes.
 - **Installable phone app (PWA)** that opens full screen with the microphone working.
@@ -222,7 +225,7 @@ flowchart LR
 | Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS, i18next |
 | AI | Gemma 4 via [Ollama](https://ollama.com/), Claude, faster-whisper |
 | Data | Wiktionary via kaikki.org, ranked with wordfreq |
-| Deployment | Docker Compose on Raspberry Pi 5 (arm64), native macOS apps in Swift |
+| Deployment | A Mac app (Tauri) that sets itself up; Docker Compose on a Raspberry Pi 5 or any Linux server; a Swift companion app |
 
 ### Repository layout
 
@@ -231,21 +234,37 @@ flowchart LR
 | [`deepglottt/`](deepglottt) | Backend: FastAPI app, agent runtime, module system |
 | [`deepglottt/language_learning/`](deepglottt/language_learning) | Decks, FSRS review, tutor, courses, instructor, tests, speech |
 | [`web/`](web) | Next.js frontend; language features in `web/features/languages/` |
-| [`apps/mac/`](apps/mac) | DeepGlottt.app, with Glotti, the desktop pet, built in |
+| [`apps/desktop/`](apps/desktop) | DeepGlottt for Mac: the whole app on one computer, with a setup that downloads only what you choose |
+| [`apps/mac/`](apps/mac) | Companion app for a Mac next to a server, with Glotti, the desktop pet |
 | [`deploy/pi/`](deploy/pi) | Docker Compose and model setup for the Raspberry Pi |
 | [`scripts/`](scripts) | Seed builders, audits and maintenance tools |
 | [`tests/`](tests) | Python test suite |
 
 ## Getting started
 
-### Requirements
+### On a Mac
 
-- A Raspberry Pi 5 (8 GB) or any arm64/x86-64 Linux host with Docker
-- Optional: an Apple Silicon Mac for the large model and the Claude bridge
+Download **DeepGlottt for Mac** from the [latest release](https://github.com/einbanane-ai/DeepGlottt/releases/latest),
+open the disk image and drag DeepGlottt into Applications. The app is free and not notarized by
+Apple, so the first time, right-click it and choose **Open** (or allow it under System Settings ›
+Privacy & Security).
+
+The first start asks two questions and then downloads only what the answers need into
+`~/Library/Application Support/DeepGlottt` (about 400 MB without a local AI):
+
+- **Which AI the tutor uses:** a model on this Mac (Gemma 4 through Ollama, or the Ollama you
+  already have), a cloud AI with your own key (the key is checked and the provider's models are
+  listed), Claude with your Claude Code sign-in, or none for now.
+- **Pronunciation checks**, and whether **phones on the same Wi-Fi** may open it (the Setup menu
+  then shows a QR code).
+
+Everything runs on the Mac while the app is open; change the answers any time under
+**Setup › Change setup…**. macOS 12 or later on Apple Silicon.
 
 ### Server
 
-On the server (it needs Docker; the script tells you how to get it if it's missing):
+On a Raspberry Pi 5 (8 GB) or any arm64/x86-64 Linux computer with Docker, every phone and
+computer at home can use one shared DeepGlottt. On the server (it needs Docker; the script tells you how to get it if it's missing):
 
 ```bash
 git clone https://github.com/einbanane-ai/DeepGlottt deepglottt && cd deepglottt
@@ -284,7 +303,10 @@ docker restart deepglottt
 
 Every account shares the server's AI models and speech recognition.
 
-### Mac app (optional)
+### Companion app for a Mac next to the server (optional)
+
+Opens the server's DeepGlottt in its own window, runs a bigger model and the Claude bridge for it,
+and carries Glotti:
 
 ```bash
 cp apps/mac/local.env.example apps/mac/local.env   # fill in your Tailscale addresses
@@ -345,7 +367,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for conventions (translations, routers, c
 | ✅ | **Open source:** public repository and a [website](https://einbanane-ai.github.io/DeepGlottt/) with a live review demo |
 | ✅ | **v2.5 Any AI:** choose the tutor in Settings: your own model (local or any cloud key), Claude on a Mac, or none; hard tasks no longer need Claude |
 | ✅ | **v2.6 Lean install:** the installer asks which AI (local, cloud or none) and whether to check pronunciation; without local AI one small container runs, ~300 MB smaller without speech |
-| ⬜ | **v3.0 Desktop app:** download and open; a setup that asks which languages and which AI, and fetches big parts only when chosen |
+| ✅ | **v3.0 DeepGlottt for Mac:** download and open; the setup asks which AI and which extras and downloads only those; phones on the same Wi-Fi via a QR code |
 
 Details, decisions and measured performance are in [DEEPGLOTTT.md](DEEPGLOTTT.md).
 

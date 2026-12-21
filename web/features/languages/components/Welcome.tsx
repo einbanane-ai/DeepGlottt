@@ -42,7 +42,8 @@ export default function Welcome() {
       .then(setup => {
         setState(setup)
         setPetName(setup.pet_name || 'Glotti')
-        setDesktopPet(setup.desktop_pet ?? null)
+        // DeepGlottt for Mac has no desktop pet: nothing to ask, so the answer is no.
+        setDesktopPet(setup.desktop_pet_offered === false ? false : (setup.desktop_pet ?? null))
         setFluent(setup.fluent?.length ? setup.fluent : ['en'])
         if (setup.onboarded) {
           setStarted((setup.started ?? []) as LangCode[])
@@ -105,25 +106,29 @@ export default function Welcome() {
             <h2 className="text-[17px] font-semibold">{t('welcome.petQuestion')}</h2>
             <p className="text-[13.5px] text-[var(--muted-foreground)]">{t('welcome.petExplain')}</p>
             <input value={petName} maxLength={24} onChange={e => setPetName(e.target.value)} className={field} aria-label={t('welcome.petQuestion')} />
-            <h2 className="mt-2 text-[17px] font-semibold">{t('welcome.desktopPetQuestion', { name: petName.trim() || 'Glotti' })}</h2>
-            <p className="text-[13.5px] text-[var(--muted-foreground)]">{t('welcome.desktopPetExplain', { name: petName.trim() || 'Glotti' })}</p>
-            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('welcome.desktopPetQuestion', { name: petName.trim() || 'Glotti' })}>
-              {[
-                { value: true, label: t('welcome.desktopPetYes') },
-                { value: false, label: t('welcome.desktopPetNo') },
-              ].map(option => (
-                <button
-                  key={String(option.value)}
-                  type="button"
-                  role="radio"
-                  aria-checked={desktopPet === option.value}
-                  onClick={() => setDesktopPet(option.value)}
-                  className={`rounded-lg px-4 py-2 text-[13.5px] ${desktopPet === option.value ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border border-[var(--border)] hover:bg-[var(--muted)]'}`}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
+            {state?.desktop_pet_offered !== false && (
+              <>
+              <h2 className="mt-2 text-[17px] font-semibold">{t('welcome.desktopPetQuestion', { name: petName.trim() || 'Glotti' })}</h2>
+              <p className="text-[13.5px] text-[var(--muted-foreground)]">{t('welcome.desktopPetExplain', { name: petName.trim() || 'Glotti' })}</p>
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('welcome.desktopPetQuestion', { name: petName.trim() || 'Glotti' })}>
+                {[
+                  { value: true, label: t('welcome.desktopPetYes') },
+                  { value: false, label: t('welcome.desktopPetNo') },
+                ].map(option => (
+                  <button
+                    key={String(option.value)}
+                    type="button"
+                    role="radio"
+                    aria-checked={desktopPet === option.value}
+                    onClick={() => setDesktopPet(option.value)}
+                    className={`rounded-lg px-4 py-2 text-[13.5px] ${desktopPet === option.value ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border border-[var(--border)] hover:bg-[var(--muted)]'}`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+              </>
+            )}
             <div className="flex justify-end">
               <button type="button" className={primary} onClick={() => setStep('fluent')} disabled={!state || desktopPet === null}>{t('Next')}</button>
             </div>

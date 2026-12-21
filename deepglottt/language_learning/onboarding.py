@@ -12,6 +12,7 @@ clearly know are marked known, and the estimate sets your level.
 
 from __future__ import annotations
 
+import os
 import random
 
 from deepglottt.language_learning.languages import LANGUAGES, require_language
@@ -41,10 +42,17 @@ LEVELS_BY_SIZE = ((150, "A0"), (500, "A1"), (1000, "A2"), (1800, "B1"), (2500, "
 KANA_RANKS = 92  # the Japanese deck opens with hiragana + katakana
 
 
+def desktop_pet_offered() -> bool:
+    """Glotti on the desktop comes with the Mac companion app of a server; DeepGlottt for Mac
+    (which runs everything itself, DEEPGLOTTT_DESKTOP=1) has no pet, so it doesn't offer one."""
+    return os.environ.get("DEEPGLOTTT_DESKTOP") != "1"
+
+
 def setup_state(store: LanguageStore) -> dict:
     learner = store.learner()
     return {
         **learner,
+        "desktop_pet_offered": desktop_pet_offered(),
         "fluent_choices": FLUENT_CHOICES,
         "skill_names": list(SKILLS),
         "deck_languages": {code: lang.name for code, lang in LANGUAGES.items()},
