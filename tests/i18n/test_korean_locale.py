@@ -23,4 +23,3 @@ def test_settings_offer_korean() -> None:
 def test_saving_korean_is_accepted() -> None:
     assert LanguageUpdate(language="ko").language == "ko"
     assert UISettingsUpdate(language="ko").language == "ko"
-

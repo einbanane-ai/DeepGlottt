@@ -1,5 +1,5 @@
 {
-  "fingerprint": "6dc6e914c2939d0facbbbb88921be429ce49cf20f0975d6019daf37ae9874924",
+  "fingerprint": "cb3e9605045beacbb80fd7d8ff664d7e260d6cffc0755abc469e73b56d350080",
   "routers": {
     "deepglottt.api.routers.auth:router": [
       {

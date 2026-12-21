@@ -111,6 +111,10 @@ const nextConfig = {
     NEXT_PUBLIC_AUTH_ENABLED,
   },
 
+  // The Mac app serves only its own small images, so it skips Next's image optimizer and with
+  // it sharp's native code: one build then runs on Apple Silicon and Intel Macs alike.
+  ...(process.env.DEEPGLOTTT_DESKTOP_BUILD === "1" ? { images: { unoptimized: true } } : {}),
+
   // Standalone output: self-contained server.js + minimal node_modules
   // This eliminates the need to copy the full node_modules into Docker production images
   output: "standalone",

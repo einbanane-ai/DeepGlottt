@@ -690,7 +690,24 @@ For people who just want to download an app. `apps/desktop/` (Tauri 2, Rust + a 
 - Tested end to end without windows (`cargo run --example headless`): first install with AI off,
   re-run with speech and phones on against a read-only bundle, our own Ollama with a model, the
   Claude sign-in; and key checks against OpenAI, Anthropic, Gemini and OpenRouter.
-- Not notarized (no paid Apple developer account): the first open needs right-click › Open.
+- Not notarized (no paid Apple developer account): the first open needs System Settings › Privacy & Security › Open Anyway (right-click › Open on macOS 14 and older).
+
+### v3.1: Every Mac, every language *(done 2026-12-21)*
+- [x] **Apple Silicon and Intel in one download:** `build.sh` builds `universal-apple-darwin`.
+      The desktop web build turns Next's image optimizer off (`DEEPGLOTTT_DESKTOP_BUILD=1`), so
+      sharp's single-processor native code is left out, and `build.sh` refuses a payload that
+      still carries native code. Setup installs ready-built packages only (`--only-binary :all:`):
+      cryptography 51 and bcrypt 5.1 stopped publishing Intel Mac builds, and a learner's Mac has
+      no compilers. Tested under Rosetta: a full Intel setup and start.
+- [x] **The Mac's language:** setup screens, the menu bar (the standard Mac menus too), step
+      progress and error messages in all 13 languages, from `apps/desktop/ui/locales/*.json`
+      (shared by the Rust side and the screens; a test checks every language has every message
+      with the same placeholders). The language is the first of the Mac's preferred languages
+      DeepGlottt speaks (`DEEPGLOTTT_LANG` overrides it); the first setup also starts the app and
+      the tutor's replies in it. On Intel the AI question says local models answer slowly.
+- [x] **Korean kept:** the settings API refused Korean as the interface language and read it back
+      as English; it's accepted now.
+- [x] A failed setup step shows uv's error line, not its trailing hint.
 
 ### Ideas (not scheduled)
 - Never: phone notifications or reminders outside the app (the learner doesn't want them).

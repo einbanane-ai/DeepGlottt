@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 3.0" src="https://img.shields.io/badge/version-3.0-6084D2">
+  <img alt="Version 3.1" src="https://img.shields.io/badge/version-3.1-6084D2">
   <img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue">
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white">
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white">
@@ -156,8 +156,9 @@ The first learner is an English speaker working on five languages at once:
 
 ### Everything around it
 - **A Mac app that sets itself up:** download, open, answer two questions (which AI, which
-  extras); it downloads only what those need and runs everything on the Mac. Phones on the same
-  Wi-Fi join by scanning a QR code.
+  extras); it downloads only what those need and runs everything on the Mac. One download for
+  Apple Silicon and Intel, with the setup in the Mac's language. Phones on the same Wi-Fi join by
+  scanning a QR code.
 - **Progress:** study time, retention, vocabulary growth, a two-week review forecast, grammar
   mastery and recurring mistakes.
 - **Installable phone app (PWA)** that opens full screen with the microphone working.
@@ -259,7 +260,10 @@ The first start asks two questions and then downloads only what the answers need
   then shows a QR code).
 
 Everything runs on the Mac while the app is open; change the answers any time under
-**Setup › Change setup…**. macOS 12 or later on Apple Silicon.
+**Setup › Change setup…**. The setup screens and menus follow your Mac's language (all 13 of the
+app's languages), and the app then starts in that language too. macOS 12 or later, on Apple
+Silicon or Intel (one download for both; on Intel a local AI model answers slowly, so a cloud key
+or Claude suits it better).
 
 ### Server
 
@@ -368,6 +372,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for conventions (translations, routers, c
 | ✅ | **v2.5 Any AI:** choose the tutor in Settings: your own model (local or any cloud key), Claude on a Mac, or none; hard tasks no longer need Claude |
 | ✅ | **v2.6 Lean install:** the installer asks which AI (local, cloud or none) and whether to check pronunciation; without local AI one small container runs, ~300 MB smaller without speech |
 | ✅ | **v3.0 DeepGlottt for Mac:** download and open; the setup asks which AI and which extras and downloads only those; phones on the same Wi-Fi via a QR code |
+| ✅ | **v3.1 Every Mac, every language:** one download for Apple Silicon and Intel; the setup, menus and messages in all 13 languages, and the app starts in the Mac's language; Korean is kept as the interface language |
 
 Details, decisions and measured performance are in [DEEPGLOTTT.md](DEEPGLOTTT.md).
 

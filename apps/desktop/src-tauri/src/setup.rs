@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 
+use crate::i18n::{t, tf};
 use crate::{log_file, port_open, Choices, Paths, OWN_OLLAMA_PORT, USER_OLLAMA};
 
 const PYTHON: &str = "3.11";
@@ -122,19 +123,19 @@ fn download(url: &str, sha256: &str, size: u64, dest: &Path, id: &'static str, l
                 if let Some(mut s) = child.stderr.take() {
                     let _ = s.read_to_string(&mut err);
                 }
-                return Err(format!("Download failed ({label}): {}", err.trim()));
+                return Err(tf("setup.download_failed", &[("name", &label), ("error", &err.trim())]));
             }
             break;
         }
         let got = fs::metadata(&part).map(|m| m.len()).unwrap_or(0);
         let pct = (got as f64 / size.max(1) as f64).min(1.0);
-        say(emit, id, "run", format!("Downloading {label}: {} of {} MB", got / 1_000_000, size / 1_000_000), Some(pct));
+        say(emit, id, "run", tf("setup.downloading", &[("name", &label), ("done", &(got / 1_000_000)), ("total", &(size / 1_000_000))]), Some(pct));
         std::thread::sleep(Duration::from_millis(400));
     }
     let got = sha256_file(&part)?;
     if got != sha256 {
         let _ = fs::remove_file(&part);
-        return Err(format!("The {label} download was damaged (checksum mismatch). Try again."));
+        return Err(tf("setup.damaged", &[("name", &label)]));
     }
     fs::rename(&part, dest).map_err(|e| e.to_string())
 }
@@ -175,6 +176,18 @@ fn last_line(path: &Path) -> String {
         .collect()
 }
 
+/// The line that says what went wrong: the last "error" line near the end, else the last line.
+fn error_line(path: &Path) -> String {
+    let text = fs::read(path).unwrap_or_default();
+    let tail = String::from_utf8_lossy(&text[text.len().saturating_sub(20000)..]).to_string();
+    tail.lines()
+        .map(str::trim)
+        .filter(|l| l.to_ascii_lowercase().starts_with("error"))
+        .last()
+        .map(|l| l.chars().take(160).collect())
+        .unwrap_or_else(|| last_line(path))
+}
+
 fn run_logged(paths: &Paths, cmd: &mut Command, id: &'static str, label: &str, emit: Emit) -> Result<(), String> {
     let log = paths.logs().join("setup.log");
     let _ = fs::create_dir_all(paths.logs());
@@ -193,7 +206,7 @@ fn run_logged(paths: &Paths, cmd: &mut Command, id: &'static str, label: &str, e
             if status.success() {
                 return Ok(());
             }
-            return Err(format!("{label} failed: {}", last_line(&log)));
+            return Err(tf("setup.failed", &[("task", &label), ("error", &error_line(&log))]));
         }
         let secs = start.elapsed().as_secs();
         let line = last_line(&log);
@@ -269,7 +282,7 @@ pub fn spawn_ollama(paths: &Paths) -> Result<Child, String> {
         .stdout(log_file(paths, "ollama"))
         .stderr(log_file(paths, "ollama"))
         .spawn()
-        .map_err(|e| format!("The local AI didn't start: {e}"))?;
+        .map_err(|e| tf("setup.ai_failed", &[("error", &e)]))?;
     let start = Instant::now();
     while start.elapsed() < Duration::from_secs(30) {
         if port_open(OWN_OLLAMA_PORT) {
@@ -277,7 +290,7 @@ pub fn spawn_ollama(paths: &Paths) -> Result<Child, String> {
         }
         std::thread::sleep(Duration::from_millis(300));
     }
-    Err("The local AI didn't start within 30 seconds.".into())
+    Err(t("setup.ai_slow"))
 }
 
 pub fn model_names(tags_json: &str) -> Vec<String> {
@@ -319,7 +332,7 @@ fn pull_model(port: u16, model: &str, emit: Emit) -> Result<(), String> {
             let total = v.get("total").and_then(|t| t.as_f64()).unwrap_or(0.0);
             let done = v.get("completed").and_then(|t| t.as_f64()).unwrap_or(0.0);
             if total > 0.0 {
-                say(emit, "ai", "run", format!("Downloading {model}: {:.1} of {:.1} GB", done / 1e9, total / 1e9), Some(done / total));
+                say(emit, "ai", "run", tf("setup.downloading_gb", &[("name", &model), ("done", &format!("{:.1}", done / 1e9)), ("total", &format!("{:.1}", total / 1e9))]), Some(done / total));
             } else if !status.is_empty() {
                 say(emit, "ai", "run", format!("{model}: {status}"), None);
             }
@@ -327,7 +340,7 @@ fn pull_model(port: u16, model: &str, emit: Emit) -> Result<(), String> {
     }
     let _ = child.wait();
     match last_error {
-        Some(err) => Err(format!("Couldn't download {model}: {err}")),
+        Some(err) => Err(tf("setup.model_failed", &[("model", &model), ("error", &err)])),
         None => Ok(()),
     }
 }
@@ -405,11 +418,11 @@ fn key_error(code: &str, body: &str, base: &str, curl_error: &str) -> String {
     let rejected = matches!(code, "401" | "403")
         || said.as_deref().map(|m| m.to_lowercase().contains("key")).unwrap_or(false);
     match (code, rejected) {
-        (_, true) => "The provider didn't accept this key.".into(),
-        ("000", _) => format!("Couldn't reach {base}. {curl_error}"),
+        (_, true) => t("key.rejected"),
+        ("000", _) => tf("key.unreachable", &[("address", &base), ("error", &curl_error)]).trim_end().to_string(),
         _ => match said {
-            Some(message) => format!("The provider answered with an error ({code}): {message}"),
-            None => format!("The provider answered with an error ({code})."),
+            Some(message) => tf("key.error_said", &[("code", &code), ("message", &message)]),
+            None => tf("key.error", &[("code", &code)]),
         },
     }
 }
@@ -418,11 +431,11 @@ fn key_error(code: &str, body: &str, base: &str, curl_error: &str) -> String {
 pub fn list_cloud_models(provider: &str, base_url: &str, key: &str) -> Result<Vec<String>, String> {
     let base = if base_url.trim().is_empty() { default_base_url(provider) } else { base_url.trim() };
     if base.is_empty() {
-        return Err("Enter the provider's address.".into());
+        return Err(t("key.need_address"));
     }
     let key = key.trim();
     if key.is_empty() {
-        return Err("Enter your key.".into());
+        return Err(t("key.need_key"));
     }
     let base = base.trim_end_matches('/');
     // OpenRouter lists its models to anyone: ask about the key itself first.
@@ -438,7 +451,7 @@ pub fn list_cloud_models(provider: &str, base_url: &str, key: &str) -> Result<Ve
     }
     let ids = parse_model_ids(&body);
     if ids.is_empty() {
-        return Err("The key works, but the provider listed no models. Type the model's name.".into());
+        return Err(t("key.no_models"));
     }
     Ok(ids)
 }
@@ -487,17 +500,17 @@ pub fn run(paths: &Paths, previous: &Choices, mut choices: Choices, key: &str, e
     // 1. uv: fetches Python and the packages.
     step("tools", (|| {
         if paths.uv().exists() {
-            return Ok("Ready".to_string());
+            return Ok(t("setup.ready"));
         }
         let d = if arm() { UV_ARM } else { UV_X64 };
         let archive = downloads.join("uv.tar.gz");
-        download(d.url, d.sha256, d.size, &archive, "tools", "the installer", emit)?;
+        download(d.url, d.sha256, d.size, &archive, "tools", &t("setup.installer"), emit)?;
         let unpacked = paths.tools().join("uv-dist");
         untar(&archive, &unpacked, 1)?;
         fs::rename(unpacked.join("uv"), paths.uv()).map_err(|e| e.to_string())?;
         let _ = fs::remove_dir_all(unpacked);
         let _ = fs::remove_file(archive);
-        Ok("Ready".to_string())
+        Ok(t("setup.ready"))
     })())?;
 
     // 2. Python
@@ -505,9 +518,9 @@ pub fn run(paths: &Paths, previous: &Choices, mut choices: Choices, key: &str, e
         if !paths.venv_python().exists() {
             let mut cmd = uv(paths);
             cmd.args(["venv", "--python", PYTHON]).arg(paths.support.join("venv"));
-            run_logged(paths, &mut cmd, "python", "Getting Python", emit)?;
+            run_logged(paths, &mut cmd, "python", &t("setup.get_python"), emit)?;
         }
-        Ok(format!("Python {PYTHON}"))
+        Ok(tf("setup.python_version", &[("version", &PYTHON)]))
     })())?;
 
     // 3. DeepGlottt's packages (speech recognition and the Claude connector only when chosen)
@@ -516,22 +529,24 @@ pub fn run(paths: &Paths, previous: &Choices, mut choices: Choices, key: &str, e
         let pymupdf = requirements(&paths.payload, &build, choices.speech)?;
         let python = paths.venv_python();
         let mut cmd = uv(paths);
-        cmd.args(["pip", "install", "--python"]).arg(&python).arg("-r").arg(build.join("requirements.txt"));
-        run_logged(paths, &mut cmd, "packages", "Installing packages", emit)?;
+        // Ready-built packages only: a learner's Mac has no compilers, and some packages have
+        // stopped publishing Intel builds of their newest release (uv then takes an older one).
+        cmd.args(["pip", "install", "--only-binary", ":all:", "--python"]).arg(&python).arg("-r").arg(build.join("requirements.txt"));
+        run_logged(paths, &mut cmd, "packages", &t("setup.packages"), emit)?;
         let mut cmd = uv(paths);
-        cmd.args(["pip", "install", "--no-deps", "--python"]).arg(&python).arg(&pymupdf);
-        run_logged(paths, &mut cmd, "packages", "Installing the PDF reader", emit)?;
+        cmd.args(["pip", "install", "--no-deps", "--only-binary", ":all:", "--python"]).arg(&python).arg(&pymupdf);
+        run_logged(paths, &mut cmd, "packages", &t("setup.pdf"), emit)?;
         if choices.ai == "claude" {
             let mut cmd = uv(paths);
-            cmd.args(["pip", "install", "--python"]).arg(&python).arg("claude-agent-sdk>=0.2.174,<0.3");
-            run_logged(paths, &mut cmd, "packages", "Installing the Claude connector", emit)?;
+            cmd.args(["pip", "install", "--only-binary", ":all:", "--python"]).arg(&python).arg("claude-agent-sdk>=0.2.174,<0.3");
+            run_logged(paths, &mut cmd, "packages", &t("setup.claude"), emit)?;
         }
         if !choices.speech && previous.speech {
             let mut cmd = uv(paths);
             cmd.args(["pip", "uninstall", "--python"]).arg(&python).args(["faster-whisper", "ctranslate2", "av"]);
-            run_logged(paths, &mut cmd, "packages", "Removing speech recognition", emit)?;
+            run_logged(paths, &mut cmd, "packages", &t("setup.remove_speech"), emit)?;
         }
-        Ok(if choices.speech { "Installed, with speech recognition" } else { "Installed" }.to_string())
+        Ok(t(if choices.speech { "setup.installed_speech" } else { "setup.installed" }))
     })())?;
 
     // 4. Node.js runs the web interface.
@@ -543,7 +558,7 @@ pub fn run(paths: &Paths, previous: &Choices, mut choices: Choices, key: &str, e
             untar(&archive, &paths.tools().join("node"), 1)?;
             let _ = fs::remove_file(archive);
         }
-        Ok("Ready".to_string())
+        Ok(t("setup.ready"))
     })())?;
 
     // 5. Reading scanned textbooks
@@ -551,26 +566,26 @@ pub fn run(paths: &Paths, previous: &Choices, mut choices: Choices, key: &str, e
         let dir = paths.support.join("tessdata");
         for (i, (code, sha, size)) in TESSDATA.iter().enumerate() {
             let url = format!("https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/{TESSDATA_COMMIT}/{code}.traineddata");
-            download(&url, sha, *size, &dir.join(format!("{code}.traineddata")), "ocr", "text recognition", emit)?;
-            say(emit, "ocr", "run", "Text recognition", Some((i + 1) as f64 / TESSDATA.len() as f64));
+            download(&url, sha, *size, &dir.join(format!("{code}.traineddata")), "ocr", &t("setup.ocr"), emit)?;
+            say(emit, "ocr", "run", t("setup.ocr"), Some((i + 1) as f64 / TESSDATA.len() as f64));
         }
-        Ok("Ready".to_string())
+        Ok(t("setup.ready"))
     })())?;
 
     // 6. The local AI
     step("ai", (|| {
         if choices.ai != "local" {
-            return Ok("Not needed".to_string());
+            return Ok(t("setup.not_needed"));
         }
         if choices.user_ollama {
             choices.base_url = format!("{USER_OLLAMA}/v1");
             let models = crate::http_local("GET", 11434, "/api/tags", None)
                 .map(|(_, b)| model_names(&b))
-                .ok_or("The Ollama on this Mac isn't running. Open it and try again.")?;
+                .ok_or_else(|| t("setup.their_ollama_off"))?;
             if !models.iter().any(|m| m == &choices.model || m == &format!("{}:latest", choices.model)) {
                 pull_model(11434, &choices.model, emit)?;
             }
-            return Ok(format!("{} in your Ollama", choices.model));
+            return Ok(tf("setup.in_their_ollama", &[("model", &choices.model)]));
         }
         choices.base_url = format!("http://127.0.0.1:{OWN_OLLAMA_PORT}/v1");
         if !paths.ollama().exists() {
@@ -589,14 +604,14 @@ pub fn run(paths: &Paths, previous: &Choices, mut choices: Choices, key: &str, e
             let _ = child.wait();
         }
         result?;
-        Ok(format!("{} on this Mac", choices.model))
+        Ok(tf("setup.on_this_mac", &[("model", &choices.model)]))
     })())?;
 
     // 7. Tell DeepGlottt which AI to use.
     step("configure", (|| {
         let keep_key = choices.ai == "cloud" && key.trim().is_empty();
         if keep_key && (previous.ai != "cloud" || previous.provider != choices.provider) {
-            return Err("Enter the key for this provider.".to_string());
+            return Err(t("setup.need_key"));
         }
         if !keep_key {
             let mut cmd = Command::new(paths.venv_python());
@@ -604,12 +619,13 @@ pub fn run(paths: &Paths, previous: &Choices, mut choices: Choices, key: &str, e
                 .arg("--home")
                 .arg(paths.home())
                 .args(["--ai", &choices.ai, "--provider", &choices.provider, "--base-url", &choices.base_url, "--model", &choices.model])
+                .args(["--language", crate::i18n::lang()])
                 .envs(backend_env(paths, &choices))
                 .env("DEEPGLOTTT_SETUP_KEY", key.trim())
                 .current_dir(paths.home());
-            run_logged(paths, &mut cmd, "configure", "Saving your choices", emit)?;
+            run_logged(paths, &mut cmd, "configure", &t("setup.save"), emit)?;
         }
-        Ok("Saved".to_string())
+        Ok(t("setup.saved"))
     })())?;
 
     if previous.done && previous.tutor_mode() != choices.tutor_mode() {
@@ -700,6 +716,18 @@ mod tests {
         let other = r#"{"error":{"message":"Rate limited"}}"#;
         assert_eq!(key_error("429", other, "x", ""), "The provider answered with an error (429): Rate limited");
         assert!(key_error("000", "", "https://h", "timeout").starts_with("Couldn't reach https://h"));
+    }
+
+    #[test]
+    fn failures_name_the_error_not_the_hint() {
+        let dir = std::env::temp_dir().join(format!("dg-desktop-errline-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let log = dir.join("setup.log");
+        fs::write(&log, "Resolved 90 packages\nerror: Failed to build `cryptography==51.0.1`\n  cause: build failed\nhint: Build failures usually indicate a problem\n").unwrap();
+        assert_eq!(error_line(&log), "error: Failed to build `cryptography==51.0.1`");
+        fs::write(&log, "something odd\nlast words\n").unwrap();
+        assert_eq!(error_line(&log), "last words");
+        let _ = fs::remove_dir_all(dir);
     }
 
     #[test]

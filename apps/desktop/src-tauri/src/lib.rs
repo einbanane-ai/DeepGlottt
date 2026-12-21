@@ -6,7 +6,10 @@
 //! recognition data for textbook scans and, when chosen, a local AI. Later launches start the
 //! server and the web interface on this Mac and show them in the window.
 
+pub mod i18n;
 pub mod setup;
+
+use i18n::{t, tf};
 
 use std::fs;
 use std::io::{Read, Write};
@@ -17,7 +20,7 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
-use tauri::menu::{Menu, MenuItem, Submenu};
+use tauri::menu::{AboutMetadata, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::{AppHandle, Emitter, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder};
 
 pub const OWN_OLLAMA_PORT: u16 = 11439;
@@ -260,7 +263,7 @@ pub fn stop_all(children: &mut Vec<(String, Child)>) {
 pub fn launch(paths: &Paths) -> Result<(Vec<(String, Child)>, String), String> {
     let mut choices = paths.load();
     if !choices.done {
-        return Err("DeepGlottt isn't set up yet.".into());
+        return Err(t("run.not_set_up"));
     }
     let mut started: Vec<(String, Child)> = Vec::new();
     let fail = |started: &mut Vec<(String, Child)>, message: String| {
@@ -304,7 +307,7 @@ pub fn launch(paths: &Paths) -> Result<(Vec<(String, Child)>, String), String> {
         .spawn();
     match backend {
         Ok(child) => started.push(("server".into(), child)),
-        Err(e) => return fail(&mut started, format!("The server didn't start: {e}")),
+        Err(e) => return fail(&mut started, tf("run.server_failed", &[("error", &e)])),
     }
 
     // 3. The web interface; reachable from the home network only when phones were allowed.
@@ -322,17 +325,14 @@ pub fn launch(paths: &Paths) -> Result<(Vec<(String, Child)>, String), String> {
         .spawn();
     match web {
         Ok(child) => started.push(("web".into(), child)),
-        Err(e) => return fail(&mut started, format!("The web interface didn't start: {e}")),
+        Err(e) => return fail(&mut started, tf("run.web_failed", &[("error", &e)])),
     }
 
     let server_up = wait_for(choices.backend_port, "/api/languages/ai-status", Duration::from_secs(180), |s| s == 200);
     let web_up = server_up && wait_for(choices.web_port, "/languages", Duration::from_secs(60), |s| s < 500);
     if !web_up {
-        let which = if server_up { "web interface" } else { "server" };
-        return fail(
-            &mut started,
-            format!("The {which} didn't come up. Its log is in {}.", paths.logs().display()),
-        );
+        let which = if server_up { "run.web_down" } else { "run.server_down" };
+        return fail(&mut started, tf(which, &[("path", &paths.logs().display())]));
     }
 
     if let Some(mode) = choices.pending_tutor_mode.take() {
@@ -359,6 +359,8 @@ struct Machine {
     claude_signed_in: bool,
     choices: Choices,
     version: String,
+    /// The language of the app's own screens.
+    lang: String,
 }
 
 #[tauri::command]
@@ -384,7 +386,14 @@ fn machine(app: AppHandle) -> Machine {
         claude_signed_in,
         choices: paths.load(),
         version: app.package_info().version.to_string(),
+        lang: i18n::lang().into(),
     }
+}
+
+/// The setup screens' words, in the Mac's language.
+#[tauri::command]
+fn messages() -> serde_json::Map<String, serde_json::Value> {
+    i18n::strings(i18n::lang())
 }
 
 #[tauri::command]
@@ -408,7 +417,7 @@ fn install(app: AppHandle, request: InstallRequest) -> Result<(), String> {
     {
         let mut busy = state.installing.lock().unwrap();
         if *busy {
-            return Err("Setup is already running.".into());
+            return Err(t("run.busy"));
         }
         *busy = true;
     }
@@ -493,23 +502,73 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .manage(AppState::default())
         .menu(|app| {
-            let menu = Menu::default(app)?;
-            let setup_item = MenuItem::with_id(app, "setup", "Change setup…", true, None::<&str>)?;
-            let phone_item = MenuItem::with_id(app, "phone", "Use on your phone…", true, None::<&str>)?;
-            let logs_item = MenuItem::with_id(app, "logs", "Show logs", true, None::<&str>)?;
-            let submenu = Submenu::with_items(app, "Setup", true, &[&setup_item, &phone_item, &logs_item])?;
-            menu.append(&submenu)?;
-            Ok(menu)
+            // The standard Mac menus, in the app's language, plus Setup.
+            let sep = || PredefinedMenuItem::separator(app);
+            let about = AboutMetadata { name: Some("DeepGlottt".into()), ..Default::default() };
+            let app_menu = Submenu::with_items(
+                app,
+                "DeepGlottt",
+                true,
+                &[
+                    &PredefinedMenuItem::about(app, Some(&t("menu.about")), Some(about))?,
+                    &sep()?,
+                    &PredefinedMenuItem::services(app, Some(&t("menu.services")))?,
+                    &sep()?,
+                    &PredefinedMenuItem::hide(app, Some(&t("menu.hide")))?,
+                    &PredefinedMenuItem::hide_others(app, Some(&t("menu.hide_others")))?,
+                    &PredefinedMenuItem::show_all(app, Some(&t("menu.show_all")))?,
+                    &sep()?,
+                    &PredefinedMenuItem::quit(app, Some(&t("menu.quit")))?,
+                ],
+            )?;
+            let file = Submenu::with_items(app, t("menu.file"), true, &[&PredefinedMenuItem::close_window(app, Some(&t("menu.close")))?])?;
+            let edit = Submenu::with_items(
+                app,
+                t("menu.edit"),
+                true,
+                &[
+                    &PredefinedMenuItem::undo(app, Some(&t("menu.undo")))?,
+                    &PredefinedMenuItem::redo(app, Some(&t("menu.redo")))?,
+                    &sep()?,
+                    &PredefinedMenuItem::cut(app, Some(&t("menu.cut")))?,
+                    &PredefinedMenuItem::copy(app, Some(&t("menu.copy")))?,
+                    &PredefinedMenuItem::paste(app, Some(&t("menu.paste")))?,
+                    &PredefinedMenuItem::select_all(app, Some(&t("menu.select_all")))?,
+                ],
+            )?;
+            let view = Submenu::with_items(app, t("menu.view"), true, &[&PredefinedMenuItem::fullscreen(app, Some(&t("menu.fullscreen")))?])?;
+            let window = Submenu::with_items(
+                app,
+                t("menu.window"),
+                true,
+                &[
+                    &PredefinedMenuItem::minimize(app, Some(&t("menu.minimize")))?,
+                    &PredefinedMenuItem::maximize(app, Some(&t("menu.zoom")))?,
+                    &sep()?,
+                    &PredefinedMenuItem::close_window(app, Some(&t("menu.close")))?,
+                ],
+            )?;
+            let setup = Submenu::with_items(
+                app,
+                t("menu.setup"),
+                true,
+                &[
+                    &MenuItem::with_id(app, "setup", t("menu.change"), true, None::<&str>)?,
+                    &MenuItem::with_id(app, "phone", t("menu.phone"), true, None::<&str>)?,
+                    &MenuItem::with_id(app, "logs", t("menu.logs"), true, None::<&str>)?,
+                ],
+            )?;
+            Menu::with_items(app, &[&app_menu, &file, &edit, &view, &window, &setup])
         })
         .on_menu_event(|app, event| match event.id().as_ref() {
-            "setup" => open_panel(app, "setup", "DeepGlottt setup", 720.0),
-            "phone" => open_panel(app, "phone", "Use DeepGlottt on your phone", 560.0),
+            "setup" => open_panel(app, "setup", &t("window.setup"), 720.0),
+            "phone" => open_panel(app, "phone", &t("phone.title"), 560.0),
             "logs" => {
                 let _ = Command::new("/usr/bin/open").arg(paths(app).logs()).spawn();
             }
             _ => {}
         })
-        .invoke_handler(tauri::generate_handler![machine, check_key, install, start, restart, phone])
+        .invoke_handler(tauri::generate_handler![machine, messages, check_key, install, start, restart, phone])
         .build(tauri::generate_context!())
         .expect("error while building DeepGlottt")
         .run(|app, event| {
