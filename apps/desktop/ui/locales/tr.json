@@ -24,7 +24,6 @@
   "menu.phone": "Telefonunuzda kullanın…",
   "menu.logs": "Günlükleri göster",
   "window.setup": "DeepGlottt kurulumu",
-
   "common.back": "Geri",
   "common.next": "İleri",
   "common.on": "Açık",
@@ -32,18 +31,15 @@
   "common.retry": "Yeniden dene",
   "common.change": "Kurulumu değiştir",
   "common.wrong": "Bir şeyler ters gitti",
-
   "welcome.title": "Kendi Mac'inizde dil öğrenin",
   "welcome.body": "DeepGlottt bu bilgisayarda çalışır; kelimeleriniz ve ilerlemeniz burada kalır. İki kısa soruyu yanıtlayın, yalnızca seçtikleriniz indirilsin.",
   "welcome.go": "DeepGlottt'u kur",
   "welcome.server": "Bir ev sunucusunda çalıştırmayı tercih ederim",
   "welcome.version": "Sürüm {version} · ücretsiz ve açık kaynak",
-
   "server.step": "Ev sunucusu",
   "server.title": "DeepGlottt'u bir ev sunucusunda çalıştırın",
   "server.body": "Bir Raspberry Pi'da veya Docker yüklü herhangi bir Linux bilgisayarında tek bir komut aynı soruları sorar ve her şeyi kurar. Ardından evdeki tüm telefonlar ve bilgisayarlar onu kullanabilir.",
   "server.guide": "Kılavuzu aç",
-
   "ai.step": "Adım 1 / 2",
   "ai.title": "Öğretmeniniz hangi yapay zekâ olsun?",
   "ai.body": "Kelimeleri açıklar, sizinle sohbet eder, okuma metinleri yazar ve cümlelerinizi kontrol eder. Bunu istediğiniz zaman değiştirebilirsiniz.",
@@ -79,14 +75,12 @@
   "ai.err_key": "Anahtarınızı yapıştırın.",
   "ai.err_address": "Sağlayıcının adresini girin.",
   "ai.err_model": "Bir model seçin: anahtarı kontrol edin ya da modelin adını yazın.",
-
   "extras.step": "Adım 2 / 2",
   "extras.title": "Başka bir şey?",
   "extras.speech": "Telaffuzumu kontrol et",
   "extras.speech_body": "Bu Mac'teki konuşma tanıma, sesli okurken veya tekrar ederken sizi dinler ve duyduğu kelimeleri işaretler. Yaklaşık 150 MB daha.",
   "extras.phone": "Telefonumda da kullanayım",
   "extras.phone_body": "DeepGlottt burada açıkken aynı Wi-Fi'deki bir telefonla bir kodu tarayın. O Wi-Fi'deki herkes onu açabilir; bu yüzden ortak ağlarda bunu kapalı bırakın.",
-
   "summary.step": "Hazır",
   "summary.title": "Kuruluma hazır",
   "summary.title_change": "Bu değişiklikler uygulansın mı?",
@@ -108,7 +102,6 @@
   "summary.where": "Her şey Kitaplık › Application Support › DeepGlottt klasörünüze gider.",
   "summary.install": "Kur",
   "summary.apply": "Uygula",
-
   "install.step": "Kuruluyor",
   "install.title": "DeepGlottt kuruluyor",
   "install.body": "Bu birkaç dakika sürer, yerel yapay zekâyla daha uzun. Çalışır durumda bırakabilirsiniz.",
@@ -121,24 +114,20 @@
   "step.ocr": "Taranmış ders kitaplarını okuma",
   "step.ai": "Yapay zekâ öğretmen",
   "step.configure": "Seçimleriniz",
-
   "start.title": "DeepGlottt başlatılıyor…",
   "start.body": "İlk başlatma biraz daha uzun sürer.",
   "start.failed": "DeepGlottt başlamadı",
-
   "phone.title": "DeepGlottt'u telefonunuzda kullanın",
   "phone.off": "Telefondan erişim kapalı. Kurulum › Kurulumu değiştir… altında “Telefonumda da kullanayım” seçeneğini açın, sonra buraya dönün.",
   "phone.offline": "Bu Mac şu anda bir ağa bağlı değil. Wi-Fi'ye bağlanıp bunu yeniden açın.",
   "phone.scan": "Bunu telefonunuzun kamerasıyla tarayın. Telefon aynı Wi-Fi'de olmalı ve DeepGlottt bu Mac'te açık olmalı.",
   "phone.tip": "İpucu: Uygulama simgesi için Ana Ekran'a ekleyin. Tarayıcılar mikrofona yalnızca güvenli adreslerde izin verir; bu yüzden telaffuz kontrolü Wi-Fi üzerinden değil, burada Mac'te çalışır.",
-
   "run.not_set_up": "DeepGlottt henüz kurulmadı.",
   "run.server_failed": "Sunucu başlamadı: {error}",
   "run.web_failed": "Web arayüzü başlamadı: {error}",
   "run.server_down": "Sunucu yanıt vermedi. Günlüğü şurada: {path}.",
   "run.web_down": "Web arayüzü yanıt vermedi. Günlüğü şurada: {path}.",
   "run.busy": "Kurulum zaten sürüyor.",
-
   "setup.ready": "Hazır",
   "setup.saved": "Kaydedildi",
   "setup.not_needed": "Gerekmiyor",
@@ -165,12 +154,25 @@
   "setup.ai_slow": "Yerel yapay zekâ 30 saniye içinde başlamadı.",
   "setup.their_ollama_off": "Bu Mac'teki Ollama çalışmıyor. Açıp yeniden deneyin.",
   "setup.need_key": "Bu sağlayıcının anahtarını girin.",
-
   "key.rejected": "Sağlayıcı bu anahtarı kabul etmedi.",
   "key.unreachable": "{address} adresine ulaşılamadı. {error}",
   "key.error_said": "Sağlayıcı bir hatayla yanıt verdi ({code}): {message}",
   "key.error": "Sağlayıcı bir hatayla yanıt verdi ({code}).",
   "key.need_address": "Sağlayıcının adresini girin.",
   "key.need_key": "Anahtarınızı girin.",
-  "key.no_models": "Anahtar çalışıyor ama sağlayıcı hiç model listelemedi. Modelin adını yazın."
+  "key.no_models": "Anahtar çalışıyor ama sağlayıcı hiç model listelemedi. Modelin adını yazın.",
+  "welcome.title@linux": "Kendi bilgisayarınızda dil öğrenin",
+  "ai.local@linux": "Bu bilgisayarda: gizli ve ücretsiz",
+  "ai.local_theirs@linux": "{model} (bu bilgisayardaki Ollama'da zaten var)",
+  "ai.memory@linux": "Bu bilgisayarda {gb} GB bellek var.",
+  "ai.cloud_body@linux": "OpenAI, Anthropic, Gemini, OpenRouter ve diğerleri. Sağlayıcı kullandığınız kadar ücret alır; anahtarınız bu bilgisayarda kalır.",
+  "ai.claude_body@linux": "Bu bilgisayardaki Claude Code oturumunu kullanır.",
+  "extras.speech_body@linux": "Bu bilgisayardaki konuşma tanıma, sesli okurken veya tekrar ederken sizi dinler ve duyduğu kelimeleri işaretler. Yaklaşık 150 MB daha.",
+  "summary.ai_local@linux": "{model}, bu bilgisayarda",
+  "summary.where@linux": "Her şey ~/.local/share/DeepGlottt klasörüne gider.",
+  "phone.offline@linux": "Bu bilgisayar şu anda bir ağa bağlı değil. Bağlayıp bunu yeniden açın.",
+  "phone.scan@linux": "Bunu telefonunuzun kamerasıyla tarayın. Telefon aynı Wi-Fi'de olmalı ve DeepGlottt bu bilgisayarda açık olmalı.",
+  "phone.tip@linux": "İpucu: Uygulama simgesi için Ana Ekran'a ekleyin. Tarayıcılar mikrofona yalnızca güvenli adreslerde izin verir; bu yüzden telaffuz kontrolü Wi-Fi üzerinden değil, burada bilgisayarda çalışır.",
+  "setup.their_ollama_off@linux": "Bu bilgisayarda Ollama çalışmıyor. Başlatın (veya ollama.com'dan kurun) ve yeniden deneyin.",
+  "ai.no_ollama": "Bu bilgisayarda bir model çalıştırmak için Ollama'yı ollama.com'dan kurun, sonra bu kurulumu yeniden açın."
 }

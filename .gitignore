@@ -305,3 +305,5 @@ dmypy.json
 /apps/desktop/src-tauri/resources/
 /apps/desktop/src-tauri/gen/
 /web/.next-desktop/
+apps/desktop/linux/dist/
+apps/desktop/linux/cache/

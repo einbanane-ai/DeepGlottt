@@ -24,7 +24,6 @@
   "menu.phone": "スマートフォンで使う…",
   "menu.logs": "ログを表示",
   "window.setup": "DeepGlotttのセットアップ",
-
   "common.back": "戻る",
   "common.next": "次へ",
   "common.on": "オン",
@@ -32,18 +31,15 @@
   "common.retry": "もう一度試す",
   "common.change": "セットアップを変更",
   "common.wrong": "問題が発生しました",
-
   "welcome.title": "自分のMacで語学を学ぶ",
   "welcome.body": "DeepGlotttはこのコンピュータで動き、単語や学習の記録もここに残ります。2つの短い質問に答えると、選んだものだけがダウンロードされます。",
   "welcome.go": "DeepGlotttをセットアップ",
   "welcome.server": "自宅のサーバーで動かしたい",
   "welcome.version": "バージョン {version} · 無料のオープンソース",
-
   "server.step": "自宅サーバー",
   "server.title": "自宅のサーバーでDeepGlotttを動かす",
   "server.body": "Raspberry PiやDockerが入ったLinuxコンピュータなら、コマンド1つで同じ質問に答えるだけですべて設定できます。その後は家中のスマートフォンやコンピュータから使えます。",
   "server.guide": "ガイドを開く",
-
   "ai.step": "ステップ 1/2",
   "ai.title": "どのAIを先生にしますか？",
   "ai.body": "単語の説明、会話、読み物の作成、作文のチェックをします。いつでも変更できます。",
@@ -79,14 +75,12 @@
   "ai.err_key": "キーを貼り付けてください。",
   "ai.err_address": "プロバイダのアドレスを入力してください。",
   "ai.err_model": "モデルを選んでください。キーを確認するか、モデル名を入力してください。",
-
   "extras.step": "ステップ 2/2",
   "extras.title": "ほかに何か？",
   "extras.speech": "発音をチェックする",
   "extras.speech_body": "音読やシャドーイングのとき、このMacの音声認識が聞き取り、聞こえた単語に印を付けます。約150 MB増えます。",
   "extras.phone": "スマートフォンでも使う",
   "extras.phone_body": "DeepGlotttをここで開いている間に、同じWi-Fiのスマートフォンでコードを読み取ります。そのWi-Fiにいる人なら誰でも開けるので、共有ネットワークではオフにしておいてください。",
-
   "summary.step": "準備完了",
   "summary.title": "セットアップの準備ができました",
   "summary.title_change": "この変更を適用しますか？",
@@ -108,7 +102,6 @@
   "summary.where": "すべて「ライブラリ › Application Support › DeepGlottt」フォルダに入ります。",
   "summary.install": "インストール",
   "summary.apply": "適用",
-
   "install.step": "セットアップ中",
   "install.title": "DeepGlotttをセットアップしています",
   "install.body": "数分かかります。ローカルAIの場合はもっとかかります。そのままにしておいてかまいません。",
@@ -121,24 +114,20 @@
   "step.ocr": "スキャンした教科書の読み取り",
   "step.ai": "AIの先生",
   "step.configure": "選んだ設定",
-
   "start.title": "DeepGlotttを起動しています…",
   "start.body": "初回の起動は少し時間がかかります。",
   "start.failed": "DeepGlotttを起動できませんでした",
-
   "phone.title": "スマートフォンでDeepGlotttを使う",
   "phone.off": "スマートフォンからのアクセスはオフです。「セットアップ › セットアップを変更…」で「スマートフォンでも使う」をオンにしてから、ここに戻ってください。",
   "phone.offline": "このMacは今ネットワークにつながっていません。Wi-Fiにつないでから、もう一度開いてください。",
   "phone.scan": "スマートフォンのカメラでこれを読み取ってください。スマートフォンは同じWi-Fiにつながっていて、このMacでDeepGlotttが開いている必要があります。",
   "phone.tip": "ヒント：ホーム画面に追加するとアプリのアイコンになります。ブラウザは安全なアドレスでしかマイクを使えないため、発音チェックはWi-Fi経由ではなくこのMacで使えます。",
-
   "run.not_set_up": "DeepGlotttはまだセットアップされていません。",
   "run.server_failed": "サーバーを起動できませんでした：{error}",
   "run.web_failed": "Webインターフェイスを起動できませんでした：{error}",
   "run.server_down": "サーバーが応答しませんでした。ログは{path}にあります。",
   "run.web_down": "Webインターフェイスが応答しませんでした。ログは{path}にあります。",
   "run.busy": "セットアップはすでに実行中です。",
-
   "setup.ready": "準備完了",
   "setup.saved": "保存しました",
   "setup.not_needed": "不要",
@@ -165,12 +154,25 @@
   "setup.ai_slow": "ローカルAIが30秒以内に起動しませんでした。",
   "setup.their_ollama_off": "このMacのOllamaが動いていません。Ollamaを開いてからもう一度試してください。",
   "setup.need_key": "このプロバイダのキーを入力してください。",
-
   "key.rejected": "プロバイダがこのキーを受け付けませんでした。",
   "key.unreachable": "{address}に接続できませんでした。{error}",
   "key.error_said": "プロバイダがエラーを返しました（{code}）：{message}",
   "key.error": "プロバイダがエラーを返しました（{code}）。",
   "key.need_address": "プロバイダのアドレスを入力してください。",
   "key.need_key": "キーを入力してください。",
-  "key.no_models": "キーは有効ですが、プロバイダがモデルを返しませんでした。モデル名を入力してください。"
+  "key.no_models": "キーは有効ですが、プロバイダがモデルを返しませんでした。モデル名を入力してください。",
+  "welcome.title@linux": "自分のコンピュータで語学を学ぶ",
+  "ai.local@linux": "このコンピュータで：プライベートで無料",
+  "ai.local_theirs@linux": "{model}（このコンピュータのOllamaにあります）",
+  "ai.memory@linux": "このコンピュータのメモリは{gb} GBです。",
+  "ai.cloud_body@linux": "OpenAI、Anthropic、Gemini、OpenRouterなど。料金は使った分だけプロバイダから請求されます。キーはこのコンピュータに保存されます。",
+  "ai.claude_body@linux": "このコンピュータのClaude Codeのサインインを使います。",
+  "extras.speech_body@linux": "音読やシャドーイングのとき、このコンピュータの音声認識が聞き取り、聞こえた単語に印を付けます。約150 MB増えます。",
+  "summary.ai_local@linux": "{model}（このコンピュータ）",
+  "summary.where@linux": "すべて ~/.local/share/DeepGlottt フォルダに入ります。",
+  "phone.offline@linux": "このコンピュータは今ネットワークにつながっていません。つないでから、もう一度開いてください。",
+  "phone.scan@linux": "スマートフォンのカメラでこれを読み取ってください。スマートフォンは同じWi-Fiにつながっていて、このコンピュータでDeepGlotttが開いている必要があります。",
+  "phone.tip@linux": "ヒント：ホーム画面に追加するとアプリのアイコンになります。ブラウザは安全なアドレスでしかマイクを使えないため、発音チェックはWi-Fi経由ではなくこのコンピュータで使えます。",
+  "setup.their_ollama_off@linux": "このコンピュータでOllamaが動いていません。起動するか（ollama.comからインストールして）、もう一度試してください。",
+  "ai.no_ollama": "このコンピュータでモデルを動かすには、ollama.comからOllamaをインストールしてから、このセットアップをもう一度開いてください。"
 }

@@ -24,7 +24,6 @@
   "menu.phone": "Használat telefonon…",
   "menu.logs": "Naplók megjelenítése",
   "window.setup": "A DeepGlottt beállítása",
-
   "common.back": "Vissza",
   "common.next": "Tovább",
   "common.on": "Be",
@@ -32,18 +31,15 @@
   "common.retry": "Újra",
   "common.change": "Beállítás módosítása",
   "common.wrong": "Hiba történt",
-
   "welcome.title": "Nyelvtanulás a saját Macjén",
   "welcome.body": "A DeepGlottt ezen a számítógépen fut, és a szavai meg a haladása itt maradnak. Válaszoljon két rövid kérdésre, és csak azt tölti le, amit kiválasztott.",
   "welcome.go": "A DeepGlottt beállítása",
   "welcome.server": "Inkább otthoni szerveren futtatnám",
   "welcome.version": "{version}. verzió · ingyenes és nyílt forráskódú",
-
   "server.step": "Otthoni szerver",
   "server.title": "A DeepGlottt futtatása otthoni szerveren",
   "server.body": "Egy Raspberry Pi-n vagy bármely Dockert futtató linuxos számítógépen egyetlen parancs ugyanezeket kérdezi, és mindent beállít. Utána az otthoni telefonok és számítógépek mind használhatják.",
   "server.guide": "Útmutató megnyitása",
-
   "ai.step": "1. lépés (2-ből)",
   "ai.title": "Melyik MI legyen a tanára?",
   "ai.body": "Szavakat magyaráz, beszélget Önnel, olvasmányokat ír és ellenőrzi a mondatait. Ezt bármikor megváltoztathatja.",
@@ -79,14 +75,12 @@
   "ai.err_key": "Illessze be a kulcsát.",
   "ai.err_address": "Adja meg a szolgáltató címét.",
   "ai.err_model": "Válasszon modellt: ellenőrizze a kulcsot, vagy írja be a modell nevét.",
-
   "extras.step": "2. lépés (2-ből)",
   "extras.title": "Még valami?",
   "extras.speech": "A kiejtésem ellenőrzése",
   "extras.speech_body": "A beszédfelismerés ezen a Macen figyel, amikor hangosan olvas vagy utánamond, és megjelöli a hallott szavakat. Körülbelül 150 MB-tal több.",
   "extras.phone": "Telefonon is szeretném használni",
   "extras.phone_body": "Olvasson be egy kódot egy ugyanazon a Wi-Fin lévő telefonnal, amíg a DeepGlottt itt nyitva van. Az adott Wi-Fin bárki megnyithatná, ezért közös hálózatokon hagyja kikapcsolva.",
-
   "summary.step": "Kész",
   "summary.title": "Készen áll a beállításra",
   "summary.title_change": "Alkalmazza ezeket a módosításokat?",
@@ -108,7 +102,6 @@
   "summary.where": "Minden a Library › Application Support › DeepGlottt mappába kerül.",
   "summary.install": "Telepítés",
   "summary.apply": "Alkalmazás",
-
   "install.step": "Beállítás",
   "install.title": "A DeepGlottt beállítása folyamatban",
   "install.body": "Ez néhány percig tart, helyi MI-vel tovább. Nyugodtan hagyja futni.",
@@ -121,24 +114,20 @@
   "step.ocr": "Szkennelt tankönyvek olvasása",
   "step.ai": "MI-tanár",
   "step.configure": "Az Ön választásai",
-
   "start.title": "A DeepGlottt indul…",
   "start.body": "Az első indítás kicsit tovább tart.",
   "start.failed": "A DeepGlottt nem indult el",
-
   "phone.title": "A DeepGlottt használata telefonon",
   "phone.off": "A telefonos hozzáférés ki van kapcsolva. Kapcsolja be a „Telefonon is szeretném használni” lehetőséget a Beállítás › Beállítás módosítása… menüpontban, majd térjen vissza ide.",
   "phone.offline": "Ez a Mac most nem csatlakozik hálózathoz. Csatlakozzon a Wi-Fihez, és nyissa meg újra.",
   "phone.scan": "Olvassa be ezt a telefonja kamerájával. A telefonnak ugyanazon a Wi-Fin kell lennie, és a DeepGlotttnak nyitva kell lennie ezen a Macen.",
   "phone.tip": "Tipp: tegye a Főképernyőre, így alkalmazásikont kap. A böngészők csak biztonságos címeken engedik a mikrofont, ezért a kiejtés ellenőrzése itt, a Macen működik, Wi-Fin keresztül nem.",
-
   "run.not_set_up": "A DeepGlottt még nincs beállítva.",
   "run.server_failed": "A szerver nem indult el: {error}",
   "run.web_failed": "A webes felület nem indult el: {error}",
   "run.server_down": "A szerver nem válaszolt. A naplója itt van: {path}.",
   "run.web_down": "A webes felület nem válaszolt. A naplója itt van: {path}.",
   "run.busy": "A beállítás már folyamatban van.",
-
   "setup.ready": "Kész",
   "setup.saved": "Mentve",
   "setup.not_needed": "Nem szükséges",
@@ -165,12 +154,25 @@
   "setup.ai_slow": "A helyi MI 30 másodpercen belül nem indult el.",
   "setup.their_ollama_off": "Az Ollama nem fut ezen a Macen. Nyissa meg, és próbálja újra.",
   "setup.need_key": "Adja meg a szolgáltató kulcsát.",
-
   "key.rejected": "A szolgáltató nem fogadta el ezt a kulcsot.",
   "key.unreachable": "Nem érhető el: {address}. {error}",
   "key.error_said": "A szolgáltató hibával válaszolt ({code}): {message}",
   "key.error": "A szolgáltató hibával válaszolt ({code}).",
   "key.need_address": "Adja meg a szolgáltató címét.",
   "key.need_key": "Adja meg a kulcsát.",
-  "key.no_models": "A kulcs működik, de a szolgáltató nem sorolt fel modelleket. Írja be a modell nevét."
+  "key.no_models": "A kulcs működik, de a szolgáltató nem sorolt fel modelleket. Írja be a modell nevét.",
+  "welcome.title@linux": "Nyelvtanulás a saját számítógépén",
+  "ai.local@linux": "Ezen a számítógépen: privát és ingyenes",
+  "ai.local_theirs@linux": "{model} (már megvan az Ollamában ezen a számítógépen)",
+  "ai.memory@linux": "Ebben a számítógépben {gb} GB memória van.",
+  "ai.cloud_body@linux": "OpenAI, Anthropic, Gemini, OpenRouter és mások. A szolgáltató a használat alapján számláz; a kulcsa ezen a számítógépen marad.",
+  "ai.claude_body@linux": "A Claude Code bejelentkezését használja ezen a számítógépen.",
+  "extras.speech_body@linux": "A beszédfelismerés ezen a számítógépen figyel, amikor hangosan olvas vagy utánamond, és megjelöli a hallott szavakat. Körülbelül 150 MB-tal több.",
+  "summary.ai_local@linux": "{model}, ezen a számítógépen",
+  "summary.where@linux": "Minden a ~/.local/share/DeepGlottt mappába kerül.",
+  "phone.offline@linux": "Ez a számítógép most nem csatlakozik hálózathoz. Csatlakoztassa, és nyissa meg újra.",
+  "phone.scan@linux": "Olvassa be ezt a telefonja kamerájával. A telefonnak ugyanazon a Wi-Fin kell lennie, és a DeepGlotttnak nyitva kell lennie ezen a számítógépen.",
+  "phone.tip@linux": "Tipp: tegye a Főképernyőre, így alkalmazásikont kap. A böngészők csak biztonságos címeken engedik a mikrofont, ezért a kiejtés ellenőrzése itt, a számítógépen működik, Wi-Fin keresztül nem.",
+  "setup.their_ollama_off@linux": "Az Ollama nem fut ezen a számítógépen. Indítsa el (vagy telepítse az ollama.com oldalról), és próbálja újra.",
+  "ai.no_ollama": "Ha modellt szeretne futtatni ezen a számítógépen, telepítse az Ollamát az ollama.com oldalról, majd nyissa meg újra ezt a beállítást."
 }

@@ -24,7 +24,6 @@
   "menu.phone": "在手机上使用…",
   "menu.logs": "显示日志",
   "window.setup": "DeepGlottt 设置",
-
   "common.back": "上一步",
   "common.next": "下一步",
   "common.on": "开",
@@ -32,18 +31,15 @@
   "common.retry": "重试",
   "common.change": "更改设置",
   "common.wrong": "出了点问题",
-
   "welcome.title": "在你自己的 Mac 上学语言",
   "welcome.body": "DeepGlottt 运行在这台电脑上，你的单词和学习进度也都留在这里。回答两个简短的问题，它只会下载你选择的内容。",
   "welcome.go": "设置 DeepGlottt",
   "welcome.server": "我想在家庭服务器上运行",
   "welcome.version": "版本 {version} · 免费开源",
-
   "server.step": "家庭服务器",
   "server.title": "在家庭服务器上运行 DeepGlottt",
   "server.body": "在树莓派或任何装有 Docker 的 Linux 电脑上，一条命令就会问同样的问题并完成所有设置。之后家里的每部手机和电脑都能使用。",
   "server.guide": "打开指南",
-
   "ai.step": "第 1 步，共 2 步",
   "ai.title": "让哪个 AI 当你的老师？",
   "ai.body": "它会讲解单词、和你聊天、写阅读材料并检查你的句子。随时可以更改。",
@@ -79,14 +75,12 @@
   "ai.err_key": "请粘贴你的密钥。",
   "ai.err_address": "请输入服务商的地址。",
   "ai.err_model": "请选择模型：检查密钥，或输入模型名称。",
-
   "extras.step": "第 2 步，共 2 步",
   "extras.title": "还需要别的吗？",
   "extras.speech": "检查我的发音",
   "extras.speech_body": "你朗读或跟读时，这台 Mac 上的语音识别会聆听，并标出它听到的单词。大约多 150 MB。",
   "extras.phone": "也在我的手机上使用",
   "extras.phone_body": "DeepGlottt 在这里打开时，用同一 Wi-Fi 下的手机扫描二维码。该 Wi-Fi 上的任何人都能打开它，所以在共享网络中请保持关闭。",
-
   "summary.step": "就绪",
   "summary.title": "准备好设置了",
   "summary.title_change": "应用这些更改？",
@@ -108,7 +102,6 @@
   "summary.where": "所有内容都放在你的“资源库 › Application Support › DeepGlottt”文件夹中。",
   "summary.install": "安装",
   "summary.apply": "应用",
-
   "install.step": "正在设置",
   "install.title": "正在设置 DeepGlottt",
   "install.body": "需要几分钟，使用本地 AI 时更久。你可以让它在后台运行。",
@@ -121,24 +114,20 @@
   "step.ocr": "读取扫描的教材",
   "step.ai": "AI 老师",
   "step.configure": "你的选择",
-
   "start.title": "正在启动 DeepGlottt…",
   "start.body": "第一次启动会稍慢一些。",
   "start.failed": "DeepGlottt 没有启动",
-
   "phone.title": "在手机上使用 DeepGlottt",
   "phone.off": "手机访问已关闭。请在“设置 › 更改设置…”中打开“也在我的手机上使用”，然后回到这里。",
   "phone.offline": "这台 Mac 目前没有连接网络。请连接 Wi-Fi 后再打开此窗口。",
   "phone.scan": "用手机相机扫描此码。手机必须连接同一个 Wi-Fi，并且 DeepGlottt 必须在这台 Mac 上打开。",
   "phone.tip": "提示：添加到主屏幕即可获得应用图标。浏览器只允许在安全地址上使用麦克风，所以发音检查只能在这台 Mac 上使用，无法通过 Wi-Fi 使用。",
-
   "run.not_set_up": "DeepGlottt 尚未设置。",
   "run.server_failed": "服务器没有启动：{error}",
   "run.web_failed": "网页界面没有启动：{error}",
   "run.server_down": "服务器没有响应。日志位于 {path}。",
   "run.web_down": "网页界面没有响应。日志位于 {path}。",
   "run.busy": "设置已在进行中。",
-
   "setup.ready": "就绪",
   "setup.saved": "已保存",
   "setup.not_needed": "无需",
@@ -165,12 +154,25 @@
   "setup.ai_slow": "本地 AI 未能在 30 秒内启动。",
   "setup.their_ollama_off": "这台 Mac 上的 Ollama 没有运行。请打开它后重试。",
   "setup.need_key": "请输入该服务商的密钥。",
-
   "key.rejected": "服务商不接受此密钥。",
   "key.unreachable": "无法连接 {address}。{error}",
   "key.error_said": "服务商返回了错误（{code}）：{message}",
   "key.error": "服务商返回了错误（{code}）。",
   "key.need_address": "请输入服务商的地址。",
   "key.need_key": "请输入你的密钥。",
-  "key.no_models": "密钥可用，但服务商没有列出任何模型。请输入模型名称。"
+  "key.no_models": "密钥可用，但服务商没有列出任何模型。请输入模型名称。",
+  "welcome.title@linux": "在你自己的电脑上学语言",
+  "ai.local@linux": "在这台电脑上：私密且免费",
+  "ai.local_theirs@linux": "{model}（这台电脑的 Ollama 中已有）",
+  "ai.memory@linux": "这台电脑有 {gb} GB 内存。",
+  "ai.cloud_body@linux": "OpenAI、Anthropic、Gemini、OpenRouter 等。服务商按你的用量收费；你的密钥保存在这台电脑上。",
+  "ai.claude_body@linux": "使用这台电脑上的 Claude Code 登录。",
+  "extras.speech_body@linux": "你朗读或跟读时，这台电脑上的语音识别会聆听，并标出它听到的单词。大约多 150 MB。",
+  "summary.ai_local@linux": "{model}，在这台电脑上",
+  "summary.where@linux": "所有内容都放在 ~/.local/share/DeepGlottt 文件夹中。",
+  "phone.offline@linux": "这台电脑目前没有连接网络。请连接后再打开此窗口。",
+  "phone.scan@linux": "用手机相机扫描此码。手机必须连接同一个 Wi-Fi，并且 DeepGlottt 必须在这台电脑上打开。",
+  "phone.tip@linux": "提示：添加到主屏幕即可获得应用图标。浏览器只允许在安全地址上使用麦克风，所以发音检查只能在这台电脑上使用，无法通过 Wi-Fi 使用。",
+  "setup.their_ollama_off@linux": "这台电脑上的 Ollama 没有运行。请启动它（或从 ollama.com 安装）后重试。",
+  "ai.no_ollama": "要在这台电脑上运行模型，请从 ollama.com 安装 Ollama，然后重新打开此设置。"
 }

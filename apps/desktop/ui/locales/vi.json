@@ -24,7 +24,6 @@
   "menu.phone": "Dùng trên điện thoại…",
   "menu.logs": "Hiện nhật ký",
   "window.setup": "Thiết lập DeepGlottt",
-
   "common.back": "Quay lại",
   "common.next": "Tiếp",
   "common.on": "Bật",
@@ -32,18 +31,15 @@
   "common.retry": "Thử lại",
   "common.change": "Thay đổi thiết lập",
   "common.wrong": "Đã xảy ra lỗi",
-
   "welcome.title": "Học ngôn ngữ ngay trên máy Mac của bạn",
   "welcome.body": "DeepGlottt chạy trên máy tính này, và từ vựng cũng như tiến độ của bạn ở lại trên đó. Trả lời hai câu hỏi ngắn, ứng dụng chỉ tải về những gì bạn chọn.",
   "welcome.go": "Thiết lập DeepGlottt",
   "welcome.server": "Tôi muốn chạy trên máy chủ tại nhà",
   "welcome.version": "Phiên bản {version} · miễn phí và mã nguồn mở",
-
   "server.step": "Máy chủ tại nhà",
   "server.title": "Chạy DeepGlottt trên máy chủ tại nhà",
   "server.body": "Trên Raspberry Pi hoặc bất kỳ máy tính Linux nào có Docker, chỉ một lệnh sẽ hỏi những câu tương tự và thiết lập mọi thứ. Sau đó mọi điện thoại và máy tính trong nhà đều có thể dùng.",
   "server.guide": "Mở hướng dẫn",
-
   "ai.step": "Bước 1/2",
   "ai.title": "AI nào sẽ là gia sư của bạn?",
   "ai.body": "AI giải thích từ, trò chuyện với bạn, viết bài đọc và kiểm tra câu của bạn. Bạn có thể đổi bất cứ lúc nào.",
@@ -79,14 +75,12 @@
   "ai.err_key": "Hãy dán khóa của bạn.",
   "ai.err_address": "Hãy nhập địa chỉ của nhà cung cấp.",
   "ai.err_model": "Hãy chọn mô hình: kiểm tra khóa, hoặc nhập tên mô hình.",
-
   "extras.step": "Bước 2/2",
   "extras.title": "Còn gì nữa không?",
   "extras.speech": "Kiểm tra phát âm của tôi",
   "extras.speech_body": "Nhận dạng giọng nói trên máy Mac này sẽ nghe khi bạn đọc to hoặc nói đuổi, và đánh dấu những từ nó nghe được. Thêm khoảng 150 MB.",
   "extras.phone": "Dùng cả trên điện thoại của tôi",
   "extras.phone_body": "Quét mã bằng điện thoại cùng mạng Wi-Fi khi DeepGlottt đang mở ở đây. Bất kỳ ai trên mạng Wi-Fi đó cũng có thể mở nó, vì vậy hãy tắt tùy chọn này trên mạng dùng chung.",
-
   "summary.step": "Sẵn sàng",
   "summary.title": "Sẵn sàng thiết lập",
   "summary.title_change": "Áp dụng các thay đổi này?",
@@ -108,7 +102,6 @@
   "summary.where": "Mọi thứ được lưu vào thư mục Thư viện › Application Support › DeepGlottt của bạn.",
   "summary.install": "Cài đặt",
   "summary.apply": "Áp dụng",
-
   "install.step": "Đang thiết lập",
   "install.title": "Đang thiết lập DeepGlottt",
   "install.body": "Việc này mất vài phút, lâu hơn nếu dùng AI cục bộ. Bạn có thể để nó tự chạy.",
@@ -121,24 +114,20 @@
   "step.ocr": "Đọc sách giáo khoa đã quét",
   "step.ai": "Gia sư AI",
   "step.configure": "Lựa chọn của bạn",
-
   "start.title": "Đang khởi động DeepGlottt…",
   "start.body": "Lần khởi động đầu tiên lâu hơn một chút.",
   "start.failed": "DeepGlottt không khởi động được",
-
   "phone.title": "Dùng DeepGlottt trên điện thoại",
   "phone.off": "Truy cập từ điện thoại đang tắt. Hãy bật “Dùng cả trên điện thoại của tôi” trong Thiết lập › Thay đổi thiết lập…, rồi quay lại đây.",
   "phone.offline": "Máy Mac này hiện không kết nối mạng. Hãy kết nối Wi-Fi rồi mở lại.",
   "phone.scan": "Quét mã này bằng camera điện thoại. Điện thoại phải cùng mạng Wi-Fi, và DeepGlottt phải đang mở trên máy Mac này.",
   "phone.tip": "Mẹo: thêm vào Màn hình chính để có biểu tượng ứng dụng. Trình duyệt chỉ cho phép micrô trên địa chỉ an toàn, nên kiểm tra phát âm hoạt động ở đây trên máy Mac, không qua Wi-Fi.",
-
   "run.not_set_up": "DeepGlottt chưa được thiết lập.",
   "run.server_failed": "Máy chủ không khởi động được: {error}",
   "run.web_failed": "Giao diện web không khởi động được: {error}",
   "run.server_down": "Máy chủ không phản hồi. Nhật ký nằm ở {path}.",
   "run.web_down": "Giao diện web không phản hồi. Nhật ký nằm ở {path}.",
   "run.busy": "Thiết lập đang chạy.",
-
   "setup.ready": "Sẵn sàng",
   "setup.saved": "Đã lưu",
   "setup.not_needed": "Không cần",
@@ -165,12 +154,25 @@
   "setup.ai_slow": "AI cục bộ không khởi động trong vòng 30 giây.",
   "setup.their_ollama_off": "Ollama trên máy Mac này không chạy. Hãy mở nó rồi thử lại.",
   "setup.need_key": "Hãy nhập khóa cho nhà cung cấp này.",
-
   "key.rejected": "Nhà cung cấp không chấp nhận khóa này.",
   "key.unreachable": "Không kết nối được tới {address}. {error}",
   "key.error_said": "Nhà cung cấp trả về lỗi ({code}): {message}",
   "key.error": "Nhà cung cấp trả về lỗi ({code}).",
   "key.need_address": "Hãy nhập địa chỉ của nhà cung cấp.",
   "key.need_key": "Hãy nhập khóa của bạn.",
-  "key.no_models": "Khóa hoạt động, nhưng nhà cung cấp không liệt kê mô hình nào. Hãy nhập tên mô hình."
+  "key.no_models": "Khóa hoạt động, nhưng nhà cung cấp không liệt kê mô hình nào. Hãy nhập tên mô hình.",
+  "welcome.title@linux": "Học ngôn ngữ ngay trên máy tính của bạn",
+  "ai.local@linux": "Trên máy tính này: riêng tư và miễn phí",
+  "ai.local_theirs@linux": "{model} (đã có trong Ollama trên máy tính này)",
+  "ai.memory@linux": "Máy tính này có {gb} GB bộ nhớ.",
+  "ai.cloud_body@linux": "OpenAI, Anthropic, Gemini, OpenRouter và các nhà cung cấp khác. Nhà cung cấp tính phí theo mức bạn dùng; khóa của bạn ở lại trên máy tính này.",
+  "ai.claude_body@linux": "Dùng phiên đăng nhập Claude Code trên máy tính này.",
+  "extras.speech_body@linux": "Nhận dạng giọng nói trên máy tính này sẽ nghe khi bạn đọc to hoặc nói đuổi, và đánh dấu những từ nó nghe được. Thêm khoảng 150 MB.",
+  "summary.ai_local@linux": "{model}, trên máy tính này",
+  "summary.where@linux": "Mọi thứ được lưu vào thư mục ~/.local/share/DeepGlottt.",
+  "phone.offline@linux": "Máy tính này hiện không kết nối mạng. Hãy kết nối rồi mở lại.",
+  "phone.scan@linux": "Quét mã này bằng camera điện thoại. Điện thoại phải cùng mạng Wi-Fi, và DeepGlottt phải đang mở trên máy tính này.",
+  "phone.tip@linux": "Mẹo: thêm vào Màn hình chính để có biểu tượng ứng dụng. Trình duyệt chỉ cho phép micrô trên địa chỉ an toàn, nên kiểm tra phát âm hoạt động ở đây trên máy tính, không qua Wi-Fi.",
+  "setup.their_ollama_off@linux": "Ollama không chạy trên máy tính này. Hãy khởi động nó (hoặc cài từ ollama.com) rồi thử lại.",
+  "ai.no_ollama": "Để chạy mô hình trên máy tính này, hãy cài Ollama từ ollama.com rồi mở lại phần thiết lập này."
 }

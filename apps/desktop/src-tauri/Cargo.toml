@@ -1,7 +1,7 @@
 [package]
 name = "deepglottt-desktop"
-version = "3.1.0"
-description = "DeepGlottt for Mac: the whole app on your own computer"
+version = "3.2.0"
+description = "DeepGlottt for Mac and Linux: the whole app on your own computer"
 license = "Apache-2.0"
 edition = "2021"
 

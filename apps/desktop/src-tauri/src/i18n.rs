@@ -5,6 +5,7 @@
 //! of the Mac's preferred languages that DeepGlottt speaks; DEEPGLOTTT_LANG overrides it.
 
 use std::fmt::Display;
+#[cfg(target_os = "macos")]
 use std::process::Command;
 use std::sync::OnceLock;
 
@@ -49,7 +50,23 @@ pub fn detect<S: AsRef<str>>(preferred: &[S]) -> &'static str {
     preferred.iter().find_map(|t| normalize(t.as_ref())).unwrap_or("en")
 }
 
+/// Linux: LANGUAGE is a preference list ("de:en"); LC_ALL, LC_MESSAGES and LANG name one.
+#[cfg(not(target_os = "macos"))]
+fn system_languages() -> Vec<String> {
+    if let Ok(lang) = std::env::var("DEEPGLOTTT_LANG") {
+        return vec![lang];
+    }
+    let mut found = Vec::new();
+    for var in ["LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"] {
+        if let Ok(value) = std::env::var(var) {
+            found.extend(value.split(':').map(|v| v.split('.').next().unwrap_or("").to_string()).filter(|v| !v.is_empty() && v != "C" && v != "POSIX"));
+        }
+    }
+    found
+}
+
 /// `defaults read -g AppleLanguages` prints a list like ( "de-DE", en ).
+#[cfg(target_os = "macos")]
 fn system_languages() -> Vec<String> {
     if let Ok(lang) = std::env::var("DEEPGLOTTT_LANG") {
         return vec![lang];
@@ -73,8 +90,13 @@ pub fn lang() -> &'static str {
     LANG.get_or_init(|| if cfg!(test) { "en" } else { detect(&system_languages()) })
 }
 
-/// Every message in `lang`, English where a translation is missing.
+/// Every message in `lang`, English where a translation is missing. A message can have a
+/// Linux wording under "key@linux" ("this computer" where the Mac says "this Mac").
 pub fn strings(lang: &str) -> Map<String, Value> {
+    strings_for(lang, !cfg!(target_os = "macos"))
+}
+
+fn strings_for(lang: &str, linux: bool) -> Map<String, Value> {
     let mut all = parse("en");
     if lang != "en" {
         for (k, v) in parse(lang) {
@@ -82,6 +104,14 @@ pub fn strings(lang: &str) -> Map<String, Value> {
                 all.insert(k, v);
             }
         }
+    }
+    let variants: Vec<(String, Value)> = all
+        .iter()
+        .filter_map(|(k, v)| k.strip_suffix("@linux").map(|base| (base.to_string(), v.clone())))
+        .collect();
+    all.retain(|k, _| !k.ends_with("@linux"));
+    if linux {
+        all.extend(variants);
     }
     all
 }
@@ -126,6 +156,24 @@ mod tests {
                 let theirs = other[key].as_str().unwrap_or("");
                 assert!(!theirs.trim().is_empty(), "{lang}: {key} is empty");
                 assert_eq!(placeholders(text.as_str().unwrap()), placeholders(theirs), "{lang}: {key}");
+            }
+        }
+    }
+
+    #[test]
+    fn linux_wording_replaces_the_mac_wording_only_on_linux() {
+        let en = parse("en");
+        for key in en.keys().filter_map(|k| k.strip_suffix("@linux")) {
+            assert!(en.contains_key(key), "{key}@linux has no base message");
+        }
+        let linux = strings_for("de", true);
+        let mac = strings_for("de", false);
+        assert!(linux.keys().chain(mac.keys()).all(|k| !k.ends_with("@linux")));
+        assert!(linux["welcome.title"].as_str().unwrap().contains("Computer"));
+        assert!(mac["welcome.title"].as_str().unwrap().contains("Mac"));
+        for (key, text) in &linux {
+            if en.contains_key(&format!("{key}@linux")) {
+                assert!(!text.as_str().unwrap().contains("Mac"), "{key} still says Mac on Linux");
             }
         }
     }

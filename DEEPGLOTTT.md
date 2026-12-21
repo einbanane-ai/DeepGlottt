@@ -709,6 +709,21 @@ For people who just want to download an app. `apps/desktop/` (Tauri 2, Rust + a 
       as English; it's accepted now.
 - [x] A failed setup step shows uv's error line, not its trailing hint.
 
+### v3.2: Linux app *(done 2026-12-21)*
+- [x] **The same app on Linux, as a `.deb`:** `apps/desktop/linux/build.sh` builds it in an
+      Ubuntu 22.04 container (glibc 2.35, WebKitGTK 4.1) for the processor of the machine running
+      Docker; the payload is staged anywhere with `apps/desktop/build.sh --stage` (it has no native
+      code). The package depends on curl and tar, which setup uses.
+- [x] **What differs on Linux:** data in `~/.local/share/DeepGlottt`; pinned uv and Node.js
+      builds for Linux; memory from /proc/meminfo; the phone address from the route a UDP socket
+      would take (nothing is sent); the system language from LANGUAGE/LC_ALL/LC_MESSAGES/LANG;
+      one in-window menu (Setup, with Quit). No bundled Ollama (1.8 GB as .tar.zst for Linux, and
+      most people install it from ollama.com): the local-AI choice uses the Ollama already
+      running and can download Gemma 4 into it; without one, the choice is greyed out with a
+      pointer to ollama.com.
+- [x] **Words:** messages that say "Mac" have a `key@linux` version ("this computer") in every
+      language, used only on Linux; a test checks none of them still says Mac.
+
 ### Ideas (not scheduled)
 - Never: phone notifications or reminders outside the app (the learner doesn't want them).
 

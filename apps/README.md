@@ -6,12 +6,15 @@ server, or talk to its API. None of them has its own copy of the learning featur
 
 | Folder | What it builds | Platform |
 |---|---|---|
-| `desktop/` | **DeepGlottt for Mac**: the whole app on one computer. Its setup asks which AI and which extras, then downloads only those; it runs the server and the web interface while it's open | macOS 12+ (Apple Silicon or Intel) |
+| `desktop/` | **DeepGlottt for Mac and Linux**: the whole app on one computer. Its setup asks which AI and which extras, then downloads only those; it runs the server and the web interface while it's open | macOS 12+ (Apple Silicon or Intel); Linux (.deb, Ubuntu 22.04+ / Debian 12) |
 | `mac/` | **DeepGlottt.app**: the web UI in its own window; while it is open it runs the local model and the Claude bridge for the server | macOS (Apple Silicon) |
 | `mac/` | **Glotti.app**: a small desktop companion that follows your streak and opens DeepGlottt when clicked | macOS |
 
 Build DeepGlottt for Mac with `apps/desktop/build.sh` (needs Node, Rust and `cargo install tauri-cli`;
-the disk image lands in `apps/desktop/src-tauri/target/release/bundle/dmg/`).
+the disk image lands in `apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle/dmg/`).
+For Linux, stage the payload with `apps/desktop/build.sh --stage`, then run
+`apps/desktop/linux/build.sh` on a Linux machine with Docker (the `.deb` lands in
+`apps/desktop/linux/dist/`).
 
 The server companion apps are built with (addresses go in `local.env`, which stays out of git):
 

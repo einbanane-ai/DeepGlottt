@@ -96,10 +96,17 @@ cd DeepGlottt
 }
 
 // ------------------------------------------------------------------------------------------
+// The Mac app can bring its own Ollama; on Linux the models go into the Ollama already there.
+const mac = () => machine.os !== "linux";
+const canRunLocal = () => mac() || machine.user_ollama_models != null;
+
 function localOptions() {
   const theirs = machine.user_ollama_models || [];
   const opts = theirs.map((m) => ({ value: `user:${m}`, label: t("ai.local_theirs", { model: m }) }));
-  for (const m of OWN_MODELS) opts.push({ value: `own:${m.model}`, label: t(m.key) });
+  for (const m of OWN_MODELS) {
+    if (!mac() && theirs.some((x) => x === m.model || x === `${m.model}:latest`)) continue;
+    opts.push({ value: `${mac() ? "own" : "user"}:${m.model}`, label: t(m.key) });
+  }
   return opts;
 }
 
@@ -107,22 +114,23 @@ function localValue() {
   if (answers.ai === "local" && answers.model) return `${answers.user_ollama ? "user" : "own"}:${answers.model}`;
   const theirs = machine.user_ollama_models || [];
   if (theirs.length) return `user:${theirs.find((m) => /gemma|qwen|llama|mistral/i.test(m)) || theirs[0]}`;
-  return `own:${machine.memory_gb >= 16 ? "gemma4:12b" : "gemma4:e2b"}`;
+  return `${mac() ? "own" : "user"}:${machine.memory_gb >= 16 ? "gemma4:12b" : "gemma4:e2b"}`;
 }
 
 function renderAi() {
-  const ai = answers.ai || (machine.claude_signed_in ? "claude" : "local");
+  let ai = answers.ai || (machine.claude_signed_in ? "claude" : canRunLocal() ? "local" : "none");
+  if (ai === "local" && !canRunLocal()) ai = "none";
   const title = view === "setup" ? t("common.change") : t("ai.step");
   const providerOpts = PROVIDERS.map(([v]) => `<option value="${v}" ${answers.provider === v ? "selected" : ""}>${esc(providerName(v))}</option>`).join("");
-  const intel = machine.arch !== "aarch64" ? `<span class="small muted">${esc(t("ai.intel"))}</span>` : "";
+  const intel = mac() && machine.arch !== "aarch64" ? `<span class="small muted">${esc(t("ai.intel"))}</span>` : "";
   const keptKey = machine.choices.ai === "cloud" && machine.choices.provider === answers.provider;
   show(`
     <div class="steps">${esc(title)}</div>
     <h1>${esc(t("ai.title"))}</h1>
     <p class="muted">${esc(t("ai.body"))}</p>
     <div role="radiogroup" aria-label="AI">
-      <label class="option"><input type="radio" name="ai" value="local" ${ai === "local" ? "checked" : ""}>
-        <span><b>${esc(t("ai.local"))}</b><span class="muted">${esc(t("ai.local_body"))}</span>
+      <label class="option"><input type="radio" name="ai" value="local" ${ai === "local" ? "checked" : ""} ${canRunLocal() ? "" : "disabled"}>
+        <span><b>${esc(t("ai.local"))}</b><span class="muted">${esc(t(canRunLocal() ? "ai.local_body" : "ai.no_ollama"))}</span>
         <span class="sub" data-for="local"><label class="field">${esc(t("ai.model"))}<select id="local-model">${localOptions().map((o) => `<option value="${esc(o.value)}" ${o.value === localValue() ? "selected" : ""}>${esc(o.label)}</option>`).join("")}</select></label>
         <span class="small muted">${esc(t("ai.memory", { gb: machine.memory_gb }))}</span>${intel}</span></span></label>
       <label class="option"><input type="radio" name="ai" value="cloud" ${ai === "cloud" ? "checked" : ""}>
@@ -267,6 +275,11 @@ function sizes() {
     const already = prev.ai === "local" && !prev.user_ollama && prev.model === answers.model;
     if (!already) rows.push([answers.model, Math.round((m ? m.size : 5) * 1000)]);
     if (!(prev.ai === "local" && !prev.user_ollama)) rows.push([t("summary.ollama"), 200]);
+  } else if (answers.ai === "local") {
+    // A model that the Ollama on this computer doesn't have yet is downloaded into it.
+    const theirs = machine.user_ollama_models || [];
+    const m = OWN_MODELS.find((x) => x.model === answers.model);
+    if (m && !theirs.some((x) => x === m.model || x === `${m.model}:latest`)) rows.push([answers.model, Math.round(m.size * 1000)]);
   }
   if (answers.ai === "claude" && prev.ai !== "claude") rows.push([t("summary.claude"), 70]);
   return rows;

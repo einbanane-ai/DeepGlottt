@@ -42,6 +42,28 @@ const NODE_X64: Download = Download {
     sha256: "efcc2b0db6f94bf53eddb038fe2b370277a042bd29e4f19b8f8e23598795b819",
     size: 52_000_000,
 };
+const UV_LINUX_ARM: Download = Download {
+    url: "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-aarch64-unknown-linux-gnu.tar.gz",
+    sha256: "8c02faed8eca1fba99194a9ee56c4795ff78d894bb28559cc2898257d7a88fef",
+    size: 16_372_297,
+};
+const UV_LINUX_X64: Download = Download {
+    url: "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-unknown-linux-gnu.tar.gz",
+    sha256: "5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9",
+    size: 17_300_110,
+};
+const NODE_LINUX_ARM: Download = Download {
+    url: "https://nodejs.org/dist/v22.23.4/node-v22.23.4-linux-arm64.tar.gz",
+    sha256: "f7a1e486dbc8b286847815b477d4fb5e9fb963ed4489c3e1588853d685f589f9",
+    size: 56_697_252,
+};
+const NODE_LINUX_X64: Download = Download {
+    url: "https://nodejs.org/dist/v22.23.4/node-v22.23.4-linux-x64.tar.gz",
+    sha256: "b8492284c76a54baf58d61668dd0e41ee0fc98adabf9503d30f05d08f55b4406",
+    size: 56_807_066,
+};
+/// Only the Mac app brings its own Ollama. On Linux, where Ollama is a 1.8 GB download that
+/// most people install from ollama.com anyway, the app uses the Ollama already on the computer.
 const OLLAMA: Download = Download {
     url: "https://github.com/ollama/ollama/releases/download/v0.40.25/ollama-darwin.tgz",
     sha256: "156f23311c9c6fe4c103f9f8dcbb9333856993d670991ab77205cfe23eadd988",
@@ -77,6 +99,26 @@ fn say(emit: Emit, id: &'static str, state: &'static str, detail: impl Into<Stri
 
 fn arm() -> bool {
     std::env::consts::ARCH == "aarch64"
+}
+
+pub const MAC: bool = cfg!(target_os = "macos");
+
+fn uv_download() -> Download {
+    match (MAC, arm()) {
+        (true, true) => UV_ARM,
+        (true, false) => UV_X64,
+        (false, true) => UV_LINUX_ARM,
+        (false, false) => UV_LINUX_X64,
+    }
+}
+
+fn node_download() -> Download {
+    match (MAC, arm()) {
+        (true, true) => NODE_ARM,
+        (true, false) => NODE_X64,
+        (false, true) => NODE_LINUX_ARM,
+        (false, false) => NODE_LINUX_X64,
+    }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -502,7 +544,7 @@ pub fn run(paths: &Paths, previous: &Choices, mut choices: Choices, key: &str, e
         if paths.uv().exists() {
             return Ok(t("setup.ready"));
         }
-        let d = if arm() { UV_ARM } else { UV_X64 };
+        let d = uv_download();
         let archive = downloads.join("uv.tar.gz");
         download(d.url, d.sha256, d.size, &archive, "tools", &t("setup.installer"), emit)?;
         let unpacked = paths.tools().join("uv-dist");
@@ -552,7 +594,7 @@ pub fn run(paths: &Paths, previous: &Choices, mut choices: Choices, key: &str, e
     // 4. Node.js runs the web interface.
     step("node", (|| {
         if !paths.node().exists() {
-            let d = if arm() { NODE_ARM } else { NODE_X64 };
+            let d = node_download();
             let archive = downloads.join("node.tar.gz");
             download(d.url, d.sha256, d.size, &archive, "node", "Node.js", emit)?;
             untar(&archive, &paths.tools().join("node"), 1)?;
@@ -577,7 +619,8 @@ pub fn run(paths: &Paths, previous: &Choices, mut choices: Choices, key: &str, e
         if choices.ai != "local" {
             return Ok(t("setup.not_needed"));
         }
-        if choices.user_ollama {
+        if choices.user_ollama || !MAC {
+            choices.user_ollama = true;
             choices.base_url = format!("{USER_OLLAMA}/v1");
             let models = crate::http_local("GET", 11434, "/api/tags", None)
                 .map(|(_, b)| model_names(&b))

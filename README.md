@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 3.1" src="https://img.shields.io/badge/version-3.1-6084D2">
+  <img alt="Version 3.2" src="https://img.shields.io/badge/version-3.2-6084D2">
   <img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue">
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white">
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white">
@@ -155,7 +155,7 @@ The first learner is an English speaker working on five languages at once:
 - Speech recognition runs offline on the server (faster-whisper).
 
 ### Everything around it
-- **A Mac app that sets itself up:** download, open, answer two questions (which AI, which
+- **A Mac and Linux app that sets itself up:** download, open, answer two questions (which AI, which
   extras); it downloads only what those need and runs everything on the Mac. One download for
   Apple Silicon and Intel, with the setup in the Mac's language. Phones on the same Wi-Fi join by
   scanning a QR code.
@@ -226,7 +226,7 @@ flowchart LR
 | Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS, i18next |
 | AI | Gemma 4 via [Ollama](https://ollama.com/), Claude, faster-whisper |
 | Data | Wiktionary via kaikki.org, ranked with wordfreq |
-| Deployment | A Mac app (Tauri) that sets itself up; Docker Compose on a Raspberry Pi 5 or any Linux server; a Swift companion app |
+| Deployment | A Mac and Linux app (Tauri) that sets itself up; Docker Compose on a Raspberry Pi 5 or any Linux server; a Swift companion app |
 
 ### Repository layout
 
@@ -235,7 +235,7 @@ flowchart LR
 | [`deepglottt/`](deepglottt) | Backend: FastAPI app, agent runtime, module system |
 | [`deepglottt/language_learning/`](deepglottt/language_learning) | Decks, FSRS review, tutor, courses, instructor, tests, speech |
 | [`web/`](web) | Next.js frontend; language features in `web/features/languages/` |
-| [`apps/desktop/`](apps/desktop) | DeepGlottt for Mac: the whole app on one computer, with a setup that downloads only what you choose |
+| [`apps/desktop/`](apps/desktop) | DeepGlottt for Mac and Linux: the whole app on one computer, with a setup that downloads only what you choose |
 | [`apps/mac/`](apps/mac) | Companion app for a Mac next to a server, with Glotti, the desktop pet |
 | [`deploy/pi/`](deploy/pi) | Docker Compose and model setup for the Raspberry Pi |
 | [`scripts/`](scripts) | Seed builders, audits and maintenance tools |
@@ -264,6 +264,14 @@ Everything runs on the Mac while the app is open; change the answers any time un
 app's languages), and the app then starts in that language too. macOS 12 or later, on Apple
 Silicon or Intel (one download for both; on Intel a local AI model answers slowly, so a cloud key
 or Claude suits it better).
+
+### On Linux
+
+Download the `.deb` for your processor from the [latest release](https://github.com/einbanane-ai/DeepGlottt/releases/latest)
+and install it (`sudo apt install ./DeepGlottt_*.deb`; Ubuntu 22.04 or newer, Debian 12, Raspberry
+Pi OS). It asks the same two questions in your system's language and keeps everything in
+`~/.local/share/DeepGlottt`. For a model on the computer, install [Ollama](https://ollama.com) first:
+the Linux app uses that Ollama (and can download Gemma 4 into it) instead of bringing its own.
 
 ### Server
 
@@ -373,6 +381,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for conventions (translations, routers, c
 | ✅ | **v2.6 Lean install:** the installer asks which AI (local, cloud or none) and whether to check pronunciation; without local AI one small container runs, ~300 MB smaller without speech |
 | ✅ | **v3.0 DeepGlottt for Mac:** download and open; the setup asks which AI and which extras and downloads only those; phones on the same Wi-Fi via a QR code |
 | ✅ | **v3.1 Every Mac, every language:** one download for Apple Silicon and Intel; the setup, menus and messages in all 13 languages, and the app starts in the Mac's language; Korean is kept as the interface language |
+| ✅ | **v3.2 Linux app:** the same app and setup on Linux as a `.deb`, using the Ollama already on the computer |
 
 Details, decisions and measured performance are in [DEEPGLOTTT.md](DEEPGLOTTT.md).
 

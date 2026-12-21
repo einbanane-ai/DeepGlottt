@@ -20,7 +20,9 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
-use tauri::menu::{AboutMetadata, Menu, MenuItem, PredefinedMenuItem, Submenu};
+#[cfg(target_os = "macos")]
+use tauri::menu::AboutMetadata;
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::{AppHandle, Emitter, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder};
 
 pub const OWN_OLLAMA_PORT: u16 = 11439;
@@ -198,7 +200,17 @@ pub fn log_file(paths: &Paths, name: &str) -> Stdio {
         .unwrap_or_else(|_| Stdio::null())
 }
 
-/// This Mac's address on the home network (what a phone types), if it has one.
+/// This computer's address on the home network (what a phone types), if it has one.
+#[cfg(not(target_os = "macos"))]
+fn lan_ip() -> Option<String> {
+    // Connecting a UDP socket sends nothing; it only picks the address the route would use.
+    let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
+    socket.connect("10.254.254.254:9").ok()?;
+    let ip = socket.local_addr().ok()?.ip();
+    (!ip.is_loopback() && !ip.is_unspecified()).then(|| ip.to_string())
+}
+
+#[cfg(target_os = "macos")]
 fn lan_ip() -> Option<String> {
     for iface in ["en0", "en1", "en2"] {
         if let Ok(out) = Command::new("/usr/sbin/ipconfig").args(["getifaddr", iface]).output() {
@@ -354,6 +366,8 @@ pub fn launch(paths: &Paths) -> Result<(Vec<(String, Child)>, String), String> {
 struct Machine {
     memory_gb: u64,
     arch: String,
+    /// macos | linux
+    os: String,
     /// Models in an Ollama this Mac already runs (None when there's none).
     user_ollama_models: Option<Vec<String>>,
     claude_signed_in: bool,
@@ -363,16 +377,23 @@ struct Machine {
     lang: String,
 }
 
+#[cfg(target_os = "macos")]
+fn memory_bytes() -> Option<u64> {
+    let out = Command::new("/usr/sbin/sysctl").args(["-n", "hw.memsize"]).output().ok()?;
+    String::from_utf8_lossy(&out.stdout).trim().parse().ok()
+}
+
+#[cfg(not(target_os = "macos"))]
+fn memory_bytes() -> Option<u64> {
+    let info = fs::read_to_string("/proc/meminfo").ok()?;
+    let kb: u64 = info.lines().find(|l| l.starts_with("MemTotal:"))?.split_whitespace().nth(1)?.parse().ok()?;
+    Some(kb * 1024)
+}
+
 #[tauri::command]
 fn machine(app: AppHandle) -> Machine {
     let paths = paths(&app);
-    let memory_gb = Command::new("/usr/sbin/sysctl")
-        .args(["-n", "hw.memsize"])
-        .output()
-        .ok()
-        .and_then(|o| String::from_utf8_lossy(&o.stdout).trim().parse::<u64>().ok())
-        .map(|b| b / (1 << 30))
-        .unwrap_or(8);
+    let memory_gb = memory_bytes().map(|b| (b + (1 << 29)) / (1 << 30)).unwrap_or(8);
     let user_ollama_models = http_local("GET", 11434, "/api/tags", None)
         .filter(|(s, _)| *s == 200)
         .map(|(_, body)| setup::model_names(&body));
@@ -382,6 +403,7 @@ fn machine(app: AppHandle) -> Machine {
     Machine {
         memory_gb,
         arch: std::env::consts::ARCH.into(),
+        os: std::env::consts::OS.into(),
         user_ollama_models,
         claude_signed_in,
         choices: paths.load(),
@@ -502,69 +524,90 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .manage(AppState::default())
         .menu(|app| {
-            // The standard Mac menus, in the app's language, plus Setup.
-            let sep = || PredefinedMenuItem::separator(app);
-            let about = AboutMetadata { name: Some("DeepGlottt".into()), ..Default::default() };
-            let app_menu = Submenu::with_items(
-                app,
-                "DeepGlottt",
-                true,
-                &[
-                    &PredefinedMenuItem::about(app, Some(&t("menu.about")), Some(about))?,
-                    &sep()?,
-                    &PredefinedMenuItem::services(app, Some(&t("menu.services")))?,
-                    &sep()?,
-                    &PredefinedMenuItem::hide(app, Some(&t("menu.hide")))?,
-                    &PredefinedMenuItem::hide_others(app, Some(&t("menu.hide_others")))?,
-                    &PredefinedMenuItem::show_all(app, Some(&t("menu.show_all")))?,
-                    &sep()?,
-                    &PredefinedMenuItem::quit(app, Some(&t("menu.quit")))?,
-                ],
-            )?;
-            let file = Submenu::with_items(app, t("menu.file"), true, &[&PredefinedMenuItem::close_window(app, Some(&t("menu.close")))?])?;
-            let edit = Submenu::with_items(
-                app,
-                t("menu.edit"),
-                true,
-                &[
-                    &PredefinedMenuItem::undo(app, Some(&t("menu.undo")))?,
-                    &PredefinedMenuItem::redo(app, Some(&t("menu.redo")))?,
-                    &sep()?,
-                    &PredefinedMenuItem::cut(app, Some(&t("menu.cut")))?,
-                    &PredefinedMenuItem::copy(app, Some(&t("menu.copy")))?,
-                    &PredefinedMenuItem::paste(app, Some(&t("menu.paste")))?,
-                    &PredefinedMenuItem::select_all(app, Some(&t("menu.select_all")))?,
-                ],
-            )?;
-            let view = Submenu::with_items(app, t("menu.view"), true, &[&PredefinedMenuItem::fullscreen(app, Some(&t("menu.fullscreen")))?])?;
-            let window = Submenu::with_items(
-                app,
-                t("menu.window"),
-                true,
-                &[
-                    &PredefinedMenuItem::minimize(app, Some(&t("menu.minimize")))?,
-                    &PredefinedMenuItem::maximize(app, Some(&t("menu.zoom")))?,
-                    &sep()?,
-                    &PredefinedMenuItem::close_window(app, Some(&t("menu.close")))?,
-                ],
-            )?;
-            let setup = Submenu::with_items(
-                app,
-                t("menu.setup"),
-                true,
-                &[
-                    &MenuItem::with_id(app, "setup", t("menu.change"), true, None::<&str>)?,
-                    &MenuItem::with_id(app, "phone", t("menu.phone"), true, None::<&str>)?,
-                    &MenuItem::with_id(app, "logs", t("menu.logs"), true, None::<&str>)?,
-                ],
-            )?;
-            Menu::with_items(app, &[&app_menu, &file, &edit, &view, &window, &setup])
+            #[cfg(target_os = "macos")]
+            {
+                // The standard Mac menus, in the app's language, plus Setup.
+                let sep = || PredefinedMenuItem::separator(app);
+                let about = AboutMetadata { name: Some("DeepGlottt".into()), ..Default::default() };
+                let app_menu = Submenu::with_items(
+                    app,
+                    "DeepGlottt",
+                    true,
+                    &[
+                        &PredefinedMenuItem::about(app, Some(&t("menu.about")), Some(about))?,
+                        &sep()?,
+                        &PredefinedMenuItem::services(app, Some(&t("menu.services")))?,
+                        &sep()?,
+                        &PredefinedMenuItem::hide(app, Some(&t("menu.hide")))?,
+                        &PredefinedMenuItem::hide_others(app, Some(&t("menu.hide_others")))?,
+                        &PredefinedMenuItem::show_all(app, Some(&t("menu.show_all")))?,
+                        &sep()?,
+                        &PredefinedMenuItem::quit(app, Some(&t("menu.quit")))?,
+                    ],
+                )?;
+                let file = Submenu::with_items(app, t("menu.file"), true, &[&PredefinedMenuItem::close_window(app, Some(&t("menu.close")))?])?;
+                let edit = Submenu::with_items(
+                    app,
+                    t("menu.edit"),
+                    true,
+                    &[
+                        &PredefinedMenuItem::undo(app, Some(&t("menu.undo")))?,
+                        &PredefinedMenuItem::redo(app, Some(&t("menu.redo")))?,
+                        &sep()?,
+                        &PredefinedMenuItem::cut(app, Some(&t("menu.cut")))?,
+                        &PredefinedMenuItem::copy(app, Some(&t("menu.copy")))?,
+                        &PredefinedMenuItem::paste(app, Some(&t("menu.paste")))?,
+                        &PredefinedMenuItem::select_all(app, Some(&t("menu.select_all")))?,
+                    ],
+                )?;
+                let view = Submenu::with_items(app, t("menu.view"), true, &[&PredefinedMenuItem::fullscreen(app, Some(&t("menu.fullscreen")))?])?;
+                let window = Submenu::with_items(
+                    app,
+                    t("menu.window"),
+                    true,
+                    &[
+                        &PredefinedMenuItem::minimize(app, Some(&t("menu.minimize")))?,
+                        &PredefinedMenuItem::maximize(app, Some(&t("menu.zoom")))?,
+                        &sep()?,
+                        &PredefinedMenuItem::close_window(app, Some(&t("menu.close")))?,
+                    ],
+                )?;
+                let setup = Submenu::with_items(
+                    app,
+                    t("menu.setup"),
+                    true,
+                    &[
+                        &MenuItem::with_id(app, "setup", t("menu.change"), true, None::<&str>)?,
+                        &MenuItem::with_id(app, "phone", t("menu.phone"), true, None::<&str>)?,
+                        &MenuItem::with_id(app, "logs", t("menu.logs"), true, None::<&str>)?,
+                    ],
+                )?;
+                Menu::with_items(app, &[&app_menu, &file, &edit, &view, &window, &setup])
+            }
+            // Linux: one menu in the window, with Quit.
+            #[cfg(not(target_os = "macos"))]
+            {
+                let setup = Submenu::with_items(
+                    app,
+                    t("menu.setup"),
+                    true,
+                    &[
+                        &MenuItem::with_id(app, "setup", t("menu.change"), true, None::<&str>)?,
+                        &MenuItem::with_id(app, "phone", t("menu.phone"), true, None::<&str>)?,
+                        &MenuItem::with_id(app, "logs", t("menu.logs"), true, None::<&str>)?,
+                        &PredefinedMenuItem::separator(app)?,
+                        &PredefinedMenuItem::quit(app, Some(&t("menu.quit")))?,
+                    ],
+                )?;
+                Menu::with_items(app, &[&setup])
+            }
         })
         .on_menu_event(|app, event| match event.id().as_ref() {
             "setup" => open_panel(app, "setup", &t("window.setup"), 720.0),
             "phone" => open_panel(app, "phone", &t("phone.title"), 560.0),
             "logs" => {
-                let _ = Command::new("/usr/bin/open").arg(paths(app).logs()).spawn();
+                let opener = if setup::MAC { "/usr/bin/open" } else { "xdg-open" };
+                let _ = Command::new(opener).arg(paths(app).logs()).spawn();
             }
             _ => {}
         })

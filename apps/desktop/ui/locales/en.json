@@ -24,7 +24,6 @@
   "menu.phone": "Use on your phone…",
   "menu.logs": "Show logs",
   "window.setup": "DeepGlottt setup",
-
   "common.back": "Back",
   "common.next": "Next",
   "common.on": "On",
@@ -32,18 +31,15 @@
   "common.retry": "Try again",
   "common.change": "Change setup",
   "common.wrong": "Something went wrong",
-
   "welcome.title": "Learn languages on your own Mac",
   "welcome.body": "DeepGlottt runs on this computer, and your words and progress stay on it. Answer two short questions and it downloads only what you picked.",
   "welcome.go": "Set up DeepGlottt",
   "welcome.server": "I'd rather run it on a home server",
   "welcome.version": "Version {version} · free and open source",
-
   "server.step": "Home server",
   "server.title": "Run DeepGlottt on a home server",
   "server.body": "On a Raspberry Pi or any Linux computer with Docker, one command asks the same questions and sets everything up. Every phone and computer at home can then use it.",
   "server.guide": "Open the guide",
-
   "ai.step": "Step 1 of 2",
   "ai.title": "Which AI should be your tutor?",
   "ai.body": "It explains words, chats with you, writes readings and checks your sentences. You can change this any time.",
@@ -79,14 +75,12 @@
   "ai.err_key": "Paste your key.",
   "ai.err_address": "Enter the provider's address.",
   "ai.err_model": "Choose a model: check the key, or type the model's name.",
-
   "extras.step": "Step 2 of 2",
   "extras.title": "Anything else?",
   "extras.speech": "Check my pronunciation",
   "extras.speech_body": "Speech recognition on this Mac listens when you read aloud or shadow, and marks the words it heard. About 150 MB more.",
   "extras.phone": "Use it on my phone too",
   "extras.phone_body": "Scan a code with a phone on the same Wi-Fi while DeepGlottt is open here. Anyone on that Wi-Fi could open it, so leave this off on shared networks.",
-
   "summary.step": "Ready",
   "summary.title": "Ready to set up",
   "summary.title_change": "Apply these changes?",
@@ -108,7 +102,6 @@
   "summary.where": "Everything goes into your Library › Application Support › DeepGlottt folder.",
   "summary.install": "Install",
   "summary.apply": "Apply",
-
   "install.step": "Setting up",
   "install.title": "Setting up DeepGlottt",
   "install.body": "This takes a few minutes, longer for a local AI. You can leave it running.",
@@ -121,24 +114,20 @@
   "step.ocr": "Reading scanned textbooks",
   "step.ai": "AI tutor",
   "step.configure": "Your choices",
-
   "start.title": "Starting DeepGlottt…",
   "start.body": "The first start takes a little longer.",
   "start.failed": "DeepGlottt didn't start",
-
   "phone.title": "Use DeepGlottt on your phone",
   "phone.off": "Phone access is off. Turn on “Use it on my phone too” under Setup › Change setup…, then come back here.",
   "phone.offline": "This Mac isn't on a network right now. Connect to Wi-Fi and open this again.",
   "phone.scan": "Scan this with your phone's camera. The phone must be on the same Wi-Fi, and DeepGlottt must be open on this Mac.",
   "phone.tip": "Tip: add it to your Home Screen for an app icon. Browsers allow the microphone only on secure addresses, so pronunciation checks work here on the Mac, not over Wi-Fi.",
-
   "run.not_set_up": "DeepGlottt isn't set up yet.",
   "run.server_failed": "The server didn't start: {error}",
   "run.web_failed": "The web interface didn't start: {error}",
   "run.server_down": "The server didn't come up. Its log is in {path}.",
   "run.web_down": "The web interface didn't come up. Its log is in {path}.",
   "run.busy": "Setup is already running.",
-
   "setup.ready": "Ready",
   "setup.saved": "Saved",
   "setup.not_needed": "Not needed",
@@ -165,12 +154,25 @@
   "setup.ai_slow": "The local AI didn't start within 30 seconds.",
   "setup.their_ollama_off": "The Ollama on this Mac isn't running. Open it and try again.",
   "setup.need_key": "Enter the key for this provider.",
-
   "key.rejected": "The provider didn't accept this key.",
   "key.unreachable": "Couldn't reach {address}. {error}",
   "key.error_said": "The provider answered with an error ({code}): {message}",
   "key.error": "The provider answered with an error ({code}).",
   "key.need_address": "Enter the provider's address.",
   "key.need_key": "Enter your key.",
-  "key.no_models": "The key works, but the provider listed no models. Type the model's name."
+  "key.no_models": "The key works, but the provider listed no models. Type the model's name.",
+  "welcome.title@linux": "Learn languages on your own computer",
+  "ai.local@linux": "On this computer: private and free",
+  "ai.local_theirs@linux": "{model} (already in Ollama on this computer)",
+  "ai.memory@linux": "This computer has {gb} GB of memory.",
+  "ai.cloud_body@linux": "OpenAI, Anthropic, Gemini, OpenRouter and others. The provider bills you for what you use; your key stays on this computer.",
+  "ai.claude_body@linux": "Uses the Claude Code sign-in on this computer.",
+  "extras.speech_body@linux": "Speech recognition on this computer listens when you read aloud or shadow, and marks the words it heard. About 150 MB more.",
+  "summary.ai_local@linux": "{model}, on this computer",
+  "summary.where@linux": "Everything goes into the folder ~/.local/share/DeepGlottt.",
+  "phone.offline@linux": "This computer isn't on a network right now. Connect it and open this again.",
+  "phone.scan@linux": "Scan this with your phone's camera. The phone must be on the same Wi-Fi, and DeepGlottt must be open on this computer.",
+  "phone.tip@linux": "Tip: add it to your Home Screen for an app icon. Browsers allow the microphone only on secure addresses, so pronunciation checks work here on the computer, not over Wi-Fi.",
+  "setup.their_ollama_off@linux": "Ollama isn't running on this computer. Start it (or install it from ollama.com) and try again.",
+  "ai.no_ollama": "To run a model on this computer, install Ollama from ollama.com, then open this setup again."
 }

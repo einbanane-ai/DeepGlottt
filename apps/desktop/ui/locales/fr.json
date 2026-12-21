@@ -24,7 +24,6 @@
   "menu.phone": "Utiliser sur votre téléphone…",
   "menu.logs": "Afficher les journaux",
   "window.setup": "Configuration de DeepGlottt",
-
   "common.back": "Retour",
   "common.next": "Suivant",
   "common.on": "Activé",
@@ -32,18 +31,15 @@
   "common.retry": "Réessayer",
   "common.change": "Modifier la configuration",
   "common.wrong": "Un problème est survenu",
-
   "welcome.title": "Apprenez des langues sur votre propre Mac",
   "welcome.body": "DeepGlottt fonctionne sur cet ordinateur, et vos mots et vos progrès y restent. Répondez à deux courtes questions et seul ce que vous avez choisi sera téléchargé.",
   "welcome.go": "Configurer DeepGlottt",
   "welcome.server": "Je préfère l'installer sur un serveur domestique",
   "welcome.version": "Version {version} · gratuit et open source",
-
   "server.step": "Serveur domestique",
   "server.title": "Installer DeepGlottt sur un serveur domestique",
   "server.body": "Sur un Raspberry Pi ou tout ordinateur Linux avec Docker, une seule commande pose les mêmes questions et installe tout. Tous les téléphones et ordinateurs de la maison peuvent ensuite l'utiliser.",
   "server.guide": "Ouvrir le guide",
-
   "ai.step": "Étape 1 sur 2",
   "ai.title": "Quelle IA sera votre tuteur ?",
   "ai.body": "Elle explique des mots, discute avec vous, écrit des lectures et vérifie vos phrases. Vous pouvez changer cela à tout moment.",
@@ -79,14 +75,12 @@
   "ai.err_key": "Collez votre clé.",
   "ai.err_address": "Saisissez l'adresse du fournisseur.",
   "ai.err_model": "Choisissez un modèle : vérifiez la clé ou saisissez le nom du modèle.",
-
   "extras.step": "Étape 2 sur 2",
   "extras.title": "Autre chose ?",
   "extras.speech": "Vérifier ma prononciation",
   "extras.speech_body": "La reconnaissance vocale de ce Mac écoute quand vous lisez à voix haute ou répétez, et marque les mots qu'elle a entendus. Environ 150 Mo de plus.",
   "extras.phone": "L'utiliser aussi sur mon téléphone",
   "extras.phone_body": "Scannez un code avec un téléphone sur le même Wi-Fi pendant que DeepGlottt est ouvert ici. Toute personne sur ce Wi-Fi pourrait l'ouvrir : laissez cette option désactivée sur les réseaux partagés.",
-
   "summary.step": "Prêt",
   "summary.title": "Prêt à configurer",
   "summary.title_change": "Appliquer ces modifications ?",
@@ -108,7 +102,6 @@
   "summary.where": "Tout va dans votre dossier Bibliothèque › Application Support › DeepGlottt.",
   "summary.install": "Installer",
   "summary.apply": "Appliquer",
-
   "install.step": "Configuration",
   "install.title": "Configuration de DeepGlottt",
   "install.body": "Cela prend quelques minutes, plus avec une IA locale. Vous pouvez le laisser tourner.",
@@ -121,24 +114,20 @@
   "step.ocr": "Lecture des manuels scannés",
   "step.ai": "Tuteur IA",
   "step.configure": "Vos choix",
-
   "start.title": "Démarrage de DeepGlottt…",
   "start.body": "Le premier démarrage prend un peu plus de temps.",
   "start.failed": "DeepGlottt n'a pas démarré",
-
   "phone.title": "Utiliser DeepGlottt sur votre téléphone",
   "phone.off": "L'accès depuis le téléphone est désactivé. Activez « L'utiliser aussi sur mon téléphone » dans Configuration › Modifier la configuration…, puis revenez ici.",
   "phone.offline": "Ce Mac n'est connecté à aucun réseau pour le moment. Connectez-vous au Wi-Fi et rouvrez cette fenêtre.",
   "phone.scan": "Scannez ceci avec l'appareil photo de votre téléphone. Le téléphone doit être sur le même Wi-Fi, et DeepGlottt doit être ouvert sur ce Mac.",
   "phone.tip": "Astuce : ajoutez-le à votre écran d'accueil pour avoir une icône d'app. Les navigateurs n'autorisent le micro que sur des adresses sécurisées : la vérification de la prononciation fonctionne donc ici sur le Mac, pas via le Wi-Fi.",
-
   "run.not_set_up": "DeepGlottt n'est pas encore configuré.",
   "run.server_failed": "Le serveur n'a pas démarré : {error}",
   "run.web_failed": "L'interface web n'a pas démarré : {error}",
   "run.server_down": "Le serveur n'a pas répondu. Son journal se trouve dans {path}.",
   "run.web_down": "L'interface web n'a pas répondu. Son journal se trouve dans {path}.",
   "run.busy": "La configuration est déjà en cours.",
-
   "setup.ready": "Prêt",
   "setup.saved": "Enregistré",
   "setup.not_needed": "Pas nécessaire",
@@ -165,12 +154,25 @@
   "setup.ai_slow": "L'IA locale n'a pas démarré en 30 secondes.",
   "setup.their_ollama_off": "L'Ollama de ce Mac ne fonctionne pas. Ouvrez-le et réessayez.",
   "setup.need_key": "Saisissez la clé de ce fournisseur.",
-
   "key.rejected": "Le fournisseur n'a pas accepté cette clé.",
   "key.unreachable": "Impossible de joindre {address}. {error}",
   "key.error_said": "Le fournisseur a répondu par une erreur ({code}) : {message}",
   "key.error": "Le fournisseur a répondu par une erreur ({code}).",
   "key.need_address": "Saisissez l'adresse du fournisseur.",
   "key.need_key": "Saisissez votre clé.",
-  "key.no_models": "La clé fonctionne, mais le fournisseur n'a listé aucun modèle. Saisissez le nom du modèle."
+  "key.no_models": "La clé fonctionne, mais le fournisseur n'a listé aucun modèle. Saisissez le nom du modèle.",
+  "welcome.title@linux": "Apprenez des langues sur votre propre ordinateur",
+  "ai.local@linux": "Sur cet ordinateur : privé et gratuit",
+  "ai.local_theirs@linux": "{model} (déjà dans Ollama sur cet ordinateur)",
+  "ai.memory@linux": "Cet ordinateur a {gb} Go de mémoire.",
+  "ai.cloud_body@linux": "OpenAI, Anthropic, Gemini, OpenRouter et d'autres. Le fournisseur vous facture ce que vous utilisez ; votre clé reste sur cet ordinateur.",
+  "ai.claude_body@linux": "Utilise la connexion Claude Code de cet ordinateur.",
+  "extras.speech_body@linux": "La reconnaissance vocale de cet ordinateur écoute quand vous lisez à voix haute ou répétez, et marque les mots qu'elle a entendus. Environ 150 Mo de plus.",
+  "summary.ai_local@linux": "{model}, sur cet ordinateur",
+  "summary.where@linux": "Tout va dans le dossier ~/.local/share/DeepGlottt.",
+  "phone.offline@linux": "Cet ordinateur n'est connecté à aucun réseau pour le moment. Connectez-le et rouvrez cette fenêtre.",
+  "phone.scan@linux": "Scannez ceci avec l'appareil photo de votre téléphone. Le téléphone doit être sur le même Wi-Fi, et DeepGlottt doit être ouvert sur cet ordinateur.",
+  "phone.tip@linux": "Astuce : ajoutez-le à votre écran d'accueil pour avoir une icône d'app. Les navigateurs n'autorisent le micro que sur des adresses sécurisées : la vérification de la prononciation fonctionne donc ici sur l'ordinateur, pas via le Wi-Fi.",
+  "setup.their_ollama_off@linux": "Ollama ne fonctionne pas sur cet ordinateur. Démarrez-le (ou installez-le depuis ollama.com) et réessayez.",
+  "ai.no_ollama": "Pour exécuter un modèle sur cet ordinateur, installez Ollama depuis ollama.com, puis rouvrez cette configuration."
 }

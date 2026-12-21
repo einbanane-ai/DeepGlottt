@@ -24,7 +24,6 @@
   "menu.phone": "Używaj na telefonie…",
   "menu.logs": "Pokaż dzienniki",
   "window.setup": "Konfiguracja DeepGlottt",
-
   "common.back": "Wstecz",
   "common.next": "Dalej",
   "common.on": "Włączone",
@@ -32,18 +31,15 @@
   "common.retry": "Spróbuj ponownie",
   "common.change": "Zmień konfigurację",
   "common.wrong": "Coś poszło nie tak",
-
   "welcome.title": "Ucz się języków na własnym Macu",
   "welcome.body": "DeepGlottt działa na tym komputerze, a twoje słówka i postępy zostają na nim. Odpowiedz na dwa krótkie pytania, a pobierze tylko to, co wybierzesz.",
   "welcome.go": "Skonfiguruj DeepGlottt",
   "welcome.server": "Wolę uruchomić go na serwerze domowym",
   "welcome.version": "Wersja {version} · bezpłatny i otwartoźródłowy",
-
   "server.step": "Serwer domowy",
   "server.title": "Uruchom DeepGlottt na serwerze domowym",
   "server.body": "Na Raspberry Pi lub dowolnym komputerze z Linuksem i Dockerem jedno polecenie zadaje te same pytania i wszystko konfiguruje. Potem każdy telefon i komputer w domu może z niego korzystać.",
   "server.guide": "Otwórz przewodnik",
-
   "ai.step": "Krok 1 z 2",
   "ai.title": "Która SI ma być twoim korepetytorem?",
   "ai.body": "Objaśnia słowa, rozmawia z tobą, pisze teksty do czytania i sprawdza twoje zdania. Możesz to zmienić w każdej chwili.",
@@ -79,14 +75,12 @@
   "ai.err_key": "Wklej swój klucz.",
   "ai.err_address": "Wpisz adres dostawcy.",
   "ai.err_model": "Wybierz model: sprawdź klucz albo wpisz nazwę modelu.",
-
   "extras.step": "Krok 2 z 2",
   "extras.title": "Coś jeszcze?",
   "extras.speech": "Sprawdzaj moją wymowę",
   "extras.speech_body": "Rozpoznawanie mowy na tym Macu słucha, gdy czytasz na głos lub powtarzasz, i zaznacza usłyszane słowa. Około 150 MB więcej.",
   "extras.phone": "Używaj go też na moim telefonie",
   "extras.phone_body": "Zeskanuj kod telefonem w tej samej sieci Wi-Fi, gdy DeepGlottt jest tu otwarty. Każdy w tej sieci Wi-Fi mógłby go otworzyć, więc w sieciach współdzielonych zostaw to wyłączone.",
-
   "summary.step": "Gotowe",
   "summary.title": "Gotowe do konfiguracji",
   "summary.title_change": "Zastosować te zmiany?",
@@ -108,7 +102,6 @@
   "summary.where": "Wszystko trafia do folderu Biblioteki › Application Support › DeepGlottt.",
   "summary.install": "Zainstaluj",
   "summary.apply": "Zastosuj",
-
   "install.step": "Konfiguracja",
   "install.title": "Konfigurowanie DeepGlottt",
   "install.body": "To potrwa kilka minut, z lokalną SI dłużej. Możesz to zostawić.",
@@ -121,24 +114,20 @@
   "step.ocr": "Czytanie zeskanowanych podręczników",
   "step.ai": "Korepetytor SI",
   "step.configure": "Twoje wybory",
-
   "start.title": "Uruchamianie DeepGlottt…",
   "start.body": "Pierwsze uruchomienie trwa trochę dłużej.",
   "start.failed": "DeepGlottt się nie uruchomił",
-
   "phone.title": "Używaj DeepGlottt na telefonie",
   "phone.off": "Dostęp z telefonu jest wyłączony. Włącz „Używaj go też na moim telefonie” w menu Konfiguracja › Zmień konfigurację…, a potem wróć tutaj.",
   "phone.offline": "Ten Mac nie jest teraz połączony z żadną siecią. Połącz się z Wi-Fi i otwórz to ponownie.",
   "phone.scan": "Zeskanuj to aparatem telefonu. Telefon musi być w tej samej sieci Wi-Fi, a DeepGlottt musi być otwarty na tym Macu.",
   "phone.tip": "Wskazówka: dodaj go do ekranu początkowego, aby mieć ikonę aplikacji. Przeglądarki pozwalają na mikrofon tylko pod bezpiecznymi adresami, więc sprawdzanie wymowy działa tutaj na Macu, a nie przez Wi-Fi.",
-
   "run.not_set_up": "DeepGlottt nie jest jeszcze skonfigurowany.",
   "run.server_failed": "Serwer się nie uruchomił: {error}",
   "run.web_failed": "Interfejs WWW się nie uruchomił: {error}",
   "run.server_down": "Serwer nie odpowiedział. Jego dziennik jest w {path}.",
   "run.web_down": "Interfejs WWW nie odpowiedział. Jego dziennik jest w {path}.",
   "run.busy": "Konfiguracja już trwa.",
-
   "setup.ready": "Gotowe",
   "setup.saved": "Zapisano",
   "setup.not_needed": "Niepotrzebne",
@@ -165,12 +154,25 @@
   "setup.ai_slow": "Lokalna SI nie uruchomiła się w ciągu 30 sekund.",
   "setup.their_ollama_off": "Ollama na tym Macu nie działa. Otwórz ją i spróbuj ponownie.",
   "setup.need_key": "Wpisz klucz dla tego dostawcy.",
-
   "key.rejected": "Dostawca nie przyjął tego klucza.",
   "key.unreachable": "Nie można połączyć się z {address}. {error}",
   "key.error_said": "Dostawca odpowiedział błędem ({code}): {message}",
   "key.error": "Dostawca odpowiedział błędem ({code}).",
   "key.need_address": "Wpisz adres dostawcy.",
   "key.need_key": "Wpisz swój klucz.",
-  "key.no_models": "Klucz działa, ale dostawca nie podał żadnych modeli. Wpisz nazwę modelu."
+  "key.no_models": "Klucz działa, ale dostawca nie podał żadnych modeli. Wpisz nazwę modelu.",
+  "welcome.title@linux": "Ucz się języków na własnym komputerze",
+  "ai.local@linux": "Na tym komputerze: prywatnie i za darmo",
+  "ai.local_theirs@linux": "{model} (już w Ollamie na tym komputerze)",
+  "ai.memory@linux": "Ten komputer ma {gb} GB pamięci.",
+  "ai.cloud_body@linux": "OpenAI, Anthropic, Gemini, OpenRouter i inni. Dostawca nalicza opłaty za to, czego używasz; twój klucz zostaje na tym komputerze.",
+  "ai.claude_body@linux": "Używa logowania Claude Code na tym komputerze.",
+  "extras.speech_body@linux": "Rozpoznawanie mowy na tym komputerze słucha, gdy czytasz na głos lub powtarzasz, i zaznacza usłyszane słowa. Około 150 MB więcej.",
+  "summary.ai_local@linux": "{model}, na tym komputerze",
+  "summary.where@linux": "Wszystko trafia do folderu ~/.local/share/DeepGlottt.",
+  "phone.offline@linux": "Ten komputer nie jest teraz połączony z żadną siecią. Połącz go i otwórz to ponownie.",
+  "phone.scan@linux": "Zeskanuj to aparatem telefonu. Telefon musi być w tej samej sieci Wi-Fi, a DeepGlottt musi być otwarty na tym komputerze.",
+  "phone.tip@linux": "Wskazówka: dodaj go do ekranu początkowego, aby mieć ikonę aplikacji. Przeglądarki pozwalają na mikrofon tylko pod bezpiecznymi adresami, więc sprawdzanie wymowy działa tutaj na komputerze, a nie przez Wi-Fi.",
+  "setup.their_ollama_off@linux": "Ollama nie działa na tym komputerze. Uruchom ją (albo zainstaluj z ollama.com) i spróbuj ponownie.",
+  "ai.no_ollama": "Aby uruchomić model na tym komputerze, zainstaluj Ollamę z ollama.com, a potem otwórz tę konfigurację ponownie."
 }
