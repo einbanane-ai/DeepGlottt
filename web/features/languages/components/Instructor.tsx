@@ -31,6 +31,7 @@ function DrillView({ lang, drill, onBack }: { lang: LangCode; drill: Drill; onBa
         <ArrowLeft size={14} /> {t('instructor.backToPlan')}
       </button>
       <ExerciseSet
+        lang={lang}
         title={drill.topic}
         exercises={drill.exercises}
         onCheck={answers => checkDrill(lang, drill.id, answers)}

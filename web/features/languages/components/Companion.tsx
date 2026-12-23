@@ -3,7 +3,8 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Link from 'next/link'
-import type { Overview } from '../api'
+import type { Badge, Overview } from '../api'
+import StripeRow, { rackSpots, Stripe } from './Stripes'
 import styles from './pet.module.css'
 
 /** Reviews that fill the food bar for the day. */
@@ -33,7 +34,8 @@ export function petMood(overview: Overview, hour = new Date().getHours()): Mood 
   return hour >= 15 ? 'hungry' : 'content'
 }
 
-function PetSvg({ mood, streak, hopping }: { mood: Mood; streak: number; hopping: boolean }) {
+function PetSvg({ mood, streak, badges, hopping }: { mood: Mood; streak: number; badges: Badge[]; hopping: boolean }) {
+  const spots = rackSpots(badges.length)
   const eyes =
     mood === 'asleep' ? (
       <g stroke="#1b1b1f" strokeWidth="3" strokeLinecap="round" fill="none">
@@ -82,8 +84,13 @@ function PetSvg({ mood, streak, hopping }: { mood: Mood; streak: number; hopping
         {eyes}
         {mouth}
         {mood === 'sad' && <path d="M84 70 q3 6 0 10 q-3 -4 0 -10" fill="#7cc4ff" />}
+        {badges.map((badge, i) => <Stripe key={badge.code} code={badge.code} rank={badge.rank} {...spots[i]} />)}
+        {/* Days in a row over all languages: a cap at 7, a crown at 30. */}
         {streak >= 7 && streak < 30 && (
-          <path d="M34 94 q30 14 60 0 l-4 8 q-26 10 -52 0 z" fill="#4f7fd6" stroke="#fff" strokeWidth="1.5" />
+          <g strokeLinejoin="round">
+            <path d="M40 31 L52 12 L90 20 L88 33 Q64 22 40 31 z" fill="#4f7fd6" stroke="#fff" strokeWidth="1.5" />
+            <path d="M46 27 Q66 19 88 27" fill="none" stroke="#f5c542" strokeWidth="2" />
+          </g>
         )}
         {streak >= 30 && (
           <path d="M44 22 l8 12 l12 -16 l12 16 l8 -12 l-2 18 h-36 z" fill="#f5c542" stroke="#b8860b" strokeWidth="1.5" />
@@ -112,6 +119,7 @@ export default function Companion({ overview }: { overview: Overview }) {
   const [saying, setSaying] = useState<string | null>(null)
   const name = overview.learner?.pet_name || 'Glotti'
   const streak = overview.activity.streak
+  const badges = overview.badges ?? []
   const reviews = overview.totals.reviews_today
   const mood = useMemo(() => petMood(overview), [overview])
   const left = Math.max(0, DAILY_FOOD - reviews)
@@ -140,7 +148,7 @@ export default function Companion({ overview }: { overview: Overview }) {
         }}
         className="h-24 w-24 shrink-0 text-[var(--muted-foreground)] sm:h-28 sm:w-28"
       >
-        <PetSvg mood={mood} streak={streak} hopping={hopping} />
+        <PetSvg mood={mood} streak={streak} badges={badges} hopping={hopping} />
       </button>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-x-2">
@@ -167,6 +175,7 @@ export default function Companion({ overview }: { overview: Overview }) {
             </Link>
           )}
         </div>
+        <StripeRow badges={badges} name={name} />
       </div>
     </section>
   )

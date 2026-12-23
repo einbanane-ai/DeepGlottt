@@ -7569,5 +7569,21 @@
   "ai.none": "没有 AI 模型",
   "ai.model": "AI：{{name}}",
   "tutor.offNote": "AI 导师已关闭，需要先打开才能使用。",
-  "tutor.turnOn": "打开 AI 导师"
+  "tutor.turnOn": "打开 AI 导师",
+  "badge.list": "{{name}}的条纹徽章",
+  "badge.streak": "连续：{{streak}} 天，最佳：{{best}} 天",
+  "badge.next": "下一级：连续 {{days}} 天获得{{rank}}",
+  "badge.rank.plain": "布边框",
+  "badge.rank.bronze": "铜边框",
+  "badge.rank.silver": "银边框",
+  "badge.rank.gold": "金边框",
+  "badge.rank.diamond": "钻石边框",
+  "keyboard.show": "显示屏幕键盘",
+  "keyboard.hide": "隐藏屏幕键盘",
+  "keyboard.of": "键盘：{{language}}",
+  "keyboard.shift": "Shift",
+  "keyboard.backspace": "删除",
+  "keyboard.katakana": "切换到片假名",
+  "keyboard.hiragana": "切换到平假名",
+  "keyboard.marks": "添加符号或变小字"
 }

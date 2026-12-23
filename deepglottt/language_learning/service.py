@@ -107,6 +107,8 @@ def activity(store: LanguageStore, now: datetime, tz: ZoneInfo) -> dict:
 
 def overview(store: LanguageStore, tz_name: str | None = None) -> dict:
     tz = zone(tz_name)
+    from deepglottt.language_learning.badges import badges
+
     now = now_utc()
     languages = [language_summary(store, code, now, tz) for code in LANGUAGES]
     active = [row for row in languages if row["profile"]["active"]]
@@ -118,6 +120,7 @@ def overview(store: LanguageStore, tz_name: str | None = None) -> dict:
             "reviews_today": sum(row["counts"]["reviews_today"] for row in languages),
         },
         "activity": activity(store, now, tz),
+        "badges": badges(store, now.astimezone(tz).date(), tz),
         "learner": {
             **{
                 k: v

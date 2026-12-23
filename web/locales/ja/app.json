@@ -7569,5 +7569,21 @@
   "ai.none": "AIモデルなし",
   "ai.model": "AI：{{name}}",
   "tutor.offNote": "AIチューターがオフです。使うには先にオンにしてください。",
-  "tutor.turnOn": "AIチューターをオンにする"
+  "tutor.turnOn": "AIチューターをオンにする",
+  "badge.list": "{{name}}のリボン",
+  "badge.streak": "連続: {{streak}}日、最長: {{best}}日",
+  "badge.next": "次: {{days}}日連続で{{rank}}",
+  "badge.rank.plain": "布の縁",
+  "badge.rank.bronze": "銅の縁",
+  "badge.rank.silver": "銀の縁",
+  "badge.rank.gold": "金の縁",
+  "badge.rank.diamond": "ダイヤの縁",
+  "keyboard.show": "画面キーボードを表示",
+  "keyboard.hide": "画面キーボードを隠す",
+  "keyboard.of": "キーボード: {{language}}",
+  "keyboard.shift": "シフト",
+  "keyboard.backspace": "削除",
+  "keyboard.katakana": "カタカナに切り替え",
+  "keyboard.hiragana": "ひらがなに切り替え",
+  "keyboard.marks": "濁点・半濁点・小文字"
 }

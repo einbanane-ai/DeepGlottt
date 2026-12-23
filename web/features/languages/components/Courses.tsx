@@ -31,9 +31,10 @@ const card = 'rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4'
 const small = 'rounded-lg border border-[var(--border)] px-3 py-1.5 text-[12.5px] font-medium hover:bg-[var(--muted)] disabled:opacity-50'
 const primary = 'rounded-lg bg-[var(--primary)] px-4 py-1.5 text-[12.5px] font-medium text-[var(--primary-foreground)] hover:opacity-90 disabled:opacity-50'
 
-function Exercises({ courseId, lesson, onProgress }: { courseId: string; lesson: Lesson; onProgress: () => void }) {
+function Exercises({ courseId, lesson, lang, onProgress }: { courseId: string; lesson: Lesson; lang: LangCode; onProgress: () => void }) {
   return (
     <ExerciseSet
+      lang={lang}
       exercises={lesson.data?.exercises ?? []}
       onCheck={answers => checkLesson(courseId, lesson.id, answers)}
       onProgress={() => onProgress()}
@@ -193,7 +194,7 @@ function LessonView({ courseId, lesson, lang, onBack, onChanged, onTest, testErr
               </ul>
             </section>
           )}
-          <Exercises courseId={courseId} lesson={lesson} onProgress={onChanged} />
+          <Exercises courseId={courseId} lesson={lesson} lang={lang} onProgress={onChanged} />
         </>
       )}
     </div>

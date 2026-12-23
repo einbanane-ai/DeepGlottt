@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Loader2, NotebookPen } from 'lucide-react'
 import { correctJournal, getJournal, writeJournal, type JournalEntry, type LangCode } from '../api'
 import { TutorOffNote } from './AiTutor'
+import KeyboardButton from './KeyboardButton'
 
 function Entry({ lang, entry, onUpdate }: { lang: LangCode; entry: JournalEntry; onUpdate: (entry: JournalEntry) => void }) {
   const { t, i18n } = useTranslation()
@@ -129,6 +130,7 @@ export default function Journal({ lang }: { lang: LangCode }) {
             {busy ? <Loader2 size={14} className="animate-spin" /> : <NotebookPen size={14} />}
             {busy ? t('journal.correcting') : t('journal.submit')}
           </button>
+          <KeyboardButton />
           <span className="text-[11.5px] tabular-nums text-[var(--muted-foreground)]">{text.length} / 1500</span>
         </div>
         {error && <p role="alert" className="text-[12.5px] text-[var(--destructive)]">{error}</p>}

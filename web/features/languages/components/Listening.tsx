@@ -18,6 +18,7 @@ import {
 import { Shadowing, SoundPairs } from './Ears'
 import { hasVoice, speak, stopSpeaking } from '../lib/speech'
 import { MARK_STYLE, MicButton } from './Speak'
+import KeyboardButton from './KeyboardButton'
 
 const percent = (score: number) => `${Math.round(score * 100)}%`
 
@@ -147,6 +148,7 @@ function Sentence({
               {busy && <Loader2 size={14} className="animate-spin" />}
               {t('listen.check')}
             </button>
+            <KeyboardButton />
             <MicButton
               lang={lang}
               label={t('listen.say')}

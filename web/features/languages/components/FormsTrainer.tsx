@@ -17,6 +17,7 @@ import {
   type LangCode,
   accentText,
 } from '../api'
+import KeyboardButton from './KeyboardButton'
 
 const percent = (score: number) => `${Math.round(score * 100)}%`
 
@@ -192,6 +193,7 @@ function Drill({ lang, set, onAgain, onBack }: { lang: LangCode; set: FormSet; o
           className={`min-w-0 basis-40 rounded-lg border bg-[var(--background)] px-3 py-1.5 outline-none focus:border-[var(--primary)] ${shown ? (shown.correct ? 'border-[#22a06b]' : 'border-[var(--destructive)]') : 'border-[var(--border)]'}`}
         />
         {item.after && <span className="text-[var(--muted-foreground)]">{item.after}</span>}
+        {!shown && <KeyboardButton />}
         {!shown && (
           <div className="flex w-full items-center gap-2 pt-1 text-[13px]">
             <button type="submit" disabled={!answer.trim()} className="rounded-lg bg-[var(--primary)] px-4 py-2 font-medium text-[var(--primary-foreground)] disabled:opacity-50">
@@ -362,6 +364,7 @@ export default function FormsTrainer({ lang }: { lang: LangCode }) {
               autoCapitalize="off"
               className="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-[13px] outline-none focus:border-[var(--primary)]"
             />
+            <KeyboardButton className="self-center" />
             <button type="submit" disabled={!lookup.trim()} aria-label={t('forms.lookup')} className="rounded-lg border border-[var(--border)] px-3 py-2 hover:bg-[var(--muted)] disabled:opacity-50">
               <Search size={14} />
             </button>

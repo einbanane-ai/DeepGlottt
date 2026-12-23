@@ -7611,5 +7611,21 @@
   "ai.none": "Немає моделі ШІ",
   "ai.model": "ШІ: {{name}}",
   "tutor.offNote": "ШІ-репетитор вимкнено, тож спершу його треба ввімкнути.",
-  "tutor.turnOn": "Увімкнути ШІ-репетитора"
+  "tutor.turnOn": "Увімкнути ШІ-репетитора",
+  "badge.list": "Нашивки: {{name}}",
+  "badge.streak": "Серія: {{streak}}, найкраща: {{best}}",
+  "badge.next": "Далі: {{rank}} за {{days}} днів поспіль",
+  "badge.rank.plain": "тканинна облямівка",
+  "badge.rank.bronze": "бронзова облямівка",
+  "badge.rank.silver": "срібна облямівка",
+  "badge.rank.gold": "золота облямівка",
+  "badge.rank.diamond": "діамантова облямівка",
+  "keyboard.show": "Показати екранну клавіатуру",
+  "keyboard.hide": "Сховати екранну клавіатуру",
+  "keyboard.of": "Клавіатура: {{language}}",
+  "keyboard.shift": "Shift",
+  "keyboard.backspace": "Видалити",
+  "keyboard.katakana": "Перемкнути на катакану",
+  "keyboard.hiragana": "Перемкнути на хірагану",
+  "keyboard.marks": "Додати знаки або зменшити"
 }

@@ -16,6 +16,7 @@ import {
   type TestScope,
 } from '../api'
 import { TutorOffNote } from './AiTutor'
+import KeyboardButton from './KeyboardButton'
 
 const card = 'rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4'
 const small = 'rounded-lg border border-[var(--border)] px-3 py-1.5 text-[12.5px] font-medium hover:bg-[var(--muted)] disabled:opacity-50'
@@ -120,6 +121,7 @@ export function TestRunner({ lang, test, onBack, onRetake }: {
                     ))}
                   </div>
                 ) : (
+                  <div className="flex items-center gap-2">
                   <input
                     lang={lang}
                     value={answers[index] ?? ''}
@@ -129,6 +131,8 @@ export function TestRunner({ lang, test, onBack, onRetake }: {
                     onChange={e => setAnswers(a => ({ ...a, [index]: e.target.value }))}
                     className={exercise.type === 'fill' ? `${field} max-w-64` : field}
                   />
+                  {!result && !(index in toMark) && <KeyboardButton />}
+                  </div>
                 )}
                 {!result && index in toMark && (
                   <div className="flex flex-col gap-1.5 rounded-lg bg-[var(--secondary)] px-3 py-2 text-[12.5px]">

@@ -7597,5 +7597,21 @@
   "ai.none": "Sem modelo de IA",
   "ai.model": "IA: {{name}}",
   "tutor.offNote": "O tutor de IA está desligado; ligue-o primeiro para usar isto.",
-  "tutor.turnOn": "Ligar o tutor de IA"
+  "tutor.turnOn": "Ligar o tutor de IA",
+  "badge.list": "Insígnias de {{name}}",
+  "badge.streak": "Sequência: {{streak}}, melhor: {{best}}",
+  "badge.next": "Próxima: {{rank}} com {{days}} dias seguidos",
+  "badge.rank.plain": "borda de tecido",
+  "badge.rank.bronze": "borda de bronze",
+  "badge.rank.silver": "borda de prata",
+  "badge.rank.gold": "borda de ouro",
+  "badge.rank.diamond": "borda de diamante",
+  "keyboard.show": "Mostrar o teclado na tela",
+  "keyboard.hide": "Ocultar o teclado na tela",
+  "keyboard.of": "Teclado: {{language}}",
+  "keyboard.shift": "Tecla Shift",
+  "keyboard.backspace": "Apagar",
+  "keyboard.katakana": "Mudar para katakana",
+  "keyboard.hiragana": "Mudar para hiragana",
+  "keyboard.marks": "Adicionar sinais ou diminuir"
 }

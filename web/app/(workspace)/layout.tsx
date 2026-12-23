@@ -9,6 +9,7 @@ import CapabilityGate from "@/components/access/CapabilityGate";
 import { ChatRuntimeProvider } from "@/features/chat";
 import { ReadingProvider } from "@/context/ReadingContext";
 import { Suspense } from "react";
+import KeyboardDock from "@/features/languages/components/KeyboardDock";
 import Tour from "@/features/languages/components/Tour";
 import { WorkspaceRuntimeBoundary } from "@/components/workspaces/WorkspaceRuntimeBoundary";
 
@@ -30,7 +31,7 @@ export default function WorkspaceLayout({
             /chat → /chat/<id>, which remounts the page. The open document
             must not die with it. */}
               <ReadingProvider>
-                  <AppShell sidebar={<WorkspaceSidebar />} pageBar={<LayoutPageBar />}>
+                  <AppShell sidebar={<WorkspaceSidebar />} pageBar={<LayoutPageBar />} dock={<KeyboardDock />}>
                     <CapabilityGate>{children}</CapabilityGate>
                   </AppShell>
                   <Tour />

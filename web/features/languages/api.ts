@@ -90,7 +90,19 @@ export interface Comeback {
   new_paused: boolean
 }
 
+export type BadgeRank = 'plain' | 'bronze' | 'silver' | 'gold' | 'diamond'
+
+/** A flag stripe the pet wears: one per language studied, its border from the best streak in it. */
+export interface Badge {
+  code: LangCode
+  streak: number
+  best: number
+  rank: BadgeRank
+  next: { rank: BadgeRank; days: number } | null
+}
+
 export interface Overview {
+  badges?: Badge[]
   /** desktop_pet: the pet on the Mac desktop; null until setup has asked. */
   learner: { onboarded: boolean; pet_name: string; fluent: string[]; desktop_pet?: boolean | null; desktop_pet_offered?: boolean }
   languages: LanguageSummary[]

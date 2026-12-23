@@ -7569,5 +7569,21 @@
   "ai.none": "Kein KI-Modell",
   "ai.model": "KI: {{name}}",
   "tutor.offNote": "Der KI-Tutor ist aus; dafür muss er erst eingeschaltet werden.",
-  "tutor.turnOn": "KI-Tutor einschalten"
+  "tutor.turnOn": "KI-Tutor einschalten",
+  "badge.list": "Streifen von {{name}}",
+  "badge.streak": "Serie: {{streak}}, beste: {{best}}",
+  "badge.next": "Als Nächstes: {{rank}} bei {{days}} Tagen in Folge",
+  "badge.rank.plain": "Stoffrand",
+  "badge.rank.bronze": "Bronzerand",
+  "badge.rank.silver": "Silberrand",
+  "badge.rank.gold": "Goldrand",
+  "badge.rank.diamond": "Diamantrand",
+  "keyboard.show": "Bildschirmtastatur einblenden",
+  "keyboard.hide": "Bildschirmtastatur ausblenden",
+  "keyboard.of": "Tastatur: {{language}}",
+  "keyboard.shift": "Umschalttaste",
+  "keyboard.backspace": "Löschen",
+  "keyboard.katakana": "Zu Katakana wechseln",
+  "keyboard.hiragana": "Zu Hiragana wechseln",
+  "keyboard.marks": "Zeichen hinzufügen oder verkleinern"
 }

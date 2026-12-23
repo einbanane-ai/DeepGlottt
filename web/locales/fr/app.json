@@ -8484,5 +8484,21 @@
   "ai.none": "Aucun modèle d'IA",
   "ai.model": "IA : {{name}}",
   "tutor.offNote": "Le tuteur IA est désactivé : activez-le d'abord pour utiliser ceci.",
-  "tutor.turnOn": "Activer le tuteur IA"
+  "tutor.turnOn": "Activer le tuteur IA",
+  "badge.list": "Galons de {{name}}",
+  "badge.streak": "Série : {{streak}}, record : {{best}}",
+  "badge.next": "Prochain : {{rank}} à {{days}} jours d'affilée",
+  "badge.rank.plain": "bordure en tissu",
+  "badge.rank.bronze": "bordure de bronze",
+  "badge.rank.silver": "bordure d'argent",
+  "badge.rank.gold": "bordure d'or",
+  "badge.rank.diamond": "bordure de diamant",
+  "keyboard.show": "Afficher le clavier à l'écran",
+  "keyboard.hide": "Masquer le clavier à l'écran",
+  "keyboard.of": "Clavier : {{language}}",
+  "keyboard.shift": "Maj",
+  "keyboard.backspace": "Effacer",
+  "keyboard.katakana": "Passer en katakana",
+  "keyboard.hiragana": "Passer en hiragana",
+  "keyboard.marks": "Ajouter un signe ou réduire"
 }

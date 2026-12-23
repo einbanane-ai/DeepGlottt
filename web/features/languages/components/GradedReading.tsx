@@ -174,7 +174,7 @@ function Reader({ lang, reading, onBack, onNext }: { lang: LangCode; reading: Re
       </article>
       {picked && <WordPanel lang={lang} entry={picked} onQueued={queued} />}
       {reading.questions.length > 0 && (
-        <ExerciseSet title={t('read.questions')} exercises={reading.questions} onCheck={answers => checkReading(lang, reading.id, answers)} />
+        <ExerciseSet lang={lang} title={t('read.questions')} exercises={reading.questions} onCheck={answers => checkReading(lang, reading.id, answers)} />
       )}
       {reading.series && (
         <div className="flex items-center gap-3">

@@ -7569,5 +7569,21 @@
   "ai.none": "Yapay zekâ modeli yok",
   "ai.model": "YZ: {{name}}",
   "tutor.offNote": "Yapay zekâ öğretmeni kapalı; bunun için önce açman gerekiyor.",
-  "tutor.turnOn": "Yapay zekâ öğretmenini aç"
+  "tutor.turnOn": "Yapay zekâ öğretmenini aç",
+  "badge.list": "{{name}} şeritleri",
+  "badge.streak": "Seri: {{streak}}, en iyi: {{best}}",
+  "badge.next": "Sıradaki: art arda {{days}} günde {{rank}}",
+  "badge.rank.plain": "kumaş çerçeve",
+  "badge.rank.bronze": "bronz çerçeve",
+  "badge.rank.silver": "gümüş çerçeve",
+  "badge.rank.gold": "altın çerçeve",
+  "badge.rank.diamond": "elmas çerçeve",
+  "keyboard.show": "Ekran klavyesini göster",
+  "keyboard.hide": "Ekran klavyesini gizle",
+  "keyboard.of": "Klavye: {{language}}",
+  "keyboard.shift": "Shift",
+  "keyboard.backspace": "Sil",
+  "keyboard.katakana": "Katakanaya geç",
+  "keyboard.hiragana": "Hiraganaya geç",
+  "keyboard.marks": "İşaret ekle veya küçült"
 }

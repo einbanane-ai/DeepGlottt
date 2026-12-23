@@ -41,6 +41,7 @@ const Journal = dynamic(() => import('./Journal'))
 const OwnMaterial = dynamic(() => import('./OwnMaterial'))
 const PlacementTest = dynamic(() => import('./PlacementTest'))
 import { articleFor, RubyText, WordBack } from './WordFace'
+import KeyboardButton from './KeyboardButton'
 
 type Tab = 'review' | 'plan' | 'forms' | 'script' | 'talk' | 'journal' | 'material' | 'read' | 'listen' | 'course' | 'words' | 'progress' | 'mistakes' | 'settings'
 const TABS: Tab[] = ['review', 'plan', 'forms', 'script', 'talk', 'journal', 'material', 'read', 'listen', 'course', 'words', 'progress', 'mistakes', 'settings']
@@ -136,13 +137,18 @@ function WordList({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-1 basis-full items-center gap-2 sm:basis-auto">
         <input
           type="search"
+          // Words or English meanings, so no lang; the keyboard is for the words.
+          data-keyboard={lang}
           value={query}
           onChange={event => setQuery(event.target.value)}
           placeholder={t('Search words or meanings')}
-          className="min-w-0 flex-1 basis-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-[13px] outline-none focus:border-[var(--primary)] sm:basis-auto"
+          className="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-[13px] outline-none focus:border-[var(--primary)]"
         />
+        <KeyboardButton />
+        </div>
         <div className="flex flex-wrap gap-1">
           {filters.map(filter => (
             <button

@@ -7611,5 +7611,21 @@
   "ai.none": "Brak modelu AI",
   "ai.model": "AI: {{name}}",
   "tutor.offNote": "Tutor AI jest wyłączony – najpierw go włącz.",
-  "tutor.turnOn": "Włącz tutora AI"
+  "tutor.turnOn": "Włącz tutora AI",
+  "badge.list": "Naszywki: {{name}}",
+  "badge.streak": "Seria: {{streak}}, najlepsza: {{best}}",
+  "badge.next": "Następna: {{rank}} przy {{days}} dniach z rzędu",
+  "badge.rank.plain": "płócienna ramka",
+  "badge.rank.bronze": "brązowa ramka",
+  "badge.rank.silver": "srebrna ramka",
+  "badge.rank.gold": "złota ramka",
+  "badge.rank.diamond": "diamentowa ramka",
+  "keyboard.show": "Pokaż klawiaturę ekranową",
+  "keyboard.hide": "Ukryj klawiaturę ekranową",
+  "keyboard.of": "Klawiatura: {{language}}",
+  "keyboard.shift": "Shift",
+  "keyboard.backspace": "Usuń",
+  "keyboard.katakana": "Przełącz na katakanę",
+  "keyboard.hiragana": "Przełącz na hiraganę",
+  "keyboard.marks": "Dodaj znaki lub zmniejsz"
 }

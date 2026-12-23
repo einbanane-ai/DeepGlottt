@@ -2,18 +2,21 @@
 
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { CheckResult, Exercise } from '../api'
+import type { CheckResult, Exercise, LangCode } from '../api'
+import KeyboardButton from './KeyboardButton'
 
 const card = 'rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4'
 const small = 'rounded-lg border border-[var(--border)] px-3 py-1.5 text-[12.5px] font-medium hover:bg-[var(--muted)] disabled:opacity-50'
 const primary = 'rounded-lg bg-[var(--primary)] px-4 py-1.5 text-[12.5px] font-medium text-[var(--primary-foreground)] hover:opacity-90 disabled:opacity-50'
 
 /** Choice, fill-in and self-marked translation exercises, checked by the caller's onCheck. */
-export default function ExerciseSet({ exercises, onCheck, onProgress, title }: {
+export default function ExerciseSet({ exercises, onCheck, onProgress, title, lang }: {
   exercises: Exercise[]
   onCheck: (answers: { index: number; answer?: string; self?: boolean }[]) => Promise<CheckResult>
   onProgress?: (result: CheckResult) => void
   title?: string
+  /** The language of the answers. */
+  lang?: LangCode
 }) {
   const { t } = useTranslation()
   const [answers, setAnswers] = useState<Record<number, string>>({})
@@ -58,7 +61,10 @@ export default function ExerciseSet({ exercises, onCheck, onProgress, title }: {
                 </div>
               )}
               {exercise.type === 'fill' && (
-                <input value={answers[index] ?? ''} onChange={e => setAnswers(a => ({ ...a, [index]: e.target.value }))} className="w-64 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-[13.5px] outline-none focus:border-[var(--primary)]" />
+                <div className="flex items-center gap-2">
+                  <input lang={lang} value={answers[index] ?? ''} onChange={e => setAnswers(a => ({ ...a, [index]: e.target.value }))} className="min-w-0 w-64 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-[13.5px] outline-none focus:border-[var(--primary)]" />
+                  {lang && <KeyboardButton />}
+                </div>
               )}
               {exercise.type === 'translate' && (
                 revealed.has(index) ? (

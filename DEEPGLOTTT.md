@@ -724,6 +724,24 @@ For people who just want to download an app. `apps/desktop/` (Tauri 2, Rust + a 
 - [x] **Words:** messages that say "Mac" have a `key@linux` version ("this computer") in every
       language, used only on Linux; a test checks none of them still says Mac.
 
+### v3.3: Keyboards and stripes *(done 2026-12-22)*
+- [x] **On-screen keyboard** (`web/features/languages/lib/keyboards.ts`, `KeyboardDock.tsx`): one
+      dock for every field that carries the target language's `lang` (or `data-keyboard`, for the
+      word search, which also takes English). National layouts for German and French; Polish and
+      Dutch are QWERTY plus a row of accented letters; Japanese is a kana chart with a katakana
+      switch and one key that steps through ゛, ゜ and small kana. No kanji conversion: that needs the
+      system's Japanese input. The dock is a row of the app layout, so the page gets shorter
+      instead of being covered; on phones the system keyboard stays away while it's open
+      (`inputmode="none"`). Whether it's open is remembered per device.
+- [x] **Glotti's stripes** (`badges.py`, `badges` in `GET /languages/overview`): one flag per
+      language with any reviews. The border follows the best run of days in a row in *that*
+      language: cloth 1, bronze 7, silver 30, gold 100, diamond 365. Best rather than current, like
+      a medal: a study plan rarely has every language every day, and losing rank for that would
+      punish following it. Worn on the chest by the web pet and the Mac desktop pet (same shapes
+      in `Stripes.tsx` and `Pet.swift`), and listed beside the web pet with streak, best and next border.
+- The 7-day scarf (days in a row over all languages) sat where the stripes go; it's a cap now. The
+  30-day crown is unchanged.
+
 ### Ideas (not scheduled)
 - Never: phone notifications or reminders outside the app (the learner doesn't want them).
 

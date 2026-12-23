@@ -12,6 +12,7 @@ from datetime import date, datetime, time, timedelta
 import json
 import sqlite3
 
+from deepglottt.language_learning.badges import runs
 from deepglottt.language_learning.languages import require_language
 from deepglottt.language_learning.listening import stats as listening_stats
 from deepglottt.language_learning.service import zone
@@ -323,17 +324,7 @@ def progress(store: LanguageStore, code: str, tz_name: str | None = None) -> dic
 def _totals(reviews: list[dict], today: date, tz) -> dict:
     """Lifetime figures (the activity strip only covers the last 12 weeks)."""
     days = {r["at"].astimezone(tz).date() for r in reviews}
-    streak = 0
-    cursor = today if today in days else today - timedelta(days=1)
-    while cursor in days:
-        streak += 1
-        cursor -= timedelta(days=1)
-    best = run = 0
-    previous: date | None = None
-    for day in sorted(days):
-        run = run + 1 if previous and day - previous == timedelta(days=1) else 1
-        best = max(best, run)
-        previous = day
+    streak, best = runs(days, today)
     return {
         "streak": streak,
         "studied_today": today in days,

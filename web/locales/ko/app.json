@@ -1747,5 +1747,21 @@
   "ai.model": "AI: {{name}}",
   "tutor.offNote": "AI 튜터가 꺼져 있습니다. 먼저 켜야 사용할 수 있습니다.",
   "tutor.turnOn": "AI 튜터 켜기",
-  "Language models": "언어 모델"
+  "Language models": "언어 모델",
+  "badge.list": "{{name}}의 띠 배지",
+  "badge.streak": "연속: {{streak}}일, 최고: {{best}}일",
+  "badge.next": "다음: {{days}}일 연속이면 {{rank}}",
+  "badge.rank.plain": "천 테두리",
+  "badge.rank.bronze": "동 테두리",
+  "badge.rank.silver": "은 테두리",
+  "badge.rank.gold": "금 테두리",
+  "badge.rank.diamond": "다이아몬드 테두리",
+  "keyboard.show": "화면 키보드 표시",
+  "keyboard.hide": "화면 키보드 숨기기",
+  "keyboard.of": "키보드: {{language}}",
+  "keyboard.shift": "Shift",
+  "keyboard.backspace": "지우기",
+  "keyboard.katakana": "가타카나로 전환",
+  "keyboard.hiragana": "히라가나로 전환",
+  "keyboard.marks": "부호 추가 또는 작은 글자"
 }

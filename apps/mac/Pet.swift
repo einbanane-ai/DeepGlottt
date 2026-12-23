@@ -32,7 +32,12 @@ struct Overview: Decodable {
     let activity: Activity
     let languages: [Language]
     let learner: Learner?
+    /// nil: a server from before the stripes.
+    let badges: [Badge]?
 }
+
+/// A flag stripe: one per language studied, its border from the best streak in it.
+struct Badge: Decodable { let code: String; let rank: String }
 
 enum Mood { case new, thriving, content, hungry, sad, asleep, offline }
 
@@ -140,6 +145,7 @@ final class PetModel: ObservableObject {
 struct PetShape: View {
     let mood: Mood
     let streak: Int
+    let badges: [Badge]
     let time: Double
 
     var body: some View {
@@ -220,7 +226,9 @@ struct PetShape: View {
                 ctx.stroke(smile, with: .color(ink), style: StrokeStyle(lineWidth: 3.5 * k, lineCap: .round))
             }
 
-            // Streak rewards: a scarf at 7 days, a crown at 30.
+            drawStripes(ctx, k: k)
+
+            // Days in a row over all languages: a cap at 7, a crown at 30.
             if streak >= 30 {
                 var crown = Path()
                 for (x, y) in [(44.0, 22.0), (52, 34), (64, 18), (76, 34), (84, 22), (82, 40), (46, 40)] {
@@ -229,18 +237,70 @@ struct PetShape: View {
                 crown.closeSubpath()
                 ctx.fill(crown, with: .color(Color(red: 0.961, green: 0.773, blue: 0.259)))
             } else if streak >= 7 {
-                var scarf = Path()
-                scarf.move(to: p(34, 94))
-                scarf.addQuadCurve(to: p(94, 94), control: p(64, 108))
-                scarf.addLine(to: p(90, 102))
-                scarf.addQuadCurve(to: p(38, 102), control: p(64, 112))
-                scarf.closeSubpath()
-                ctx.fill(scarf, with: .color(Color(red: 0.310, green: 0.498, blue: 0.839)))
+                var cap = Path()
+                cap.move(to: p(40, 31))
+                cap.addLine(to: p(52, 12))
+                cap.addLine(to: p(90, 20))
+                cap.addLine(to: p(88, 33))
+                cap.addQuadCurve(to: p(40, 31), control: p(64, 22))
+                cap.closeSubpath()
+                ctx.fill(cap, with: .color(Color(red: 0.310, green: 0.498, blue: 0.839)))
+                ctx.stroke(cap, with: .color(.white), style: StrokeStyle(lineWidth: 1.5 * k, lineJoin: .round))
+                ctx.stroke(curve(46, 27, 20, -8, 42, 0), with: .color(Color(red: 0.961, green: 0.773, blue: 0.259)), lineWidth: 2 * k)
             }
             if mood == .asleep {
                 let rise = time.truncatingRemainder(dividingBy: 3) / 3
                 ctx.opacity = 1 - rise
                 ctx.draw(Text("z").font(.system(size: 16 * k, weight: .bold)).foregroundColor(.secondary), at: p(98, 30 - 14 * rise))
+            }
+        }
+    }
+}
+
+/// The same flags, borders and places as the web pet (Stripes.tsx): change both.
+private let flags: [String: (colors: [UInt32], upright: Bool, disc: UInt32?)] = [
+    "de": ([0x1b1b1f, 0xdd1f26, 0xffce00], false, nil),
+    "fr": ([0x1f3f95, 0xffffff, 0xe1303d], true, nil),
+    "pl": ([0xffffff, 0xdc143c], false, nil),
+    "ja": ([0xffffff], false, 0xbc002d),
+    "nl": ([0xae1c28, 0xffffff, 0x21468b], false, nil),
+]
+private let rankBorders: [String: UInt32] = [
+    "plain": 0x5b6470, "bronze": 0xb5682c, "silver": 0xc9d1db, "gold": 0xf5c542, "diamond": 0x5fe0f5,
+]
+
+private func rgb(_ hex: UInt32) -> Color {
+    Color(red: Double(hex >> 16 & 255) / 255, green: Double(hex >> 8 & 255) / 255, blue: Double(hex & 255) / 255)
+}
+
+extension PetShape {
+    /// The rack on Glotti's chest: 15 × 10 stripes in centred rows of three.
+    func drawStripes(_ ctx: GraphicsContext, k: Double) {
+        let known = badges.filter { flags[$0.code] != nil }
+        for (i, badge) in known.enumerated() {
+            guard let flag = flags[badge.code] else { continue }
+            let row = i / 3
+            let inRow = Double(min(3, known.count - row * 3))
+            let x = 64 - (inRow * 15 + (inRow - 1) * 1.5) / 2 + Double(i % 3) * 16.5
+            let y = 91 + Double(row) * 11.5
+            func rect(_ dx: Double, _ dy: Double, _ w: Double, _ h: Double) -> CGRect {
+                CGRect(x: (x + dx) * k, y: (y + dy) * k, width: w * k, height: h * k)
+            }
+            let edge = Path(roundedRect: rect(0, 0, 15, 10), cornerRadius: 1.6 * k)
+            ctx.fill(edge, with: .color(rgb(rankBorders[badge.rank] ?? 0x5b6470)))
+            ctx.stroke(edge, with: .color(rgb(0x1b1b1f)), lineWidth: 0.5 * k)
+            let n = Double(flag.colors.count)
+            for (j, color) in flag.colors.enumerated() {
+                let band = flag.upright
+                    ? rect(1.5 + Double(j) * 12 / n, 1.5, 12 / n, 7)
+                    : rect(1.5, 1.5 + Double(j) * 7 / n, 12, 7 / n)
+                ctx.fill(Path(band), with: .color(rgb(color)))
+            }
+            if let disc = flag.disc {
+                ctx.fill(Path(ellipseIn: rect(5.4, 2.9, 4.2, 4.2)), with: .color(rgb(disc)))
+            }
+            if badge.rank == "diamond" {
+                ctx.stroke(Path(rect(1.5, 1.5, 12, 7)), with: .color(.white), lineWidth: 0.8 * k)
             }
         }
     }
@@ -269,7 +329,8 @@ struct PetView: View {
                         .frame(maxWidth: panelSize.width - 20)
                         .transition(.opacity)
                 }
-                PetShape(mood: model.mood, streak: model.overview?.activity.streak ?? 0, time: t)
+                PetShape(mood: model.mood, streak: model.overview?.activity.streak ?? 0,
+                         badges: model.overview?.badges ?? [], time: t)
                     .frame(width: petSize, height: petSize)
                     .offset(y: offset(t))
                     .scaleEffect(model.hovering ? 1.06 : 1, anchor: .bottom)

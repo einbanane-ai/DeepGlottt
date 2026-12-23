@@ -7597,5 +7597,21 @@
   "ai.none": "Nessun modello IA",
   "ai.model": "IA: {{name}}",
   "tutor.offNote": "Il tutor IA è spento: accendilo prima di usare questa funzione.",
-  "tutor.turnOn": "Accendi il tutor IA"
+  "tutor.turnOn": "Accendi il tutor IA",
+  "badge.list": "Le mostrine di {{name}}",
+  "badge.streak": "Serie: {{streak}}, migliore: {{best}}",
+  "badge.next": "Prossimo: {{rank}} a {{days}} giorni di fila",
+  "badge.rank.plain": "bordo in stoffa",
+  "badge.rank.bronze": "bordo di bronzo",
+  "badge.rank.silver": "bordo d'argento",
+  "badge.rank.gold": "bordo d'oro",
+  "badge.rank.diamond": "bordo di diamante",
+  "keyboard.show": "Mostra la tastiera su schermo",
+  "keyboard.hide": "Nascondi la tastiera su schermo",
+  "keyboard.of": "Tastiera: {{language}}",
+  "keyboard.shift": "Maiuscole",
+  "keyboard.backspace": "Cancella",
+  "keyboard.katakana": "Passa al katakana",
+  "keyboard.hiragana": "Passa all'hiragana",
+  "keyboard.marks": "Aggiungi segni o rimpicciolisci"
 }

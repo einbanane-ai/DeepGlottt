@@ -8,6 +8,7 @@ import { useSearchParams } from 'next/navigation'
 import { MicButton, SpeakButton } from './Speak'
 import { converse, getPersonas, LANGUAGE_ACCENT, TOPICS, type LangCode, type Persona, type SentenceIssue } from '../api'
 import { TutorOffNote } from './AiTutor'
+import KeyboardButton from './KeyboardButton'
 
 interface Message {
   role: 'user' | 'tutor'
@@ -238,6 +239,7 @@ export default function Conversation({ lang }: { lang: LangCode }) {
           }}
           className="min-w-0 flex-1 resize-none rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-[14px] outline-none focus:border-[var(--primary)]"
         />
+        <KeyboardButton />
         <MicButton lang={lang} size={17} label={t('speak.dictate')} onResult={result => { if (result.text) setDraft(d => (d.trim() ? `${d.trim()} ${result.text}` : result.text)) }} />
         <button type="button" aria-label={t('talk.send')} disabled={sending || !draft.trim()} onClick={submit} className="rounded-xl bg-[var(--primary)] p-3 text-[var(--primary-foreground)] hover:opacity-90 disabled:opacity-50">
           <Send size={16} />

@@ -7569,5 +7569,21 @@
   "ai.none": "Không có mô hình AI",
   "ai.model": "AI: {{name}}",
   "tutor.offNote": "Gia sư AI đang tắt; hãy bật lên trước để dùng phần này.",
-  "tutor.turnOn": "Bật gia sư AI"
+  "tutor.turnOn": "Bật gia sư AI",
+  "badge.list": "Phù hiệu của {{name}}",
+  "badge.streak": "Chuỗi: {{streak}}, dài nhất: {{best}}",
+  "badge.next": "Tiếp theo: {{rank}} khi đạt {{days}} ngày liên tiếp",
+  "badge.rank.plain": "viền vải",
+  "badge.rank.bronze": "viền đồng",
+  "badge.rank.silver": "viền bạc",
+  "badge.rank.gold": "viền vàng",
+  "badge.rank.diamond": "viền kim cương",
+  "keyboard.show": "Hiện bàn phím trên màn hình",
+  "keyboard.hide": "Ẩn bàn phím trên màn hình",
+  "keyboard.of": "Bàn phím: {{language}}",
+  "keyboard.shift": "Shift",
+  "keyboard.backspace": "Xóa",
+  "keyboard.katakana": "Chuyển sang katakana",
+  "keyboard.hiragana": "Chuyển sang hiragana",
+  "keyboard.marks": "Thêm dấu hoặc thu nhỏ"
 }

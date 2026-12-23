@@ -33,6 +33,8 @@ interface AppShellProps {
   /** Bar above the page (the layout variant decides what, if anything). */
   pageBar?: ReactNode;
   homeHref?: string;
+  /** A row below the page that takes its height from it (the on-screen keyboard). */
+  dock?: ReactNode;
   children: ReactNode;
 }
 
@@ -52,7 +54,7 @@ interface AppShellProps {
  * the very first server-rendered paint is already correct on a phone. JS only
  * owns the part that is stateful anyway: whether the drawer is open.
  */
-export default function AppShell({ sidebar, pageBar, children, homeHref = "/" }: AppShellProps) {
+export default function AppShell({ sidebar, pageBar, children, dock, homeHref = "/" }: AppShellProps) {
   const { t } = useTranslation();
   const pathname = usePathname();
   const { isMobile } = useDevice();
@@ -143,6 +145,7 @@ export default function AppShell({ sidebar, pageBar, children, homeHref = "/" }:
               </Suspense>
             </div>
           </PageChromeProvider>
+          {dock}
         </main>
       </div>
     </SidebarDrawerContext.Provider>

@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 3.2" src="https://img.shields.io/badge/version-3.2-6084D2">
+  <img alt="Version 3.3" src="https://img.shields.io/badge/version-3.3-6084D2">
   <img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue">
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white">
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white">
@@ -177,6 +177,11 @@ in English.
   lesson, recent mistakes and words that keep slipping.
 - **Onboarding** that asks which languages you speak, have started and want to learn, with a short
   placement test, followed by a **guided tour** of the whole app.
+- **On-screen keyboards** wherever you type in the language you're learning: German QWERTZ, French
+  AZERTY, Polish and Dutch with their accented letters in reach, and a hiragana and katakana chart.
+- **Flag stripes for Glotti:** every language you study earns its flag on the pet's chest, in the app
+  and on the Mac desktop. The border shows your best streak in that language (cloth, bronze at 7
+  days, silver at 30, gold at 100, diamond at 365) and stays yours after a missed day.
 - **A companion** on the home screen (and on the Mac desktop) that stays happy while your streak lives.
 - **Accounts for a household:** one server, everyone signs in and has their own words, reviews,
   plans, readings and pet; the admin adds people from Admin › Users. Off by default.
@@ -394,6 +399,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for conventions (translations, routers, c
 | ✅ | **v3.0 DeepGlottt for Mac:** download and open; the setup asks which AI and which extras and downloads only those; phones on the same Wi-Fi via a QR code |
 | ✅ | **v3.1 Every Mac, every language:** one download for Apple Silicon and Intel; the setup, menus and messages in all 13 languages, and the app starts in the Mac's language; Korean is kept as the interface language |
 | ✅ | **v3.2 Linux app:** the same app and setup on Linux as a `.deb`, using the Ollama already on the computer |
+| ✅ | **v3.3 Keyboards and stripes:** an on-screen keyboard for each language, and a flag stripe on Glotti's chest for every language you study, with a border for your best streak in it |
 
 Details, decisions and measured performance are in [DEEPGLOTTT.md](DEEPGLOTTT.md).
 

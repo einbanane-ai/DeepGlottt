@@ -7569,5 +7569,21 @@
   "ai.none": "No AI model",
   "ai.model": "AI: {{name}}",
   "tutor.offNote": "The AI tutor is off, so this needs turning it on first.",
-  "tutor.turnOn": "Turn on the AI tutor"
+  "tutor.turnOn": "Turn on the AI tutor",
+  "badge.list": "{{name}}'s stripes",
+  "badge.streak": "Streak: {{streak}}, best: {{best}}",
+  "badge.next": "Next: {{rank}} at {{days}} days in a row",
+  "badge.rank.plain": "cloth border",
+  "badge.rank.bronze": "bronze border",
+  "badge.rank.silver": "silver border",
+  "badge.rank.gold": "gold border",
+  "badge.rank.diamond": "diamond border",
+  "keyboard.show": "Show the on-screen keyboard",
+  "keyboard.hide": "Hide the on-screen keyboard",
+  "keyboard.of": "Keyboard: {{language}}",
+  "keyboard.shift": "Shift",
+  "keyboard.backspace": "Delete",
+  "keyboard.katakana": "Switch to katakana",
+  "keyboard.hiragana": "Switch to hiragana",
+  "keyboard.marks": "Add marks or make small"
 }

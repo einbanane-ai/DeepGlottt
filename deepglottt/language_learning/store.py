@@ -896,6 +896,14 @@ class LanguageStore:
             ).fetchall()
         return [(r["lang"], parse(r["reviewed_at"])) for r in rows]
 
+    def review_minutes(self) -> list[tuple[str, datetime]]:
+        """Every (lang, minute) with a review, ever: small enough to bucket into local days."""
+        with self.connect() as conn:
+            rows = conn.execute(
+                "SELECT DISTINCT lang, substr(reviewed_at, 1, 16) AS minute FROM reviews"
+            ).fetchall()
+        return [(r["lang"], datetime.fromisoformat(r["minute"]).replace(tzinfo=UTC)) for r in rows]
+
     def upcoming(self, code: str, now: datetime, until: datetime) -> list[datetime]:
         with self.connect() as conn:
             rows = conn.execute(

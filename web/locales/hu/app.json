@@ -7569,5 +7569,21 @@
   "ai.none": "Nincs MI-modell",
   "ai.model": "MI: {{name}}",
   "tutor.offNote": "Az MI-tanár ki van kapcsolva; ehhez előbb kapcsold be.",
-  "tutor.turnOn": "MI-tanár bekapcsolása"
+  "tutor.turnOn": "MI-tanár bekapcsolása",
+  "badge.list": "{{name}} sávjai",
+  "badge.streak": "Sorozat: {{streak}}, legjobb: {{best}}",
+  "badge.next": "Következő: {{rank}} {{days}} egymást követő napnál",
+  "badge.rank.plain": "szövetszegély",
+  "badge.rank.bronze": "bronzszegély",
+  "badge.rank.silver": "ezüstszegély",
+  "badge.rank.gold": "aranyszegély",
+  "badge.rank.diamond": "gyémántszegély",
+  "keyboard.show": "Képernyő-billentyűzet megjelenítése",
+  "keyboard.hide": "Képernyő-billentyűzet elrejtése",
+  "keyboard.of": "Billentyűzet: {{language}}",
+  "keyboard.shift": "Shift",
+  "keyboard.backspace": "Törlés",
+  "keyboard.katakana": "Váltás katakanára",
+  "keyboard.hiragana": "Váltás hiraganára",
+  "keyboard.marks": "Jelek hozzáadása vagy kicsinyítés"
 }
