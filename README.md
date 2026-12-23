@@ -9,6 +9,10 @@
 </p>
 
 <p align="center">
+  <b>Learn:</b> 🇩🇪 German · 🇫🇷 French · 🇵🇱 Polish · 🇯🇵 Japanese · 🇳🇱 Dutch
+</p>
+
+<p align="center">
   <a href="https://einbanane-ai.github.io/DeepGlottt/"><b>Website and live demo</b></a>
 </p>
 
@@ -19,10 +23,12 @@
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white">
   <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white">
   <img alt="Runs on Raspberry Pi 5" src="https://img.shields.io/badge/runs%20on-Raspberry%20Pi%205-C51A4A?logo=raspberrypi&logoColor=white">
-  <img alt="13 UI languages" src="https://img.shields.io/badge/UI-13%20languages-D4A72C">
+  <a href="#languages-you-can-learn"><img alt="5 languages to learn" src="https://img.shields.io/badge/learn-5%20languages-2E9E6B"></a>
+  <img alt="Interface in 13 languages" src="https://img.shields.io/badge/interface%20in-13%20languages-D4A72C">
 </p>
 
 <p align="center">
+  <a href="#languages-you-can-learn">Languages</a> ·
   <a href="#features">Features</a> ·
   <a href="#screenshots">Screenshots</a> ·
   <a href="#architecture">Architecture</a> ·
@@ -54,15 +60,20 @@ Three ideas shape the project:
 3. **Your data and your AI stay at home.** It runs as an app on your Mac, or on a Raspberry Pi for
    the whole household, with a local model if you like. No subscriptions, no accounts, free forever.
 
-The first learner is an English speaker working on five languages at once:
+## Languages you can learn
 
-| Language | Starting point | What DeepGlottt does |
-|---|---|---|
-| 🇩🇪 German | Semi-fluent, rusty | **Refresher:** skip what you know, find and fix the gaps |
-| 🇫🇷 French | Once fluent, dormant | **Refresher:** bring recognition back into active use |
-| 🇵🇱 Polish | Beginner | **Foundation:** pronunciation and cases, with bridges from German |
-| 🇯🇵 Japanese | Beginner | **Foundation:** kana first, then words, with borrowings from English, German and French |
-| 🇳🇱 Dutch | Beginner | **Foundation:** de/het and word order, with bridges from German and English (and their false friends) |
+| Language | What's special about it in DeepGlottt |
+|---|---|
+| 🇩🇪 **German** (Deutsch) | Genders, cases and verb-second word order; links to English and Dutch |
+| 🇫🇷 **French** (Français) | Genders and tenses; the many words it shares with English, and the traps among them |
+| 🇵🇱 **Polish** (Polski) | Cases and the *sz/ś* sounds; bridges from German |
+| 🇯🇵 **Japanese** (日本語) | Kana first, then kanji with stroke order; borrowings from English, German and French |
+| 🇳🇱 **Dutch** (Nederlands) | *De* or *het* and word order; bridges from German and English, and their false friends |
+
+Each has a deck of about 3,000 common words, trainers for its forms and sounds, and the same tutor,
+readings and textbook lessons. Start from zero, or pick up a language you once knew: a refresher
+skips what you still know and finds the gaps. Learn one, or all five on one plan. Word meanings are
+in English.
 
 ## Features
 
@@ -169,7 +180,8 @@ The first learner is an English speaker working on five languages at once:
 - **A companion** on the home screen (and on the Mac desktop) that stays happy while your streak lives.
 - **Accounts for a household:** one server, everyone signs in and has their own words, reviews,
   plans, readings and pet; the admin adds people from Admin › Users. Off by default.
-- **13 interface languages.**
+- **Interface in 13 languages:** English, Chinese, French, German, Hungarian, Italian, Japanese,
+  Korean, Polish, Portuguese, Turkish, Ukrainian and Vietnamese.
 
 ## Screenshots
 
