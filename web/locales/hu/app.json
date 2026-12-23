@@ -7585,5 +7585,9 @@
   "keyboard.backspace": "Törlés",
   "keyboard.katakana": "Váltás katakanára",
   "keyboard.hiragana": "Váltás hiraganára",
-  "keyboard.marks": "Jelek hozzáadása vagy kicsinyítés"
+  "keyboard.marks": "Jelek hozzáadása vagy kicsinyítés",
+  "update.out": "Megjelent a DeepGlottt {{version}}.",
+  "update.how": "Így frissíthetsz",
+  "Mac or Linux app": "Mac- vagy Linux-alkalmazás",
+  "Download the new version and install it over this one. Your words and progress stay.": "Töltsd le az új verziót, és telepítsd erre rá. A szavaid és a haladásod megmaradnak."
 }

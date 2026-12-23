@@ -46,6 +46,7 @@ const POLL_INTERVAL_MS = 800;
 const POLL_TIMEOUT_MS = 120_000;
 
 const INSTALLATION_LABELS: Record<InstallMode, string> = {
+  desktop: "Mac or Linux app",
   pypi: "PyPI package",
   source: "Source checkout",
   docker: "Docker container",
@@ -373,9 +374,11 @@ export default function AboutSettingsPage() {
             <p className="mb-3 text-[12.5px] leading-relaxed text-[var(--muted-foreground)]">
               {t(status.installation.reason)}
             </p>
-            <code className="block overflow-x-auto rounded-lg bg-[var(--accent)]/60 px-3 py-2 text-[11.5px] text-[var(--foreground)]">
-              {status.installation.command}
-            </code>
+            {status.installation.command && (
+              <code className="block overflow-x-auto rounded-lg bg-[var(--accent)]/60 px-3 py-2 text-[11.5px] text-[var(--foreground)]">
+                {status.installation.command}
+              </code>
+            )}
           </div>
         )}
 

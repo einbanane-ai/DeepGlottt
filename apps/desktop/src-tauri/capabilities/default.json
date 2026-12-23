@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The setup screens (local pages only; the app itself gets no access)",
+  "description": "The setup screens (local pages only; what the app itself may do is in links.json)",
   "windows": ["main", "setup", "phone"],
   "permissions": ["core:default", "core:window:allow-close", "opener:default"]
 }

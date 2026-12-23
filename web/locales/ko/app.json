@@ -1763,5 +1763,9 @@
   "keyboard.backspace": "지우기",
   "keyboard.katakana": "가타카나로 전환",
   "keyboard.hiragana": "히라가나로 전환",
-  "keyboard.marks": "부호 추가 또는 작은 글자"
+  "keyboard.marks": "부호 추가 또는 작은 글자",
+  "update.out": "DeepGlottt {{version}} 버전이 나왔습니다.",
+  "update.how": "업데이트 방법",
+  "Mac or Linux app": "Mac 또는 Linux 앱",
+  "Download the new version and install it over this one. Your words and progress stay.": "새 버전을 내려받아 이 앱 위에 설치하세요. 단어와 학습 기록은 그대로 유지됩니다."
 }

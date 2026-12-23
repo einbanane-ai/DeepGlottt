@@ -7585,5 +7585,9 @@
   "keyboard.backspace": "削除",
   "keyboard.katakana": "カタカナに切り替え",
   "keyboard.hiragana": "ひらがなに切り替え",
-  "keyboard.marks": "濁点・半濁点・小文字"
+  "keyboard.marks": "濁点・半濁点・小文字",
+  "update.out": "DeepGlottt {{version}} が公開されました。",
+  "update.how": "更新方法",
+  "Mac or Linux app": "Mac または Linux アプリ",
+  "Download the new version and install it over this one. Your words and progress stay.": "新しいバージョンをダウンロードして、このアプリに上書きインストールしてください。単語と学習の進み具合はそのまま残ります。"
 }

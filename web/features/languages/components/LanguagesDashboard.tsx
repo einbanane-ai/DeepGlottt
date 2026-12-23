@@ -8,6 +8,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import AddTextbook from './AddTextbook'
 import InstallApp from './InstallApp'
+import UpdateNotice from './UpdateNotice'
 import YourData from './YourData'
 import WordOfTheDay from './WordOfTheDay'
 import Companion from './Companion'
@@ -350,6 +351,7 @@ export default function LanguagesDashboard() {
         <GuideBanner />
       </div>
       <InstallApp />
+      <UpdateNotice />
 
       {error && (
         <p role="alert" className="mb-5 rounded-xl bg-[var(--secondary)] p-3 text-sm text-[var(--destructive)]">

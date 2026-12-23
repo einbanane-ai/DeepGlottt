@@ -22,7 +22,7 @@ DEFAULT_SYSTEM_SETTINGS: dict[str, Any] = {
     # Operators may disable even that explicit network boundary for offline or
     # audited deployments; DEEPGLOTTT_VERSION_CHECK_ENABLED is the deployment
     # override for read-only settings volumes.
-    "version_check_enabled": False,  # no public releases to check against
+    "version_check_enabled": True,
     "backend_port": 8001,
     "backend_workers": 1,
     "frontend_port": 3782,
@@ -1411,7 +1411,7 @@ class RuntimeSettingsService:
         guard_defaults = DEFAULT_SYSTEM_SETTINGS["security_guard"]
         return {
             "version": 1,
-            "version_check_enabled": _coerce_bool(settings.get("version_check_enabled"), False),
+            "version_check_enabled": _coerce_bool(settings.get("version_check_enabled"), True),
             "backend_port": _coerce_port(settings.get("backend_port"), 8001),
             "backend_workers": _coerce_clamped_int(settings.get("backend_workers"), 1, 1, 64),
             "frontend_port": _coerce_port(settings.get("frontend_port"), 3782),

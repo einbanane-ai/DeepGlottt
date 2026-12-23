@@ -290,6 +290,13 @@ Pi OS). It asks the same two questions in your system's language and keeps every
 `~/.local/share/DeepGlottt`. For a model on the computer, install [Ollama](https://ollama.com) first:
 the Linux app uses that Ollama (and can download Gemma 4 into it) instead of bringing its own.
 
+### Updates
+
+DeepGlottt asks GitHub once a day whether a new version is out and says so on the dashboard. It
+sends nothing about you and installs nothing by itself: on a Mac or Linux computer, download the new
+version and install it over the old one; on a server, run `git pull` and the install script again.
+Your words and progress stay. Turn the check on or off under **Settings › About**.
+
 ### Server
 
 On a Raspberry Pi 5 (8 GB) or any arm64/x86-64 Linux computer with Docker, every phone and
@@ -400,6 +407,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for conventions (translations, routers, c
 | ✅ | **v3.1 Every Mac, every language:** one download for Apple Silicon and Intel; the setup, menus and messages in all 13 languages, and the app starts in the Mac's language; Korean is kept as the interface language |
 | ✅ | **v3.2 Linux app:** the same app and setup on Linux as a `.deb`, using the Ollama already on the computer |
 | ✅ | **v3.3 Keyboards and stripes:** an on-screen keyboard for each language, and a flag stripe on Glotti's chest for every language you study, with a border for your best streak in it |
+| ✅ | **v3.4 Update notice:** the dashboard says when a new version is out, with the download or the steps; links to other sites open in your browser from the Mac and Linux apps |
 
 Details, decisions and measured performance are in [DEEPGLOTTT.md](DEEPGLOTTT.md).
 

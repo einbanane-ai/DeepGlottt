@@ -742,6 +742,21 @@ For people who just want to download an app. `apps/desktop/` (Tauri 2, Rust + a 
 - The 7-day scarf (days in a row over all languages) sat where the stripes go; it's a cap now. The
   30-day crown is unchanged.
 
+### v3.4: Update notice *(done 2026-12-23)*
+- [x] **"DeepGlottt 3.5 is out" on the dashboard** (`UpdateNotice.tsx`), for whoever runs the
+      install, until they dismiss that version. The Mac and Linux apps link to the download; a server
+      links to Settings › About, which shows the command. Nothing installs itself.
+- [x] **The check is real:** `app_update.py` had reported the running build as the latest since
+      before there were releases. It asks GitHub for the latest release at most once a day (15
+      minutes after a failure), sends nothing about the learner, and reads tags like `v3.4`. On for
+      new installs; an install that already saved "off" stays off. Settings › About switches it.
+- [x] **Links in the Mac and Linux apps:** links to other sites did nothing, because the app's
+      pages had no permission to open them. `capabilities/links.json` allows opening a web address
+      in the browser, and only that, to the pages served on this computer.
+- [x] **Clean packages:** the web build carried the building computer's folder names and local
+      addresses. `build.sh` removes them and stops if any are left.
+- 3.3 had no download of its own; these are the first packages with keyboards and stripes.
+
 ### Ideas (not scheduled)
 - Never: phone notifications or reminders outside the app (the learner doesn't want them).
 

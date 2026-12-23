@@ -133,7 +133,7 @@ async def test_release_excerpt_is_clean_plain_text() -> None:
                 body=(
                     "# DeepGlottt release notes\n\n"
                     "**Release Date:** 2026.08.30\n\n"
-                    "Use the [new updater](https://example.com) with **one confirmation**."
+                    "Use the [new updater](https://example.com) with **one confirmation**, _then_ `App_3.4.0_arm64.deb`."
                 )
             )
         ),
@@ -141,7 +141,68 @@ async def test_release_excerpt_is_clean_plain_text() -> None:
 
     result = await service.check()
 
-    assert result.release.excerpt == "Use the new updater with one confirmation."
+    assert result.release.excerpt == (
+        "Use the new updater with one confirmation, then App_3.4.0_arm64.deb."
+    )
+
+
+@pytest.mark.asyncio
+async def test_release_tags_may_leave_out_a_zero_patch_number(monkeypatch) -> None:
+    monkeypatch.setattr(app_update, "__version__", "3.2.0")
+    service = VersionCheckService(client_factory=_client_factory(_release(tag_name="v3.3")))
+
+    result = await service.check()
+
+    assert result.release.version == "3.3.0"
+    assert result.update_available is True
+
+
+@pytest.mark.asyncio
+async def test_the_running_service_asks_github(monkeypatch) -> None:
+    """It once reported the running build as the latest without looking."""
+    monkeypatch.setattr(app_update, "__version__", "3.2.0")
+    client = _client_factory(_release(tag_name="v3.3"))()
+    monkeypatch.setattr(app_update.httpx, "AsyncClient", lambda **_kwargs: client)
+
+    assert (await VersionCheckService().check()).update_available is True
+
+
+@pytest.mark.asyncio
+async def test_a_failed_check_is_not_repeated_on_every_page() -> None:
+    now = 0.0
+    calls = 0
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        raise httpx.ConnectError("offline")
+
+    service = VersionCheckService(
+        client_factory=lambda: httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+        clock=lambda: now,
+    )
+
+    for _ in range(3):
+        with pytest.raises(VersionCheckError, match="offline"):
+            await service.check()
+    assert calls == 2  # the API, then the redirect, once
+
+    with pytest.raises(VersionCheckError):
+        await service.check(force=True)
+    assert calls == 4
+
+    now = app_update.VERSION_CHECK_RETRY_SECONDS
+    with pytest.raises(VersionCheckError):
+        await service.check()
+    assert calls == 6
+
+
+def test_desktop_app_is_updated_by_its_installer(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DEEPGLOTTT_DESKTOP", "1")
+    installation = app_update.detect_installation()
+    assert installation.mode == "desktop"
+    assert installation.automatic_update is False
+    assert installation.command == ""
 
 
 def test_detect_installation_keeps_source_and_docker_host_managed(

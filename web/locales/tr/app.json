@@ -7585,5 +7585,9 @@
   "keyboard.backspace": "Sil",
   "keyboard.katakana": "Katakanaya geç",
   "keyboard.hiragana": "Hiraganaya geç",
-  "keyboard.marks": "İşaret ekle veya küçült"
+  "keyboard.marks": "İşaret ekle veya küçült",
+  "update.out": "DeepGlottt {{version}} çıktı.",
+  "update.how": "Nasıl güncellenir",
+  "Mac or Linux app": "Mac veya Linux uygulaması",
+  "Download the new version and install it over this one. Your words and progress stay.": "Yeni sürümü indirin ve bunun üzerine kurun. Kelimeleriniz ve ilerlemeniz korunur."
 }

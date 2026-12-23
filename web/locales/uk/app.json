@@ -7627,5 +7627,9 @@
   "keyboard.backspace": "Видалити",
   "keyboard.katakana": "Перемкнути на катакану",
   "keyboard.hiragana": "Перемкнути на хірагану",
-  "keyboard.marks": "Додати знаки або зменшити"
+  "keyboard.marks": "Додати знаки або зменшити",
+  "update.out": "Вийшов DeepGlottt {{version}}.",
+  "update.how": "Як оновити",
+  "Mac or Linux app": "Застосунок для Mac або Linux",
+  "Download the new version and install it over this one. Your words and progress stay.": "Завантажте нову версію та встановіть її поверх цієї. Ваші слова й прогрес збережуться."
 }

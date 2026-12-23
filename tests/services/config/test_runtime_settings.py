@@ -56,7 +56,7 @@ def test_runtime_settings_creates_defaults_without_reading_dotenv(tmp_path: Path
     service = RuntimeSettingsService(tmp_path / "settings")
 
     assert service.load_system(include_process_overrides=False)["backend_port"] == 8001
-    assert service.load_system(include_process_overrides=False)["version_check_enabled"] is False
+    assert service.load_system(include_process_overrides=False)["version_check_enabled"] is True
     assert service.load_auth(include_process_overrides=False)["enabled"] is False
     assert service.load_integrations(include_process_overrides=False)["pocketbase_url"] == ""
 
@@ -149,7 +149,7 @@ def test_render_environment_uses_json_backed_runtime_names(monkeypatch, tmp_path
     env = service.render_environment()
 
     assert env["BACKEND_PORT"] == "8010"
-    assert env["DEEPGLOTTT_VERSION_CHECK_ENABLED"] == "false"
+    assert env["DEEPGLOTTT_VERSION_CHECK_ENABLED"] == "true"
     assert env["FRONTEND_PORT"] == "3790"
     assert env["CORS_ORIGINS"] == "https://app.example"
     assert env["DISABLE_SSL_VERIFY"] == "true"

@@ -28,6 +28,8 @@ GITHUB_LATEST_RELEASE_URL = "https://api.github.com/repos/einbanane-ai/DeepGlott
 GITHUB_LATEST_RELEASE_WEB_URL = "https://github.com/einbanane-ai/DeepGlottt/releases/latest"
 DEEPGLOTTT_REPOSITORY_URL = "https://github.com/einbanane-ai/DeepGlottt"
 VERSION_CHECK_TTL_SECONDS = 24 * 60 * 60
+# Offline, every page load would otherwise wait for GitHub to time out.
+VERSION_CHECK_RETRY_SECONDS = 15 * 60
 LAUNCHER_PID_ENV = "DEEPGLOTTT_LAUNCHER_PID"
 SYSTEMD_UPDATE_REASON = (
     "In-app updates are unavailable under a systemd service because systemd may stop "
@@ -35,10 +37,11 @@ SYSTEMD_UPDATE_REASON = (
     "the same Python environment, then start the service with systemctl."
 )
 
-InstallMode = Literal["pypi", "source", "docker", "unknown"]
+InstallMode = Literal["desktop", "pypi", "source", "docker", "unknown"]
 JobStatus = Literal["pending", "handoff", "running", "restarting", "succeeded", "failed"]
 
-_STABLE_VERSION = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
+# Release tags leave the patch number out when it is zero ("v3.3").
+_STABLE_VERSION = re.compile(r"^v?(\d+)\.(\d+)(?:\.(\d+))?$")
 _CURRENT_VERSION = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)")
 
 
@@ -145,7 +148,7 @@ def _normalise_stable_version(value: str) -> str:
     match = _STABLE_VERSION.fullmatch(value.strip())
     if match is None:
         raise ValueError("Update target must be a stable semantic version")
-    return ".".join(match.groups())
+    return ".".join(match.groups(default="0"))
 
 
 def _now() -> str:
@@ -220,12 +223,22 @@ def running_under_systemd_service() -> bool:
 def detect_installation() -> Installation:
     """Classify only layouts whose update ownership is unambiguous."""
 
+    # The Mac and Linux apps run this code with DEEPGLOTTT_DESKTOP=1 (apps/desktop/src-tauri).
+    if os.getenv("DEEPGLOTTT_DESKTOP") == "1":
+        return Installation(
+            mode="desktop",
+            current_version=__version__,
+            automatic_update=False,
+            command="",
+            reason="Download the new version and install it over this one. Your words and progress stay.",
+        )
+
     if _running_in_container():
         return Installation(
             mode="docker",
             current_version=__version__,
             automatic_update=False,
-            command="docker compose -f deploy/pi/compose.yaml up -d --build",
+            command="git pull && docker compose -f deploy/pi/compose.yaml up -d --build",
             reason="Container images are updated and recreated by the Docker host.",
         )
 
@@ -313,6 +326,7 @@ class VersionCheckService:
         self._client_factory = client_factory
         self._cache: VersionCheckResult | None = None
         self._cached_at: float | None = None
+        self._failure: tuple[float, str] | None = None
         self._lock = asyncio.Lock()
 
     def cached(self) -> VersionCheckResult | None:
@@ -326,7 +340,16 @@ class VersionCheckService:
         async with self._lock:
             if not force and (cached := self.cached()) is not None:
                 return cached
-            release = await self._fetch()
+            if not force and self._failure is not None:
+                failed_at, message = self._failure
+                if self._clock() - failed_at < VERSION_CHECK_RETRY_SECONDS:
+                    raise VersionCheckError(message)
+            try:
+                release = await self._fetch()
+            except VersionCheckError as exc:
+                self._failure = (self._clock(), str(exc))
+                raise
+            self._failure = None
             result = VersionCheckResult(
                 current_version=__version__,
                 release=release,
@@ -338,18 +361,6 @@ class VersionCheckService:
             return result
 
     async def _fetch(self) -> ReleaseInfo:
-        if self._client_factory is None:
-            # There are no published releases: report the running build as current.
-            return ReleaseInfo(
-                version=_normalise_stable_version(__version__)
-                if _STABLE_VERSION.match(__version__)
-                else __version__,
-                name="DeepGlottt",
-                published_at="",
-                url=DEEPGLOTTT_REPOSITORY_URL,
-                excerpt="DeepGlottt is updated from its own repository.",
-                migration_warning=False,
-            )
         factory = self._client_factory or (
             lambda: httpx.AsyncClient(
                 timeout=httpx.Timeout(self._timeout, connect=5.0),
@@ -474,7 +485,8 @@ def _plain_release_excerpt(body: str) -> str:
     text = re.sub(r"<https?://[^>]+>", "", text)
     text = re.sub(r"<[^>]+>", "", text)
     text = re.sub(r"(?m)^\s*(?:>|[-+*]|\d+[.)])\s+", "", text)
-    text = re.sub(r"[*_~`]", "", text)
+    text = re.sub(r"[*~`]", "", text)
+    text = re.sub(r"(?<![^\W_])_+|_+(?![^\W_])", "", text)  # emphasis, not file_names
 
     lines: list[str] = []
     for line in text.splitlines():

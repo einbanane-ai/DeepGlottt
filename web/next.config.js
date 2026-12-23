@@ -178,7 +178,11 @@ const nextConfig = {
   // follows whatever network this machine is on. Dev-only: `allowedDevOrigins`
   // has no effect on `next build`/`next start`, and anyone who can reach the
   // dev server on these addresses is already inside the LAN.
-  allowedDevOrigins: ["127.0.0.1", ...localNetworkHosts()],
+  // Left out of builds: they'd carry this computer's addresses to whoever gets them.
+  allowedDevOrigins:
+    process.env.NODE_ENV === "development"
+      ? ["127.0.0.1", ...localNetworkHosts()]
+      : ["127.0.0.1"],
 
   // Turbopack configuration (used when running `npm run dev:turbo`)
   turbopack: {

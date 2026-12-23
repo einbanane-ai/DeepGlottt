@@ -7613,5 +7613,9 @@
   "keyboard.backspace": "Apagar",
   "keyboard.katakana": "Mudar para katakana",
   "keyboard.hiragana": "Mudar para hiragana",
-  "keyboard.marks": "Adicionar sinais ou diminuir"
+  "keyboard.marks": "Adicionar sinais ou diminuir",
+  "update.out": "O DeepGlottt {{version}} foi lançado.",
+  "update.how": "Como atualizar",
+  "Mac or Linux app": "Aplicativo para Mac ou Linux",
+  "Download the new version and install it over this one. Your words and progress stay.": "Baixe a nova versão e instale por cima desta. Suas palavras e seu progresso são mantidos."
 }

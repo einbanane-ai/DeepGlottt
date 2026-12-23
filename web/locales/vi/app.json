@@ -7585,5 +7585,9 @@
   "keyboard.backspace": "Xóa",
   "keyboard.katakana": "Chuyển sang katakana",
   "keyboard.hiragana": "Chuyển sang hiragana",
-  "keyboard.marks": "Thêm dấu hoặc thu nhỏ"
+  "keyboard.marks": "Thêm dấu hoặc thu nhỏ",
+  "update.out": "Đã có DeepGlottt {{version}}.",
+  "update.how": "Cách cập nhật",
+  "Mac or Linux app": "Ứng dụng Mac hoặc Linux",
+  "Download the new version and install it over this one. Your words and progress stay.": "Tải phiên bản mới và cài đè lên bản này. Từ vựng và tiến độ của bạn được giữ nguyên."
 }

@@ -44,10 +44,24 @@ if find "$PAYLOAD/web" -name '*.node' -o -name '*.dylib' | grep -q .; then
   find "$PAYLOAD/web" -name '*.node' -o -name '*.dylib' >&2
   exit 1
 fi
+# Next.js writes this computer's folder names into the build; they're nobody else's business.
+{ grep -rlF "$ROOT" "$PAYLOAD/web" || true; } | while IFS= read -r file; do
+  FROM="$ROOT" perl -pi -e 's/\Q$ENV{FROM}\E/\/deepglottt/g' "$file"
+done
+if grep -rlF "$HOME/" "$PAYLOAD"; then
+  echo "These files still name this computer's home folder." >&2
+  exit 1
+fi
+for address in $( (ifconfig 2>/dev/null || ip -4 addr) | awk '$1 == "inet" && $2 !~ /^127\./ { sub("/.*", "", $2); print $2 }'); do
+  if grep -rlF "\"$address\"" "$PAYLOAD"; then
+    echo "These files name this computer's network address." >&2
+    exit 1
+  fi
+done
 du -sh "$PAYLOAD"
 [ "${1:-}" = "--stage" ] && exit 0
 
 say "3/3  Bundling"
 rustup target list --installed | grep -q x86_64-apple-darwin || rustup target add x86_64-apple-darwin
-(cd "$HERE/src-tauri" && cargo tauri build --target universal-apple-darwin --bundles app,dmg)
+(cd "$HERE/src-tauri" && RUSTFLAGS="--remap-path-prefix=$HOME=/build" cargo tauri build --target universal-apple-darwin --bundles app,dmg)
 ls -lh "$HERE"/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg

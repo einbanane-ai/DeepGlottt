@@ -7585,5 +7585,9 @@
   "keyboard.backspace": "删除",
   "keyboard.katakana": "切换到片假名",
   "keyboard.hiragana": "切换到平假名",
-  "keyboard.marks": "添加符号或变小字"
+  "keyboard.marks": "添加符号或变小字",
+  "update.out": "DeepGlottt {{version}} 已发布。",
+  "update.how": "如何更新",
+  "Mac or Linux app": "Mac 或 Linux 应用",
+  "Download the new version and install it over this one. Your words and progress stay.": "下载新版本并覆盖安装即可。你的单词和学习进度会保留。"
 }
