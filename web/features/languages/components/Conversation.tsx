@@ -1,5 +1,6 @@
 'use client'
 
+import { shouldSubmitOnEnter } from '@/lib/composer-keyboard'
 import { browserStorage } from '@/shared/storage'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -237,7 +238,7 @@ export default function Conversation({ lang }: { lang: LangCode }) {
           onChange={e => setDraft(e.target.value)}
           onKeyDown={e => {
             e.stopPropagation()
-            if (e.key === 'Enter' && !e.shiftKey) {
+            if (shouldSubmitOnEnter(e)) {
               e.preventDefault()
               submit()
             }

@@ -1,5 +1,6 @@
 'use client'
 
+import { shouldSubmitOnEnter } from '@/lib/composer-keyboard'
 import { Tooltip } from '@/shared/ui/Tooltip'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -128,7 +129,7 @@ function Sentence({
             value={answer}
             onChange={event => setAnswer(event.target.value)}
             onKeyDown={event => {
-              if (event.key === 'Enter' && !event.shiftKey) {
+              if (shouldSubmitOnEnter(event)) {
                 event.preventDefault()
                 if (!busy) void submit(answer)
               }

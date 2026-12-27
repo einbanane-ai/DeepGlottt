@@ -110,3 +110,17 @@ describe('asking before deleting', () => {
     expect(screen.queryByRole('alertdialog')).toBeNull()
   })
 })
+
+it('Enter that confirms a kanji conversion does not send the message', async () => {
+  api.converse.mockResolvedValue({ reply: 'はい', corrections: [], translation: '' })
+  render(<Conversation lang="ja" />)
+  fireEvent.click(screen.getAllByRole('button')[0])
+  const field = await screen.findByRole('textbox')
+  await waitFor(() => expect(field).not.toBeDisabled())
+  const before = api.converse.mock.calls.length
+  fireEvent.change(field, { target: { value: '日本' } })
+  fireEvent.keyDown(field, { key: 'Enter', isComposing: true, keyCode: 229 })
+  expect(api.converse.mock.calls.length).toBe(before)
+  fireEvent.keyDown(field, { key: 'Enter' })
+  await waitFor(() => expect(api.converse.mock.calls.length).toBe(before + 1))
+})

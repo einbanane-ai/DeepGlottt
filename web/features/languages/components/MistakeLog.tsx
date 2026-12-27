@@ -10,11 +10,13 @@ import Mixups from './Mixups'
 export default function MistakeLog({ lang }: { lang: LangCode }) {
   const { t } = useTranslation()
   const [log, setLog] = useState<Log | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    getMistakes(lang).then(setLog).catch(() => setLog(null))
+    getMistakes(lang).then(setLog).catch(err => setError(err instanceof Error ? err.message : String(err)))
   }, [lang])
 
+  if (error) return <p role="alert" className="text-[13px] text-[var(--destructive)]">{error}</p>
   if (!log) return <div className="h-40 animate-pulse rounded-2xl bg-[var(--secondary)]" aria-busy="true" />
   const { counts, items } = log
   if (counts.practice_total === 0) {
