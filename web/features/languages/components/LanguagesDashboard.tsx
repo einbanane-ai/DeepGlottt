@@ -2,24 +2,27 @@
 
 import { Tooltip } from '@/shared/ui/Tooltip'
 import { browserStorage } from '@/shared/storage'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import AddTextbook from './AddTextbook'
-import InstallApp from './InstallApp'
-import UpdateNotice from './UpdateNotice'
-import YourData from './YourData'
-import WordOfTheDay from './WordOfTheDay'
+import dynamic from 'next/dynamic'
 import Companion from './Companion'
-import TextbookProgress from './TextbookProgress'
-import TodayPlan from './TodayPlan'
 import { CircleHelp, Cpu, Flame, Languages } from 'lucide-react'
-import { GuideBanner } from './Guide'
 import { FeaturePage, PageHeader, pageActionClass, pageGridClass } from '@/components/layout/FeaturePage'
-import { Dialog } from '@/shared/ui/Dialog'
-import { AiTutorPanel } from './AiTutor'
 import { getAiStatus, getOverview, type AiStatus, accentText, LANGUAGE_ACCENT, type LangCode, type LanguageSummary, type Overview } from '../api'
+
+// These wait for their own data (or a click) anyway: the page doesn't wait for their code too.
+const AddTextbook = dynamic(() => import('./AddTextbook'))
+const AiTutorPanel = dynamic(() => import('./AiTutor').then(m => m.AiTutorPanel))
+const Dialog = dynamic(() => import('@/shared/ui/Dialog').then(m => m.Dialog))
+const GuideBanner = dynamic(() => import('./Guide').then(m => m.GuideBanner))
+const InstallApp = dynamic(() => import('./InstallApp'))
+const TextbookProgress = dynamic(() => import('./TextbookProgress'))
+const TodayPlan = dynamic(() => import('./TodayPlan'))
+const UpdateNotice = dynamic(() => import('./UpdateNotice'))
+const WordOfTheDay = dynamic(() => import('./WordOfTheDay'))
+const YourData = dynamic(() => import('./YourData'))
 
 const AUTO_START_KEY = 'deepglottt.autoStartMac'
 
@@ -43,22 +46,30 @@ function AiStatusChip() {
   const [mac] = useState(onMacBrowser)
   const [open, setOpen] = useState(false)
 
+  const poll = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearInterval(poll.current), [])
+
   const startMac = useCallback(() => {
     setStarting(true)
+    window.clearInterval(poll.current)
     window.location.href = 'deepglottt://start'
     // The model loads in a few seconds; the Pi's gateway notices within 30 s.
     let tries = 0
-    const timer = window.setInterval(() => {
+    poll.current = window.setInterval(() => {
       tries += 1
       getAiStatus()
         .then(next => {
           setStatus(next)
           if (next.active === 'mac' || tries >= 12) {
-            window.clearInterval(timer)
+            window.clearInterval(poll.current)
             setStarting(false)
           }
         })
-        .catch(() => undefined)
+        .catch(() => {
+          if (tries < 12) return
+          window.clearInterval(poll.current)
+          setStarting(false)
+        })
     }, 5000)
   }, [])
 
@@ -105,9 +116,11 @@ function AiStatusChip() {
           {label}
         </button>
       </Tooltip>
-      <Dialog open={open} title={t('AI tutor')} description={t('tutor.intro')} onClose={() => setOpen(false)} size="md">
+      {open && (
+      <Dialog open title={t('AI tutor')} description={t('tutor.intro')} onClose={() => setOpen(false)} size="md">
         <AiTutorPanel onChange={next => setStatus(current => (current ? { ...current, tutor: next } : current))} />
       </Dialog>
+      )}
       {canWake && (
         <>
           <button

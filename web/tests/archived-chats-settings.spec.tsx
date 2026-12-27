@@ -2,6 +2,9 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import ArchivedChatsSettingsSection from "@/features/settings/sections/ArchivedChatsSettingsSection";
 import type { SessionSummary } from "@/lib/session-api";
+import { confirmAction } from "@/shared/ui/confirm";
+
+vi.mock("@/shared/ui/confirm", () => ({ confirmAction: vi.fn() }));
 
 const fixture = vi.hoisted(() => ({
   sessions: [] as SessionSummary[],
@@ -82,7 +85,7 @@ it("searches archived chats and restores one without touching active conversatio
 });
 
 it("requires confirmation and bulk deletion still means all archives when searching", async () => {
-  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  const confirm = vi.mocked(confirmAction).mockResolvedValue(false);
   render(<ArchivedChatsSettingsSection />);
   await screen.findByText("Archived algebra");
   fireEvent.change(
@@ -91,7 +94,7 @@ it("requires confirmation and bulk deletion still means all archives when search
   );
   fireEvent.click(screen.getByRole("button", { name: "Delete permanently" }));
   expect(fixture.remove).not.toHaveBeenCalled();
-  confirm.mockReturnValue(true);
+  confirm.mockResolvedValue(true);
   fireEvent.click(
     screen.getByRole("button", { name: "Delete all archived chats" }),
   );
@@ -104,7 +107,7 @@ it("requires confirmation and bulk deletion still means all archives when search
 });
 
 it("keeps failed deletions visible and reports partial failure", async () => {
-  vi.spyOn(window, "confirm").mockReturnValue(true);
+  vi.mocked(confirmAction).mockResolvedValue(true);
   fixture.remove.mockImplementation(async (id: string) => {
     if (id === "archive-b") throw new Error("offline");
     fixture.sessions = fixture.sessions.filter((row) => row.session_id !== id);

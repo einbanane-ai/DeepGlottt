@@ -88,3 +88,17 @@ def test_warms_pi_models_at_startup_and_retries_until_ollama_is_up() -> None:
         while not upstreams.seen and _time.monotonic() < deadline:
             _time.sleep(0.01)
     assert upstreams.seen == [("pi", {"model": "gemma4:e2b", "keep_alive": -1})]
+
+
+def test_the_pi_takes_over_when_the_mac_drops_the_connection() -> None:
+    for error in (httpx.ReadError, httpx.WriteError, httpx.ReadTimeout):
+        upstreams = Upstreams()
+
+        async def fail(request: httpx.Request, error=error, answer=upstreams.handle_async_request):
+            if request.url.host == "mac":
+                raise error("dropped", request=request)
+            return await answer(request)
+
+        upstreams.handle_async_request = fail
+        client = TestClient(create_app("http://mac", "http://pi", upstreams))
+        assert chat(client).json() == {"from": "pi"}

@@ -8,6 +8,7 @@
  * notebook, export it as Markdown — moved here off the header itself.
  */
 
+import { confirmAction } from "@/shared/ui/confirm";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BookmarkPlus, Download, MoreHorizontal, Unlink } from "lucide-react";
@@ -159,12 +160,12 @@ export default function ChatSessionMenu({
       .finally(() => setMoving(false));
   };
 
-  const remove = () => {
+  const remove = async () => {
     if (!sessionId) return;
     if (
-      !window.confirm(
+      !(await confirmAction(
         t("Permanently delete this chat and its tutor threads? This cannot be undone."),
-      )
+      ))
     ) {
       return;
     }

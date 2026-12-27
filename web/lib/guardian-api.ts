@@ -13,11 +13,6 @@ export interface GuardianRelationship {
 export interface GuardianReport {
   reading?: GuardianReadingSummary;
   learner: { id: string; username: string; disabled: boolean };
-  assigned_materials: Array<{
-    book_id: string;
-    title?: string;
-    permission: string;
-  }>;
   grant_summary: {
     model_count: number;
     knowledge_base_count: number;
@@ -70,13 +65,6 @@ export interface GuardianReadingSummary {
     attempt_count: number;
   }>;
   limit: number;
-}
-
-export interface GuardianMaterial {
-  book_id: string;
-  title?: string;
-  assigned: boolean;
-  permission: string;
 }
 
 export interface GuardianRestrictions {
@@ -179,29 +167,6 @@ export async function resetLearnerCredentials(
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ new_password: newPassword }),
-    },
-  );
-}
-
-export async function getGuardianMaterials(
-  learnerId: string,
-): Promise<GuardianMaterial[]> {
-  const data = await request<{ materials: GuardianMaterial[] }>(
-    `/api/multi-user/learners/${encodeURIComponent(learnerId)}/materials`,
-  );
-  return data.materials;
-}
-
-export async function saveGuardianMaterials(
-  learnerId: string,
-  bookIds: string[],
-): Promise<void> {
-  await request(
-    `/api/multi-user/learners/${encodeURIComponent(learnerId)}/materials`,
-    {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ book_ids: bookIds }),
     },
   );
 }

@@ -18,15 +18,11 @@ type = forbidden
 source_modules =
     deepglottt.runtime
     deepglottt.services
-    deepglottt.knowledge
-    deepglottt.learning
     deepglottt.multi_user
     deepglottt.capabilities
     deepglottt.agents
 forbidden_modules =
     deepglottt.api
-ignore_imports =
-    deepglottt.learning.tests.** -> deepglottt.api.**
 
 [importlinter:contract:app-adapter-direction]
 name = Application does not import API adapters

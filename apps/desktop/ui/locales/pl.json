@@ -152,6 +152,7 @@
   "setup.ocr": "Rozpoznawanie tekstu",
   "setup.ai_failed": "Lokalna SI się nie uruchomiła: {error}",
   "setup.ai_slow": "Lokalna SI nie uruchomiła się w ciągu 30 sekund.",
+  "setup.interrupted": "pobieranie zostało przerwane",
   "setup.their_ollama_off": "Ollama na tym Macu nie działa. Otwórz ją i spróbuj ponownie.",
   "setup.need_key": "Wpisz klucz dla tego dostawcy.",
   "key.rejected": "Dostawca nie przyjął tego klucza.",

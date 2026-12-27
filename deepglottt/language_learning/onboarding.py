@@ -74,11 +74,15 @@ def save_setup(
     want = [
         c for c in dict.fromkeys(want) if c in LANGUAGES and c not in fluent and c not in started
     ]
+    started_before = store.learner().get("started") or []
     for code in LANGUAGES:
         if code in started:
             store.update_profile(code, {"active": True, "mode": "reactivation"})
         elif code in want:
-            store.update_profile(code, {"active": True, "mode": "foundation", "level": "A0"})
+            # Setup can be opened again later: a language already under way keeps its level.
+            fresh = code not in started_before and not store.started_count(code)
+            start = {"mode": "foundation", "level": "A0"} if fresh else {}
+            store.update_profile(code, {"active": True, **start})
         else:
             store.update_profile(code, {"active": False})
     store.update_learner(

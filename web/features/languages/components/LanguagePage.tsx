@@ -97,17 +97,26 @@ function WordList({
   const [total, setTotal] = useState(0)
   const [open, setOpen] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const latest = useRef(0) // only the newest request may fill the list
 
   const load = useCallback(
     (offset: number, signal?: AbortSignal) => {
+      const mine = ++latest.current
       setLoading(true)
       listWords(lang, { q: query, status, link, offset, limit: 60 }, signal)
         .then(data => {
+          if (mine !== latest.current) return
+          setError(null)
           setWords(current => (offset === 0 ? data.words : [...current, ...data.words]))
           setTotal(data.total)
         })
-        .catch(() => undefined)
-        .finally(() => setLoading(false))
+        .catch(err => {
+          if (mine === latest.current && !signal?.aborted) setError(err instanceof Error ? err.message : String(err))
+        })
+        .finally(() => {
+          if (mine === latest.current) setLoading(false)
+        })
     },
     [lang, query, status, link],
   )
@@ -122,8 +131,13 @@ function WordList({
   }, [load])
 
   async function change(word: Word, next: WordStatus | 'reset') {
-    const updated = await setWordStatus(lang, word.id, next)
-    setWords(current => current.map(w => (w.id === word.id ? updated : w)))
+    try {
+      const updated = await setWordStatus(lang, word.id, next)
+      setError(null)
+      setWords(current => current.map(w => (w.id === word.id ? updated : w)))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    }
   }
 
   const filters: { value: '' | 'new' | WordStatus; label: string }[] = [
@@ -177,6 +191,7 @@ function WordList({
         ))}
       </div>
       <p className="text-[12px] text-[var(--muted-foreground)]">{t('languages.wordCount', { count: total })}</p>
+      {error && <p role="alert" className="text-[12.5px] text-[var(--destructive)]">{error}</p>}
       <ul className="divide-y divide-[var(--border)] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)]">
         {words.map(word => {
           const article = articleFor(word)
@@ -490,6 +505,14 @@ function TabBar({ tab, lang, accent, onSelect }: { tab: Tab; lang: LangCode; acc
   )
 }
 
+function fastTrackDismissed(lang: LangCode): boolean {
+  try {
+    return browserStorage.readRaw('local', fastTrackKey(lang)) === '1'
+  } catch {
+    return false
+  }
+}
+
 export default function LanguagePage({ lang }: { lang: LangCode }) {
   const { t } = useTranslation()
   const router = useRouter()
@@ -509,14 +532,8 @@ export default function LanguagePage({ lang }: { lang: LangCode }) {
 
   const accent = LANGUAGE_ACCENT[lang]
   // The fast-track offer shows on the review tab only, until it's taken or waved away.
-  const [fastTrackHidden, setFastTrackHidden] = useState(true)
-  useEffect(() => {
-    try {
-      setFastTrackHidden(browserStorage.readRaw('local', fastTrackKey(lang)) === '1')
-    } catch {
-      setFastTrackHidden(false)
-    }
-  }, [lang])
+  const [dismissed, setDismissed] = useState<LangCode | null>(null)
+  const fastTrackHidden = dismissed === lang || fastTrackDismissed(lang)
   const meta = useMemo(
     () =>
       summary && (
@@ -560,7 +577,7 @@ export default function LanguagePage({ lang }: { lang: LangCode }) {
             aria-label={t('fastTrack.dismiss')}
             onClick={() => {
               browserStorage.writeRaw('local', fastTrackKey(lang), '1')
-              setFastTrackHidden(true)
+              setDismissed(lang)
             }}
             className="rounded p-0.5 text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
           >

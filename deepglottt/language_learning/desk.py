@@ -19,7 +19,7 @@ import random
 import re
 
 from deepglottt.language_learning import service
-from deepglottt.language_learning.languages import LANGUAGES
+from deepglottt.language_learning.languages import LANGUAGES, article_for
 from deepglottt.language_learning.store import LanguageStore, now_utc
 
 # Words that carry no picture of their own: never the word of the day.
@@ -36,6 +36,8 @@ FUNCTION_POS = (
     "num",
     "intj",
 )
+
+WORD_KEY = "word_of_the_day"  # learner setting: {date: lexeme id}
 
 
 def _short(text: str, room: int = 40) -> str:
@@ -78,7 +80,6 @@ def meaning(word: dict, senses: int = 2) -> str:
 def face(word: dict) -> dict:
     """Everything a small card shows, front and back."""
     code = word["lang"]
-    articles = LANGUAGES[code].articles or {}
     gender = word.get("gender") if word.get("pos") == "noun" else None
     example = next((e for e in word.get("examples") or [] if e.get("text")), None)
     reading = word.get("reading")
@@ -88,7 +89,7 @@ def face(word: dict) -> dict:
         "lang": code,
         "language": LANGUAGES[code].name,
         "word": word["word"],
-        "article": articles.get(gender) if gender else None,
+        "article": article_for(code, word["word"], gender) if gender else None,
         "reading": reading if reading and reading != word["word"] else None,
         "romanization": word.get("romanization"),
         "ipa": word.get("ipa"),
@@ -112,12 +113,11 @@ def _active(store: LanguageStore) -> list[str]:
 
 def quick_card(store: LanguageStore, tz_name: str | None = None) -> dict:
     """The next card to review from the desk, and how many are due in all."""
-    tz = service.zone(tz_name)
     now = now_utc()
     best: tuple[int, str] | None = None
     total = 0
     for code in _active(store):
-        due = service.language_summary(store, code, now, tz)["counts"]["due"]
+        due = store.due_count(code, now)
         total += due
         if due and (best is None or due > best[0]):
             best = (due, code)
@@ -164,6 +164,14 @@ def word_of_the_day(
     active = _active(store)
     if not active:
         return {"date": today.isoformat(), "word": None}
+    # Kept once picked: the pool changes as words are started, the word of the day must not.
+    # Two dates, because devices in different time zones can be on different days.
+    key = today.isoformat()
+    picks = store.learner().get(WORD_KEY) or {}
+    if picks.get(key):
+        word = store.lexeme(picks[key])
+        if word and word["lang"] in active:
+            return {"date": key, "word": face(service._contexts(store, [word])[0])}
     order = [active[(today.toordinal() + i) % len(active)] for i in range(len(active))]
     pick = random.Random(today.isoformat())
     for pool in (_started, _upcoming):
@@ -173,5 +181,7 @@ def word_of_the_day(
             choices = with_example or words
             if choices:
                 word = service._contexts(store, [pick.choice(choices)])[0]
+                kept = dict(sorted({**picks, key: word["id"]}.items())[-2:])
+                store.update_learner({WORD_KEY: kept})
                 return {"date": today.isoformat(), "word": face(word)}
     return {"date": today.isoformat(), "word": None}

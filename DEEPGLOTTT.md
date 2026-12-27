@@ -757,6 +757,25 @@ For people who just want to download an app. `apps/desktop/` (Tauri 2, Rust + a 
       addresses. `build.sh` removes them and stops if any are left.
 - 3.3 had no download of its own; these are the first packages with keyboards and stripes.
 
+### v3.5: Checkup *(done 2026-12-27)*
+A review of the code, no new features.
+- [x] **Faster reviews:** the FSRS library sleeps a millisecond for every card built without an
+      id. `srs.py` gives it one: a queue of 100 cards went from 690 to 21 ms, ordering 2,000 cards
+      after a break from 2 s to 43 ms. The link counts and schedulers are cached.
+- [x] **The Mac and Linux apps** showed no confirm dialog, dropped downloads, and could leave the
+      server running when closed during startup. Deleting asks in the page now (`confirm.ts`),
+      backups and Anki decks land in Downloads, and closing waits for what was starting. An app
+      update that needs other packages installs them on the next start.
+- [x] **Broken since modules were removed:** PDFs attached in chat, memory in the native chat
+      engine, the setup assistant's overview, and settings pages for books and document parsers.
+      The leftovers are gone.
+- [x] **Learning data:** Anki imports keep the schedule of words in review; ratings made offline
+      stay on the device when the server says "signed out" or "slow down"; a rating repeated after a
+      lost answer counts once; search ignores case in every alphabet; French articles know h aspiré.
+- [x] **Pages:** late answers no longer overwrite newer ones, the microphone switches off when
+      its page closes, failed actions say so, and Space or Enter on a focused button presses that
+      button. The language pages are back under their size budgets.
+
 ### Ideas (not scheduled)
 - Never: phone notifications or reminders outside the app (the learner doesn't want them).
 

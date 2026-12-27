@@ -404,7 +404,7 @@ export default function Listening({ lang }: { lang: LangCode }) {
         ))}
       </div>
       {mode === 'dictation' && <Dictation lang={lang} />}
-      {mode === 'shadowing' && <Shadowing lang={lang} />}
+      {mode === 'shadowing' && <Shadowing key={lang} lang={lang} />}
       {mode === 'pairs' && <SoundPairs lang={lang} />}
     </div>
   )

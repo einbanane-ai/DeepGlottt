@@ -16,11 +16,6 @@ from pydantic import BaseModel, Field, StrictBool, field_validator
 from deepglottt.api.routers.auth import require_admin, require_auth
 from deepglottt.modules.catalog import module_enabled, require_module
 from deepglottt.multi_user.audit import log_admin_action, log_guardian_action
-from deepglottt.multi_user.book_permission import (
-    BookDefaultLevel,
-    BookPermission,
-    BookPermissionLevel,
-)
 from deepglottt.multi_user.context import get_current_user
 from deepglottt.multi_user.device_credentials import revoke_device_credentials_for_user
 from deepglottt.multi_user.grants import (
@@ -45,7 +40,6 @@ from deepglottt.multi_user.guardians import (
 from deepglottt.multi_user.identity import (
     get_user_by_id,
     list_user_info,
-    set_book_permission,
     set_password,
     set_preset,
 )
@@ -66,12 +60,6 @@ class GrantPayload(BaseModel):
     grant: dict[str, Any]
 
 
-class BookPermissionPayload(BaseModel):
-    create: StrictBool = True
-    default: BookDefaultLevel = "none"
-    books: dict[str, BookPermissionLevel] = Field(default_factory=dict)
-
-
 class GuardianAuthorizationPayload(BaseModel):
     guardian_user_id: str = Field(min_length=1, max_length=64)
     learner_user_id: str = Field(min_length=1, max_length=64)
@@ -84,22 +72,6 @@ class GuardianAuthorizationPayload(BaseModel):
         if not permissions or not set(permissions).issubset(GUARDIAN_PERMISSIONS):
             raise ValueError("Unknown guardian permission")
         return permissions
-
-
-class GuardianMaterialsPayload(BaseModel):
-    book_ids: list[str]
-
-    @field_validator("book_ids")
-    @classmethod
-    def book_ids_valid(cls, value: list[str]) -> list[str]:
-        book_ids: list[str] = []
-        for raw_id in value:
-            book_id = raw_id.strip()
-            if not book_id:
-                raise ValueError("Book ids cannot be empty")
-            if book_id not in book_ids:
-                book_ids.append(book_id)
-        return book_ids
 
 
 class GuardianRestrictionsPayload(BaseModel):
@@ -381,13 +353,6 @@ async def admin_resources(_: object = Depends(require_admin)) -> dict[str, Any]:
     }
 
 
-@router.get("/admin/books")
-async def admin_books(_: object = Depends(require_admin)) -> dict[str, Any]:
-    from deepglottt.multi_user.book_access import admin_book_catalog
-
-    return {"books": admin_book_catalog()}
-
-
 @router.get("/guardians")
 async def list_guardian_relationships(
     include_revoked: bool = False,
@@ -506,26 +471,12 @@ async def guardian_report(
     from deepglottt.multi_user.guardian_reading import reading_report_for
 
     reading = await reading_report_for(learner_user_id)
-    from deepglottt.multi_user.book_access import admin_book_catalog
-    from deepglottt.multi_user.book_permission import (
-        normalize_book_permission,
-        public_permission_dict,
-    )
-
-    permission = normalize_book_permission(learner_record.get("book_permission"))
-    permission_dict = public_permission_dict(permission)
-    assigned_materials = [
-        {**book, "permission": permission.level_for(book["book_id"])}
-        for book in admin_book_catalog()
-        if permission.level_for(book["book_id"]) != "none"
-    ]
     grant = load_grant(learner_user_id)
     _log_supervisor_action(
         "guardian_report_view",
         actor_user_id=actor_user_id,
         learner_user_id=learner_user_id,
         is_admin=is_admin,
-        summary={"assigned_material_count": len(assigned_materials)},
     )
     return {
         "learner": {
@@ -533,8 +484,6 @@ async def guardian_report(
             "username": learner_username,
             "disabled": bool(learner_record.get("disabled", False)),
         },
-        "book_permission": permission_dict,
-        "assigned_materials": assigned_materials,
         "reading": reading,
         "grant_summary": {
             "model_count": len(grant.get("models", {}).get("llm", []) or []),
@@ -543,84 +492,6 @@ async def guardian_report(
             "enabled_tools": grant.get("enabled_tools"),
         },
     }
-
-
-@router.get("/learners/{learner_user_id}/materials")
-async def guardian_material_catalog(
-    learner_user_id: str,
-    current: object = Depends(require_auth),
-) -> dict[str, Any]:
-    _learner_username, learner_record, actor_user_id, is_admin = _require_guardian_access(
-        current, learner_user_id, "assign_materials"
-    )
-    from deepglottt.multi_user.book_access import admin_book_catalog
-    from deepglottt.multi_user.book_permission import normalize_book_permission
-
-    permission = normalize_book_permission(learner_record.get("book_permission"))
-    materials = [
-        {
-            **book,
-            "assigned": permission.level_for(book["book_id"]) != "none",
-            "permission": permission.level_for(book["book_id"]),
-        }
-        for book in admin_book_catalog()
-    ]
-    _log_supervisor_action(
-        "guardian_material_catalog_view",
-        actor_user_id=actor_user_id,
-        learner_user_id=learner_user_id,
-        is_admin=is_admin,
-        summary={"material_count": len(materials)},
-    )
-    return {"materials": materials}
-
-
-@router.put("/learners/{learner_user_id}/materials")
-async def assign_guardian_materials(
-    learner_user_id: str,
-    payload: GuardianMaterialsPayload,
-    current: object = Depends(require_auth),
-) -> dict[str, Any]:
-    learner_username, learner_record, actor_user_id, is_admin = _require_guardian_access(
-        current, learner_user_id, "assign_materials"
-    )
-    from deepglottt.multi_user.book_access import admin_book_catalog
-    from deepglottt.multi_user.book_permission import (
-        BookPermission,
-        normalize_book_permission,
-        public_permission_dict,
-    )
-
-    catalog = admin_book_catalog()
-    catalog_ids = {book["book_id"] for book in catalog}
-    unknown = next((book_id for book_id in payload.book_ids if book_id not in catalog_ids), None)
-    if unknown:
-        raise HTTPException(status_code=400, detail=f"Unknown approved book id: {unknown}")
-
-    # Guardians hand out the admin-approved catalogue as read-only material.
-    # Admins remain the only source of edit/create capability.
-    existing = normalize_book_permission(learner_record.get("book_permission"))
-    selected_ids = set(payload.book_ids)
-    permission = BookPermission(
-        create=existing.create,
-        default=existing.default,
-        books=tuple(
-            (book["book_id"], "read" if book["book_id"] in selected_ids else "none")
-            for book in catalog
-            if (book["book_id"] in selected_ids) != (existing.default == "read")
-        ),
-    )
-    if not set_book_permission(learner_username, permission):
-        raise HTTPException(status_code=404, detail="User not found")
-    result = public_permission_dict(permission)
-    _log_supervisor_action(
-        "guardian_material_assign",
-        actor_user_id=actor_user_id,
-        learner_user_id=learner_user_id,
-        is_admin=is_admin,
-        summary={"book_ids": payload.book_ids, "read_only": True},
-    )
-    return {"book_permission": result}
 
 
 def _guardian_restrictions(grant: dict[str, Any]) -> dict[str, Any]:
@@ -824,57 +695,6 @@ async def put_user_grants(
         },
     )
     return {"grant": grant}
-
-
-@router.get("/users/{user_id}/book-permission")
-async def get_user_book_permission(
-    user_id: str,
-    _: object = Depends(require_admin),
-) -> dict[str, Any]:
-    from deepglottt.multi_user.book_permission import (
-        normalize_book_permission,
-        public_permission_dict,
-    )
-
-    _, record = _require_assignable_user(user_id)
-    return {
-        "permission": public_permission_dict(
-            normalize_book_permission(record.get("book_permission"))
-        )
-    }
-
-
-@router.put("/users/{user_id}/book-permission")
-async def put_user_book_permission(
-    user_id: str,
-    payload: BookPermissionPayload,
-    _: object = Depends(require_admin),
-) -> dict[str, Any]:
-    from deepglottt.multi_user.book_access import shared_book_exists
-    from deepglottt.multi_user.book_permission import public_permission_dict
-
-    username, _record = _require_assignable_user(user_id)
-    unknown = sorted(book_id for book_id in payload.books if not shared_book_exists(book_id))
-    if unknown:
-        raise HTTPException(status_code=400, detail=f"Unknown book id: {unknown[0]}")
-    permission = BookPermission(
-        create=bool(payload.create),
-        default=payload.default,
-        books=tuple(payload.books.items()),
-    )
-    if not set_book_permission(username, permission):
-        raise HTTPException(status_code=404, detail="User not found")
-    result = public_permission_dict(permission)
-    log_admin_action(
-        "book_permission_set",
-        target_user_id=user_id,
-        summary={
-            "create": permission.create,
-            "default": permission.default,
-            "book_count": len(permission.books),
-        },
-    )
-    return {"permission": result}
 
 
 @router.post("/admin/skills/install")

@@ -30,11 +30,11 @@ export const RATINGS: { rating: Rating; label: string; key: string; tone: string
 ]
 
 /** Network failures (e.g. the Pi restarting) are retried for about a minute before giving up. */
-async function withReconnect<T>(call: () => Promise<T>, onWaiting: (waiting: boolean) => void): Promise<T> {
+async function withReconnect<T>(call: (retry: boolean) => Promise<T>, onWaiting: (waiting: boolean) => void): Promise<T> {
   const delays = [1000, 2000, 4000, 8000, 15000, 30000]
   for (let attempt = 0; ; attempt += 1) {
     try {
-      const result = await call()
+      const result = await call(attempt > 0)
       onWaiting(false)
       return result
     } catch (err) {
@@ -47,6 +47,11 @@ async function withReconnect<T>(call: () => Promise<T>, onWaiting: (waiting: boo
       await new Promise(resolve => window.setTimeout(resolve, delays[attempt]))
     }
   }
+}
+
+/** A button or link focused with the keyboard (not one just clicked with the mouse). */
+export function keyboardFocused(target: EventTarget | null): boolean {
+  return target instanceof HTMLElement && target.closest('button, a, summary') !== null && target.matches(':focus-visible')
 }
 
 interface SessionStats {
@@ -133,7 +138,8 @@ export default function ReviewSession({ lang, onChange }: { lang: LangCode; onCh
       setBusy(true)
       try {
         const elapsed = Date.now() - shownAt.current
-        const result = await withReconnect(() => reviewWord(lang, card.id, rating, elapsed), setReconnecting)
+        const at = new Date().toISOString()
+        const result = await withReconnect(retry => reviewWord(lang, card.id, rating, elapsed, retry ? at : undefined), setReconnecting)
         dropFromPack(lang, card.id)
         setStats(s => ({
           reviewed: s.reviewed + 1,
@@ -158,6 +164,8 @@ export default function ReviewSession({ lang, onChange }: { lang: LangCode; onCh
       try {
         await withReconnect(() => setWordStatus(lang, card.id, status), setReconnecting)
         advance()
+        // The next new card shows the same buttons: Space must not press this one again.
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
         onChange?.()
       } catch (err) {
         setError(err instanceof Error ? err.message : String(err))
@@ -173,6 +181,8 @@ export default function ReviewSession({ lang, onChange }: { lang: LangCode; onCh
       if (event.metaKey || event.ctrlKey || event.altKey || handsFree) return
       const target = event.target as HTMLElement | null
       if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return
+      // Enter or Space on a button reached with the keyboard is that button's own click.
+      if ((event.key === ' ' || event.key === 'Enter') && keyboardFocused(target)) return
       if (!revealed && (event.key === ' ' || event.key === 'Enter')) {
         event.preventDefault()
         setRevealed(true)

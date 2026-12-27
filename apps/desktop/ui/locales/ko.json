@@ -152,6 +152,7 @@
   "setup.ocr": "문자 인식",
   "setup.ai_failed": "로컬 AI가 시작되지 않았습니다: {error}",
   "setup.ai_slow": "로컬 AI가 30초 안에 시작되지 않았습니다.",
+  "setup.interrupted": "다운로드가 중단되었습니다",
   "setup.their_ollama_off": "이 Mac의 Ollama가 실행되고 있지 않습니다. Ollama를 연 뒤 다시 시도하세요.",
   "setup.need_key": "이 제공업체의 키를 입력하세요.",
   "key.rejected": "제공업체가 이 키를 받아들이지 않았습니다.",

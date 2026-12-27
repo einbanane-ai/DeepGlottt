@@ -88,11 +88,16 @@ export default function Conversation({ lang }: { lang: LangCode }) {
     end.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }, [lang, topic, messages])
 
+  // Counts conversations and turns: an answer to one that was left behind is dropped.
+  const run = useRef(0)
+
   async function send(history: Message[], chosen: string) {
+    const mine = ++run.current
     setSending(true)
     setError(null)
     try {
       const turn = await converse(lang, chosen, history.map(({ role, content }) => ({ role, content })), corrections)
+      if (mine !== run.current) return
       setMessages(() => {
         const next = [...history]
         const lastUser = next.map(m => m.role).lastIndexOf('user')
@@ -100,9 +105,9 @@ export default function Conversation({ lang }: { lang: LangCode }) {
         return [...next, { role: 'tutor', content: turn.reply, translation: turn.translation, romaji: turn.romaji, source: turn.source }]
       })
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      if (mine === run.current) setError(err instanceof Error ? err.message : String(err))
     } finally {
-      setSending(false)
+      if (mine === run.current) setSending(false)
     }
   }
 
@@ -171,7 +176,7 @@ export default function Conversation({ lang }: { lang: LangCode }) {
       <div className="flex items-center justify-between text-[12px] text-[var(--muted-foreground)]">
         <span>{persona ? `${persona.name} · ${persona.role}` : (TOPICS as readonly string[]).includes(topic) ? t(`talk.topic.${topic}`) : ''}</span>
         <span className="ml-auto mr-4"><CorrectionsToggle on={corrections} onChange={setCorrections} /></span>
-        <button type="button" onClick={() => { setTopic(null); setMessages([]) }} className="inline-flex items-center gap-1 hover:text-[var(--foreground)]">
+        <button type="button" onClick={() => { run.current += 1; setSending(false); setError(null); setTopic(null); setMessages([]) }} className="inline-flex items-center gap-1 hover:text-[var(--foreground)]">
           <RotateCcw size={12} /> {t('talk.new')}
         </button>
       </div>

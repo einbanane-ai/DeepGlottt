@@ -588,7 +588,7 @@ async def create_plan(store: LanguageStore, raw: dict) -> dict:
     used = set(sources.values())
     source = next((s for s in ("claude", "local") if s in used), "rules")
 
-    _clear_from(store, start.isoformat())
+    await asyncio.to_thread(_clear_from, store, start.isoformat())
     with store.connect() as conn:
         conn.executemany(
             "INSERT INTO plan_sessions(id, lang, day, position, week, kind, title, detail, minutes, "
@@ -601,8 +601,8 @@ async def create_plan(store: LanguageStore, raw: dict) -> dict:
             (_now(), json.dumps(settings), json.dumps(languages), json.dumps(warnings), "[]",
              start.isoformat(), source),
         )  # fmt: skip
-    sync_calendar(store, settings["tz"])
-    return plan_view(store, settings["tz"])
+    await asyncio.to_thread(sync_calendar, store, settings["tz"])
+    return await asyncio.to_thread(plan_view, store, settings["tz"])
 
 
 def exam_goal(store: LanguageStore, code: str) -> dict | None:
@@ -630,11 +630,16 @@ def new_word_limit(store: LanguageStore, code: str) -> int | None:
     """The plan's daily new-word limit for a language, or None without a plan."""
     try:
         with store.connect() as conn:
-            row = conn.execute("SELECT languages FROM study_plan WHERE id=1").fetchone()
+            row = conn.execute("SELECT languages, settings FROM study_plan WHERE id=1").fetchone()
     except sqlite3.OperationalError:  # no plan was ever made
         return None
     if row is None:
         return None
+    settings = json.loads(row["settings"])
+    if settings.get("start"):  # a plan that has run its weeks no longer holds new words back
+        end = date.fromisoformat(settings["start"]) + timedelta(weeks=settings.get("weeks") or 0)
+        if datetime.now(_zone(settings.get("tz"))).date() >= end:
+            return None
     for entry in json.loads(row["languages"]):
         if entry["code"] == code:
             limit = entry.get("new_limit")

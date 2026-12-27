@@ -1,5 +1,5 @@
 {
-  "fingerprint": "cb3e9605045beacbb80fd7d8ff664d7e260d6cffc0755abc469e73b56d350080",
+  "fingerprint": "173c316bffc535186499281ac0f3096fcc0f3148d799ca47f30eb891c97d5cc8",
   "routers": {
     "deepglottt.api.routers.auth:router": [
       {
@@ -279,14 +279,6 @@
         ]
       },
       {
-        "path": "/admin/books",
-        "name": "admin_books",
-        "kind": "http",
-        "methods": [
-          "GET"
-        ]
-      },
-      {
         "path": "/guardians",
         "name": "list_guardian_relationships",
         "kind": "http",
@@ -335,22 +327,6 @@
         ]
       },
       {
-        "path": "/learners/{learner_user_id}/materials",
-        "name": "guardian_material_catalog",
-        "kind": "http",
-        "methods": [
-          "GET"
-        ]
-      },
-      {
-        "path": "/learners/{learner_user_id}/materials",
-        "name": "assign_guardian_materials",
-        "kind": "http",
-        "methods": [
-          "PUT"
-        ]
-      },
-      {
         "path": "/learners/{learner_user_id}/restrictions",
         "name": "get_guardian_restrictions",
         "kind": "http",
@@ -385,22 +361,6 @@
       {
         "path": "/users/{user_id}/grants",
         "name": "put_user_grants",
-        "kind": "http",
-        "methods": [
-          "PUT"
-        ]
-      },
-      {
-        "path": "/users/{user_id}/book-permission",
-        "name": "get_user_book_permission",
-        "kind": "http",
-        "methods": [
-          "GET"
-        ]
-      },
-      {
-        "path": "/users/{user_id}/book-permission",
-        "name": "put_user_book_permission",
         "kind": "http",
         "methods": [
           "PUT"
@@ -2115,30 +2075,6 @@
         ]
       },
       {
-        "path": "/mineru",
-        "name": "get_mineru_settings",
-        "kind": "http",
-        "methods": [
-          "GET"
-        ]
-      },
-      {
-        "path": "/mineru",
-        "name": "update_mineru_settings",
-        "kind": "http",
-        "methods": [
-          "PUT"
-        ]
-      },
-      {
-        "path": "/document-parsing",
-        "name": "get_document_parsing_settings",
-        "kind": "http",
-        "methods": [
-          "GET"
-        ]
-      },
-      {
         "path": "/readiness",
         "name": "get_settings_readiness",
         "kind": "http",
@@ -2173,102 +2109,6 @@
       {
         "path": "/presets/{preset_id}/draft",
         "name": "stage_settings_preset",
-        "kind": "http",
-        "methods": [
-          "POST"
-        ]
-      },
-      {
-        "path": "/document-parsing",
-        "name": "update_document_parsing_settings",
-        "kind": "http",
-        "methods": [
-          "PUT"
-        ]
-      },
-      {
-        "path": "/document-parsing/test",
-        "name": "test_document_parsing",
-        "kind": "http",
-        "methods": [
-          "POST"
-        ]
-      },
-      {
-        "path": "/document-parsing/docling/test",
-        "name": "test_docling_remote_connection",
-        "kind": "http",
-        "methods": [
-          "POST"
-        ]
-      },
-      {
-        "path": "/document-parsing/tika/test",
-        "name": "test_tika_remote_connection",
-        "kind": "http",
-        "methods": [
-          "POST"
-        ]
-      },
-      {
-        "path": "/document-parsing/install",
-        "name": "start_document_parsing_install",
-        "kind": "http",
-        "methods": [
-          "POST"
-        ]
-      },
-      {
-        "path": "/document-parsing/models/download",
-        "name": "start_document_parsing_model_download",
-        "kind": "http",
-        "methods": [
-          "POST"
-        ]
-      },
-      {
-        "path": "/document-parsing/job/status",
-        "name": "document_parsing_job_status",
-        "kind": "http",
-        "methods": [
-          "GET"
-        ]
-      },
-      {
-        "path": "/document-parsing/job/cancel",
-        "name": "cancel_document_parsing_job",
-        "kind": "http",
-        "methods": [
-          "POST"
-        ]
-      },
-      {
-        "path": "/mineru/models/download",
-        "name": "start_mineru_models_download",
-        "kind": "http",
-        "methods": [
-          "POST"
-        ]
-      },
-      {
-        "path": "/mineru/models/download/status",
-        "name": "mineru_models_download_status",
-        "kind": "http",
-        "methods": [
-          "GET"
-        ]
-      },
-      {
-        "path": "/mineru/models/download/cancel",
-        "name": "cancel_mineru_models_download",
-        "kind": "http",
-        "methods": [
-          "POST"
-        ]
-      },
-      {
-        "path": "/mineru/test",
-        "name": "test_mineru_connection",
         "kind": "http",
         "methods": [
           "POST"
@@ -2586,22 +2426,6 @@
         "kind": "http",
         "methods": [
           "GET"
-        ]
-      },
-      {
-        "path": "/knowledge-bases/preview-move",
-        "name": "preview_knowledge_move",
-        "kind": "http",
-        "methods": [
-          "POST"
-        ]
-      },
-      {
-        "path": "/knowledge-bases/move",
-        "name": "move_knowledge_base",
-        "kind": "http",
-        "methods": [
-          "POST"
         ]
       },
       {

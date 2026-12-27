@@ -13,8 +13,8 @@ on objective signals rather than by the model's sense of relevance; see that
 module for why.
 
 The system block carries the install's current gaps. That is what lets the
-model open with something useful ("your knowledge bases can't be built yet —
-no embedding model is selected") instead of a menu, and it costs one filesystem
+model open with something useful ("web search is off — no provider is
+selected") instead of a menu, and it costs one filesystem
 pass that ``is_active`` has already paid for.
 """
 

@@ -73,6 +73,7 @@ class ProcessLogHandler(logging.Handler):
             self._loop: asyncio.AbstractEventLoop | None = asyncio.get_running_loop()
         except RuntimeError:
             self._loop = None
+        self._tasks: set[asyncio.Future[Any]] = set()
         self.addFilter(ContextFilter())
 
     def _schedule(self, coro: Any) -> None:
@@ -87,7 +88,10 @@ class ProcessLogHandler(logging.Handler):
         except RuntimeError:
             running = None
         if running is not None:
-            asyncio.ensure_future(coro, loop=running)
+            # The loop only holds a weak reference: keep the task until it is done.
+            task = asyncio.ensure_future(coro, loop=running)
+            self._tasks.add(task)
+            task.add_done_callback(self._tasks.discard)
             return
         if self._loop is not None and self._loop.is_running():
             asyncio.run_coroutine_threadsafe(coro, self._loop)

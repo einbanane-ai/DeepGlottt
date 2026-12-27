@@ -152,6 +152,7 @@
   "setup.ocr": "Szövegfelismerés",
   "setup.ai_failed": "A helyi MI nem indult el: {error}",
   "setup.ai_slow": "A helyi MI 30 másodpercen belül nem indult el.",
+  "setup.interrupted": "a letöltés megszakadt",
   "setup.their_ollama_off": "Az Ollama nem fut ezen a Macen. Nyissa meg, és próbálja újra.",
   "setup.need_key": "Adja meg a szolgáltató kulcsát.",
   "key.rejected": "A szolgáltató nem fogadta el ezt a kulcsot.",

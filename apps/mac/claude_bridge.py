@@ -14,13 +14,13 @@ Standard library only (macOS's /usr/bin/python3 is 3.9).
 
 from __future__ import annotations
 
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 import subprocess
 import sys
 import tempfile
 import threading
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HOST = os.environ.get("DEEPGLOTTT_BRIDGE_HOST", "127.0.0.1")
 PORT = int(os.environ.get("DEEPGLOTTT_BRIDGE_PORT", "11435"))

@@ -1,5 +1,6 @@
 'use client'
 
+import { confirmAction } from '@/shared/ui/confirm'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
@@ -50,6 +51,7 @@ function LessonEditor({ courseId, lesson, onSaved, onCancel }: { courseId: strin
   const [objectives, setObjectives] = useState(data.objectives.join('\n'))
   const [vocab, setVocab] = useState(data.vocabulary.map(v => `${v.word} = ${v.meaning}`).join('\n'))
   const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const field = 'w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-[13.5px] outline-none focus:border-[var(--primary)]'
   async function save() {
     setSaving(true)
@@ -64,6 +66,8 @@ function LessonEditor({ courseId, lesson, onSaved, onCancel }: { courseId: strin
         }).filter(v => v.word),
       })
       onSaved()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
     } finally {
       setSaving(false)
     }
@@ -78,6 +82,7 @@ function LessonEditor({ courseId, lesson, onSaved, onCancel }: { courseId: strin
         <button type="button" disabled={saving} onClick={() => void save()} className={primary}>{t('Save')}</button>
         <button type="button" onClick={onCancel} className={small}>{t('Cancel')}</button>
       </div>
+      {error && <p role="alert" className="text-[12.5px] text-[var(--destructive)]">{error}</p>}
     </section>
   )
 }
@@ -88,7 +93,6 @@ function GrammarCompare({ courseId, lessonId }: { courseId: string; lessonId: st
   const [result, setResult] = useState<GrammarComparison | null>(null)
   useEffect(() => {
     const controller = new AbortController()
-    setResult(null)
     compareLessonGrammar(courseId, lessonId, controller.signal).then(setResult).catch(() => undefined)
     return () => controller.abort()
   }, [courseId, lessonId])
@@ -128,6 +132,7 @@ function LessonView({ courseId, lesson, lang, onBack, onChanged, onTest, testErr
   const { t } = useTranslation()
   const [editing, setEditing] = useState(false)
   const [queued, setQueued] = useState<number | null>(null)
+  const [error, setError] = useState<string | null>(null)
   const data = lesson.data
   return (
     <div className="flex flex-col gap-3">
@@ -174,15 +179,21 @@ function LessonView({ courseId, lesson, lang, onBack, onChanged, onTest, testErr
               </div>
             </section>
           )}
-          {data.grammar.length > 0 && <GrammarCompare courseId={courseId} lessonId={lesson.id} />}
+          {data.grammar.length > 0 && <GrammarCompare key={lesson.id} courseId={courseId} lessonId={lesson.id} />}
           {data.vocabulary.length > 0 && (
             <section className={card}>
               <div className="mb-2 flex items-center justify-between gap-2">
                 <h3 className="text-[14px] font-semibold">{t('course.vocabulary')}</h3>
-                <button type="button" className={small} onClick={async () => { const r = await studyLesson(courseId, lesson.id); setQueued(r.queued); onChanged() }}>
+                <button type="button" className={small} onClick={() => {
+                  setError(null)
+                  studyLesson(courseId, lesson.id)
+                    .then(r => { setQueued(r.queued); onChanged() })
+                    .catch(err => setError(err instanceof Error ? err.message : String(err)))
+                }}>
                   {queued === null ? t('course.study') : t('course.queued', { n: queued })}
                 </button>
               </div>
+              {error && <p role="alert" className="mb-2 text-[12.5px] text-[var(--destructive)]">{error}</p>}
               <ul className="grid gap-x-4 gap-y-1 text-[13.5px] sm:grid-cols-2">
                 {data.vocabulary.map((v, i) => (
                   <li key={i} className="flex items-baseline gap-2">
@@ -220,7 +231,8 @@ export default function Courses({ lang }: { lang: LangCode }) {
   }, [linkedTest, openTest])
   const [courses, setCourses] = useState<CourseSummary[] | null>(null)
   const [open, setOpen] = useState<string | null>(() => (linked ? linked.replace(/-\d+$/, '') : null))
-  const [detail, setDetail] = useState<{ course: CourseSummary; lessons: Lesson[] } | null>(null)
+  const [loaded, setLoaded] = useState<{ course: CourseSummary; lessons: Lesson[] } | null>(null)
+  const detail = loaded && loaded.course.id === open ? loaded : null
   const [lessonId, setLessonId] = useState<string | null>(linked)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -228,8 +240,11 @@ export default function Courses({ lang }: { lang: LangCode }) {
 
   const refresh = useCallback(() => {
     listCourses(lang).then(r => setCourses(r.courses)).catch(e => setError(String(e?.message ?? e)))
-    if (open) getCourse(open).then(setDetail).catch(() => undefined)
+    // An answer that arrives after another book was opened is dropped by the check below.
+    if (open) getCourse(open).then(setLoaded).catch(e => setError(String(e?.message ?? e)))
   }, [lang, open])
+
+  const fail = (e: unknown) => setError(e instanceof Error ? e.message : String(e))
 
   useEffect(() => refresh(), [refresh])
 
@@ -301,7 +316,7 @@ export default function Courses({ lang }: { lang: LangCode }) {
     const { course, lessons } = detail
     return (
       <div className="flex flex-col gap-3">
-        <button type="button" onClick={() => { setOpen(null); setDetail(null) }} className="inline-flex items-center gap-1 self-start text-[12.5px] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+        <button type="button" onClick={() => setOpen(null)} className="inline-flex items-center gap-1 self-start text-[12.5px] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
           <ArrowLeft size={14} /> {t('course.allCourses')}
         </button>
         <header className="flex items-start justify-between gap-3">
@@ -309,27 +324,28 @@ export default function Courses({ lang }: { lang: LangCode }) {
             <h2 className="text-[19px] font-semibold">{course.title}</h2>
             <p className="text-[12px] text-[var(--muted-foreground)]">{t(`course.status.${course.status}`)}</p>
           </div>
-          <button type="button" className={`${small} inline-flex items-center gap-1 text-[#e0525a]`} onClick={async () => { if (window.confirm(t('course.deleteConfirm'))) { await deleteCourse(course.id); setOpen(null); setDetail(null); refresh() } }}>
+          <button type="button" className={`${small} inline-flex items-center gap-1 text-[#e0525a]`} onClick={() => { void confirmAction(t('course.deleteConfirm')).then(async yes => { if (yes) { await deleteCourse(course.id); setOpen(null) } }).catch(fail) }}>
             <Trash2 size={12} /> {t('Delete')}
           </button>
         </header>
+        {error && <p role="alert" className="text-[12.5px] text-[var(--destructive)]">{error}</p>}
         <ol className="divide-y divide-[var(--border)] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)]">
           {lessons.map(l => (
-            <li key={l.id}>
-              <button type="button" disabled={l.status !== 'ready'} onClick={() => setLessonId(l.id)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-[var(--muted)]/40 disabled:cursor-default disabled:hover:bg-transparent">
+            <li key={l.id} className="flex items-center">
+              <button type="button" disabled={l.status !== 'ready'} onClick={() => setLessonId(l.id)} className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left hover:bg-[var(--muted)]/40 disabled:cursor-default disabled:hover:bg-transparent">
                 <span className="w-6 shrink-0 text-right text-[12px] tabular-nums text-[var(--muted-foreground)]">{l.position}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14px] font-medium">{l.data?.title ?? l.title}</span>
                   {l.data?.summary && <span className="block truncate text-[12px] text-[var(--muted-foreground)]">{l.data.summary}</span>}
                 </span>
                 {l.status === 'pending' && <span className="animate-pulse text-[11.5px] text-[var(--muted-foreground)]">{t('course.preparing')}</span>}
-                {l.status === 'error' && (
-                  <span role="button" tabIndex={0} className="text-[11.5px] text-[#e0525a] underline" onClick={async e => { e.stopPropagation(); await retryLesson(course.id, l.id); refresh() }} onKeyDown={() => undefined}>
-                    {t('Retry')}
-                  </span>
-                )}
                 {l.progress && <span className={`text-[11.5px] font-medium ${l.progress.passed ? 'text-[var(--dt-good)]' : 'text-[var(--dt-warn)]'}`}>{Math.round(l.progress.score * 100)}%</span>}
               </button>
+              {l.status === 'error' && (
+                <button type="button" className="shrink-0 px-4 py-3 text-[11.5px] text-[#e0525a] underline" onClick={() => { setError(null); retryLesson(course.id, l.id).then(refresh).catch(fail) }}>
+                  {t('Retry')}
+                </button>
+              )}
             </li>
           ))}
         </ol>
@@ -348,7 +364,7 @@ export default function Courses({ lang }: { lang: LangCode }) {
         const ocr = course.status === 'parsing' ? ocrProgress(course) : null
         const done = ocr ? ocr[0] / Math.max(ocr[1], 1) : course.lessons ? (course.passed ?? 0) / course.lessons : 0
         return (
-          <button key={course.id} type="button" onClick={() => { setOpen(course.id); getCourse(course.id).then(setDetail) }} className={`${card} flex items-center gap-3 text-left hover:bg-[var(--muted)]/30`}>
+          <button key={course.id} type="button" onClick={() => { setError(null); setOpen(course.id) }} className={`${card} flex items-center gap-3 text-left hover:bg-[var(--muted)]/30`}>
             <BookOpen size={20} style={{ color: accent }} className="shrink-0" />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[14.5px] font-medium">{course.title}</span>

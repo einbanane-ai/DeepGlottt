@@ -14,7 +14,7 @@ import {
   type Rating,
 } from '../api'
 import { dropFromPack } from '../offline'
-import { RATINGS } from './ReviewSession'
+import { RATINGS, keyboardFocused } from './ReviewSession'
 import { articleFor } from './WordFace'
 
 /** One meaning, recalled in each language you study, one after another. Each answer rates that card. */
@@ -86,6 +86,7 @@ export default function ConceptReview({ onDone }: { onDone: () => void }) {
     function onKey(event: KeyboardEvent) {
       if (event.target instanceof HTMLElement && ['INPUT', 'TEXTAREA'].includes(event.target.tagName)) return
       if (!card) return
+      if ((event.key === ' ' || event.key === 'Enter') && keyboardFocused(event.target)) return
       if (!revealed && (event.key === ' ' || event.key === 'Enter')) {
         event.preventDefault()
         setRevealed(true)

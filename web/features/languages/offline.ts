@@ -130,7 +130,8 @@ export function syncOutbox(): Promise<number> {
         } catch {
           break // still offline
         }
-        if (response.status >= 500) break // the server is struggling: try again later
+        // Struggling, or signed out, or asked to slow down: keep the ratings and try again later.
+        if (response.status >= 500 || [401, 403, 408, 429].includes(response.status)) break
         write(OUTBOX, outbox().filter(r => !(r.lexeme_id === item.lexeme_id && r.reviewed_at === item.reviewed_at)))
         if (response.ok) sent += 1
       }

@@ -171,10 +171,6 @@
       "class_path": "deepglottt.capabilities.setup.tools:RequestCredentialTool",
       "order": 95
     },
-    "run_setup_job": {
-      "class_path": "deepglottt.capabilities.setup.tools:RunSetupJobTool",
-      "order": 96
-    },
     "propose_creation": {
       "class_path": "deepglottt.capabilities.creator.tools:ProposeCreationTool",
       "order": 102

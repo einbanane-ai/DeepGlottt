@@ -152,6 +152,7 @@
   "setup.ocr": "Nhận dạng chữ",
   "setup.ai_failed": "AI cục bộ không khởi động được: {error}",
   "setup.ai_slow": "AI cục bộ không khởi động trong vòng 30 giây.",
+  "setup.interrupted": "quá trình tải xuống bị gián đoạn",
   "setup.their_ollama_off": "Ollama trên máy Mac này không chạy. Hãy mở nó rồi thử lại.",
   "setup.need_key": "Hãy nhập khóa cho nhà cung cấp này.",
   "key.rejected": "Nhà cung cấp không chấp nhận khóa này.",

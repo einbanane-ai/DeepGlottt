@@ -71,12 +71,14 @@ def training_items(histories: list[list[tuple[int, int]]]) -> list:
 
 
 def long_term_reviews(store: LanguageStore, code: str) -> int:
-    return sum(
-        1
-        for history in review_histories(store, code)
-        for _rating, delta in history[1:]
-        if delta > 0
-    )
+    """Counted in the database: this runs after every review. Stamps are stored in UTC."""
+    with store.connect() as conn:
+        # Per card, each day after the first one with a review holds one long-term review.
+        return conn.execute(
+            "SELECT COALESCE(SUM(days - 1), 0) FROM (SELECT COUNT(DISTINCT substr(reviewed_at, 1, 10)) "
+            "AS days FROM reviews WHERE lang=? GROUP BY lexeme_id)",
+            (code,),
+        ).fetchone()[0]
 
 
 def due(store: LanguageStore, code: str) -> bool:

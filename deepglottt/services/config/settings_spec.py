@@ -60,7 +60,7 @@ Effect = Literal["instant", "restart", "reindex"]
 
 # Areas group rows for ``inspect_setup`` so the agent can ask about one part of
 # the install ("what's my parsing set up like?") without reading everything.
-Area = Literal["interface", "models", "parsing"]
+Area = Literal["interface", "models"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -243,107 +243,6 @@ def _interface_specs() -> list[SettingSpec]:
             choices=_static_choices(_THEME_CHOICES, theme_read),
             write=_write_ui("theme"),
         ),
-    ]
-
-
-# --------------------------------------------------------------------------
-# document_parsing.json rows (global scope)
-# --------------------------------------------------------------------------
-
-
-def _read_parsing_engine() -> str:
-    from deepglottt.services.config.runtime_settings import get_runtime_settings_service
-
-    settings = get_runtime_settings_service().load_document_parsing()
-    return str(settings.get("engine") or "text_only")
-
-
-def _write_parsing_engine(value: str) -> None:
-    from deepglottt.services.config.runtime_settings import get_runtime_settings_service
-
-    service = get_runtime_settings_service()
-    settings = service.load_document_parsing()
-    settings["engine"] = value
-    service.save_document_parsing(settings)
-
-
-def _parsing_engine_choices() -> tuple[SettingChoice, ...]:
-    """Engine options, with availability answered by the engine registry itself.
-
-    ``list_engines`` reports whether each engine's package actually imports, so
-    an engine that merely *could* be installed still appears — the setup agent
-    turns an unavailable choice into an install offer instead of pretending the
-    engine does not exist.
-    """
-    from deepglottt.modules.catalog import module_enabled
-
-    if not module_enabled("parsing"):
-        return ()
-    from deepglottt.services.parsing.engines._install import installable_engines
-    from deepglottt.services.parsing.engines.factory import list_engines
-
-    active = _read_parsing_engine()
-    installable = installable_engines()
-    out: list[SettingChoice] = []
-    for engine in list_engines():
-        engine_id = str(engine.get("id") or "")
-        if not engine_id:
-            continue
-        available = bool(engine.get("available"))
-        description = str(engine.get("description") or "")
-        if not available:
-            description = (
-                f"{description} Not installed yet"
-                f"{'; can be installed in one step.' if engine_id in installable else '.'}"
-            ).strip()
-        out.append(
-            SettingChoice(
-                value=engine_id,
-                label=str(engine.get("name") or engine_id),
-                description=description,
-                available=available,
-                current=engine_id == active,
-            )
-        )
-    return tuple(out)
-
-
-def _validate_parsing_engine(value: str) -> str | None:
-    from deepglottt.modules.catalog import module_enabled
-
-    if not module_enabled("parsing"):
-        return "Install the parsing module first: deepglottt module install parsing"
-    from deepglottt.services.parsing.engines.factory import is_engine_available
-
-    if is_engine_available(value):
-        return None
-    return (
-        f"The '{value}' engine is not installed, so selecting it would break document "
-        "parsing. Install it first with run_setup_job."
-    )
-
-
-def _parsing_specs() -> list[SettingSpec]:
-    return [
-        SettingSpec(
-            key="document_parsing.engine",
-            area="parsing",
-            scope="global",
-            effect="instant",
-            label="Document parsing engine",
-            summary=(
-                "Which engine converts uploaded PDFs and Office files into text. "
-                "Heavier engines read layout, tables and formulas more faithfully."
-            ),
-            read=_read_parsing_engine,
-            choices=_parsing_engine_choices,
-            write=_write_parsing_engine,
-            validate=_validate_parsing_engine,
-            effect_detail=(
-                "Applies to documents parsed from now on; already-parsed documents keep "
-                "their existing text until they are re-uploaded."
-            ),
-        )
     ]
 
 
@@ -584,59 +483,6 @@ async def _probe_llm(value: str) -> ProbeResult:
     return ProbeResult(ok=True, elapsed_ms=int((time.monotonic() - started) * 1000))
 
 
-async def _probe_embedding(value: str) -> ProbeResult:
-    """Embed one short string with the candidate selection."""
-    import asyncio
-    import time
-
-    from deepglottt.services.config.provider_runtime import resolve_embedding_runtime_config
-    from deepglottt.services.embedding.client import EmbeddingClient
-    from deepglottt.services.embedding.config import EmbeddingConfig
-
-    started = time.monotonic()
-    try:
-        resolved = resolve_embedding_runtime_config(
-            catalog=_candidate_catalog("embedding", value, with_model=True)
-        )
-        if not resolved.model:
-            return ProbeResult(ok=False, detail="No embedding model resolved from that selection.")
-        # ``dim=0`` / ``send_dimensions=False`` mirror the settings smoke test:
-        # sending no ``dimensions=`` parameter keeps Matryoshka models from
-        # simply echoing back whatever width we asked for.
-        client = EmbeddingClient(
-            EmbeddingConfig(
-                model=resolved.model,
-                api_key=resolved.api_key,
-                base_url=resolved.base_url,
-                effective_url=resolved.effective_url,
-                binding=resolved.binding,
-                provider_name=resolved.provider_name,
-                provider_mode=resolved.provider_mode,
-                api_version=resolved.api_version,
-                extra_headers=resolved.extra_headers,
-                dim=0,
-                send_dimensions=False,
-                # Clamped to the probe budget rather than the configured
-                # timeout, which is sized for indexing a whole corpus.
-                request_timeout=max(1, min(resolved.request_timeout, int(_PROBE_TIMEOUT_SECONDS))),
-                batch_size=max(1, resolved.batch_size),
-                batch_delay=max(0.0, resolved.batch_delay),
-            )
-        )
-        vectors = await asyncio.wait_for(client.embed(["ping"]), timeout=_PROBE_TIMEOUT_SECONDS)
-        if not vectors or not vectors[0]:
-            return ProbeResult(ok=False, detail="The endpoint returned an empty embedding.")
-    except (TimeoutError, asyncio.TimeoutError):
-        return _timed_out(started)
-    except Exception as exc:  # noqa: BLE001 - any failure means "do not commit"
-        return ProbeResult(
-            ok=False,
-            detail=_redact(str(exc))[:300],
-            elapsed_ms=int((time.monotonic() - started) * 1000),
-        )
-    return ProbeResult(ok=True, elapsed_ms=int((time.monotonic() - started) * 1000))
-
-
 def _redact(text: str) -> str:
     """Strip anything that looks like a bearer token out of an error string.
 
@@ -722,23 +568,6 @@ def _catalog_specs() -> list[SettingSpec]:
             effect_detail="Applies from the next turn onwards.",
         ),
         SettingSpec(
-            key="catalog.embedding",
-            area="models",
-            scope="global",
-            effect="reindex",
-            label="Embedding model",
-            summary="The model that turns documents into vectors for knowledge-base search.",
-            read=_read_catalog_model("embedding"),
-            choices=_catalog_model_choices("embedding"),
-            write=_write_catalog_model("embedding"),
-            probe=_probe_embedding,
-            effect_detail=(
-                "Existing knowledge bases were indexed with the previous model and must be "
-                "rebuilt before they can be searched again — vectors from two different "
-                "models are not comparable."
-            ),
-        ),
-        SettingSpec(
             key="catalog.search",
             area="models",
             scope="global",
@@ -778,7 +607,7 @@ def setting_specs() -> dict[str, SettingSpec]:
     imports, and building lazily keeps this module importable from
     ``deepglottt.capabilities`` without closing an import cycle.
     """
-    rows = [*_interface_specs(), *_parsing_specs(), *_catalog_specs()]
+    rows = [*_interface_specs(), *_catalog_specs()]
     return {spec.key: spec for spec in rows}
 
 
@@ -791,7 +620,7 @@ def specs_for_area(area: str) -> tuple[SettingSpec, ...]:
     return tuple(spec for spec in setting_specs().values() if not wanted or spec.area == wanted)
 
 
-SETTING_AREAS: tuple[str, ...] = ("interface", "models", "parsing")
+SETTING_AREAS: tuple[str, ...] = ("interface", "models")
 
 __all__ = [
     "SETTING_AREAS",

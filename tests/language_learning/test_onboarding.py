@@ -186,3 +186,13 @@ def test_skill_ratings_are_saved_and_reach_the_tutor(store: LanguageStore) -> No
         "fr": {"reading": "strong", "vocabulary": "strong", "speaking": "weak"}
     }
     assert "strong: reading, vocabulary; weak: speaking" in learner_summary(store)
+
+
+def test_opening_setup_again_keeps_a_language_under_way(store: LanguageStore) -> None:
+    onboarding.save_setup(store, ["en"], [], ["pl"], "Bun")
+    store.ensure_seeded("pl")
+    store.set_status("pl:pl1", "pl", "known", service.now_utc())
+    store.update_profile("pl", {"level": "A2"})
+    onboarding.save_setup(store, ["en"], [], ["pl", "nl"], "Bun")
+    profiles = {p["lang"]: p for p in store.profiles()}
+    assert profiles["pl"]["level"] == "A2" and profiles["nl"]["level"] == "A0"

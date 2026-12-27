@@ -74,6 +74,8 @@ export default function PlacementTest({
 
   async function submit(all: { band: number; known: boolean }[], grammarAnswers: { index: number; choice: string }[]) {
     setBusy(true)
+    setError(null)
+    setAnswers(all)
     try {
       const done = await submitPlacement(
         lang,
@@ -120,6 +122,11 @@ export default function PlacementTest({
     return (
       <div role="alert" className="rounded-xl bg-[var(--secondary)] p-4 text-sm text-[var(--destructive)]">
         {error}
+        {answers.length > 0 && (
+          <button type="button" disabled={busy} className="ml-3 underline" onClick={() => void submit(answers, grammar)}>
+            {t('Retry')}
+          </button>
+        )}
         <button type="button" className="ml-3 underline" onClick={() => onDone(null)}>
           {t('Skip')}
         </button>

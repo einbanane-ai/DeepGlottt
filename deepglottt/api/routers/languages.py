@@ -140,10 +140,10 @@ def backup_download():
 
 
 @router.post("/backup/restore")
-async def backup_restore(file: UploadFile = File(...)):
+def backup_restore(file: UploadFile = File(...)):
     from deepglottt.language_learning import backup
 
-    blob = await file.read(backup.MAX_RESTORE + 1)
+    blob = file.file.read(backup.MAX_RESTORE + 1)
     with errors():
         return backup.restore(get_language_store(), blob)
 
@@ -241,14 +241,21 @@ def _word(lang: str, lexeme_id: str) -> dict:
 
 @router.post("/{lang}/explain", dependencies=NEEDS_AI)
 async def explain(lang: str, payload: ExplainRequest):
+    import asyncio
+
+    from deepglottt.language_learning import ai_choice
     from deepglottt.language_learning.tutor import claude_bridge_online, explain_stream
 
     with errors():
         word = _word(lang, payload.lexeme_id)
     store = get_language_store()
     cached = None if payload.regenerate else store.note(word["id"], "explain")
-    # A local-model explanation is replaced by Claude's once the Mac bridge is up.
-    if cached and (cached["source"] == "claude" or not claude_bridge_online()):
+    # A local-model explanation is replaced by Claude's once the Mac bridge is up (and allowed).
+    if cached and not (
+        cached["source"] != "claude"
+        and ai_choice.settings(store)["mode"] == "auto"
+        and await asyncio.to_thread(claude_bridge_online)
+    ):
         return PlainTextResponse(
             cached["text"],
             headers={"X-DeepGlottt-Cached": "1", "X-DeepGlottt-Source": cached["source"]},
@@ -738,31 +745,33 @@ def material_add(lang: str, payload: MaterialWords):
         return own_material.add_words(get_language_store(), lang, payload.words, payload.source)
 
 
-async def _read_upload(file: UploadFile) -> bytes:
-    blob = await file.read(MAX_UPLOAD + 1)
+# The upload routes are plain functions: reading and matching a whole file takes seconds, so it
+# happens on a worker thread and other requests go on.
+def _read_upload(file: UploadFile) -> bytes:
+    blob = file.file.read(MAX_UPLOAD + 1)
     if len(blob) > MAX_UPLOAD:
         raise HTTPException(413, "That file is too large.")
     return blob
 
 
 @router.post("/{lang}/material/kindle")
-async def material_kindle(lang: str, file: UploadFile = File(...)):
+def material_kindle(lang: str, file: UploadFile = File(...)):
     from deepglottt.language_learning import own_material
 
-    blob = await _read_upload(file)
+    blob = _read_upload(file)
     with errors():
         require_language(lang)
         return own_material.lookups(get_language_store(), lang, blob)
 
 
 @router.post("/{lang}/material/subtitles")
-async def material_subtitles(lang: str, file: UploadFile = File(...)):
+def material_subtitles(lang: str, file: UploadFile = File(...)):
     from deepglottt.language_learning import own_material
 
-    blob = await _read_upload(file)
+    blob = _read_upload(file)
     with errors():
         require_language(lang)
-        text = blob.decode("utf-8", errors="replace")
+        text = own_material.decode_subtitles(blob, lang)
         return {
             "file": file.filename or "",
             **own_material.subtitles(get_language_store(), lang, text),
@@ -773,10 +782,10 @@ async def material_subtitles(lang: str, file: UploadFile = File(...)):
 
 
 @router.post("/{lang}/anki/preview")
-async def anki_preview(lang: str, file: UploadFile = File(...)):
+def anki_preview(lang: str, file: UploadFile = File(...)):
     from deepglottt.language_learning import anki
 
-    blob = await _read_upload(file)
+    blob = _read_upload(file)
     with errors():
         return anki.preview(get_language_store(), lang, blob, file.filename or "")
 
@@ -1176,6 +1185,12 @@ class ExerciseRequest(BaseModel):
     answers: list[ExerciseAnswer] = Field(default_factory=list, max_length=20)
 
 
+def _courses_folder():
+    from deepglottt.services.path_service import get_path_service
+
+    return get_path_service().get_workspace_dir() / "languages" / "courses"
+
+
 def _course_or_404(course_id: str) -> dict:
     course = get_language_store().course(course_id)
     if course is None:
@@ -1221,14 +1236,13 @@ async def upload_course(lang: str, file: UploadFile = File(...)):
 
     from deepglottt.language_learning.courses import ensure_processing
     from deepglottt.language_learning.languages import require_language
-    from deepglottt.services.path_service import get_path_service
 
     with errors():
         require_language(lang)
     if not (file.filename or "").lower().endswith(".pdf"):
         raise HTTPException(400, "Upload a PDF textbook.")
     course_id = uuid.uuid4().hex[:12]
-    folder = get_path_service().get_workspace_dir() / "languages" / "courses"
+    folder = _courses_folder()
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{course_id}.pdf"
     # Copied to disk in pieces, so a large book never sits in memory whole.
@@ -1293,7 +1307,8 @@ def delete_course(course_id: str):
     course = _course_or_404(course_id)
     course_module.cancel_course(course_id)
     get_language_store().delete_course(course_id)
-    Path(course["path"]).unlink(missing_ok=True)
+    # Only ever a file in the courses folder: a restored backup could name any path.
+    (_courses_folder() / Path(course["path"]).name).unlink(missing_ok=True)
     return {"deleted": course_id}
 
 
@@ -1342,7 +1357,7 @@ def study_lesson(course_id: str, lesson_id: str):
 
 
 @router.post("/courses/{course_id}/lessons/{lesson_id}/retry")
-def retry_lesson(course_id: str, lesson_id: str):
+async def retry_lesson(course_id: str, lesson_id: str):  # async: the worker needs the loop
     from deepglottt.language_learning.courses import ensure_processing
 
     _lesson_or_404(course_id, lesson_id)

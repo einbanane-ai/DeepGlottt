@@ -76,9 +76,15 @@ export function MicButton({
   const recorder = useRef<MediaRecorder | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current)
-    recorder.current?.stream.getTracks().forEach(track => track.stop())
+  const live = useRef(true)
+
+  useEffect(() => {
+    live.current = true
+    return () => {
+      live.current = false
+      if (timer.current) clearTimeout(timer.current)
+      recorder.current?.stream.getTracks().forEach(track => track.stop())
+    }
   }, [])
   // A lean install leaves speech recognition out (DEEPGLOTTT_SPEECH=0): no microphone then.
   const [installed, setInstalled] = useState(true)
@@ -107,6 +113,7 @@ export function MicButton({
       setMessage(t('speak.micBlocked'))
       return
     }
+    if (!live.current) return stream.getTracks().forEach(track => track.stop()) // left while asking
     stopSpeaking()
     const type = recordingType()
     const rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined)
@@ -115,6 +122,7 @@ export function MicButton({
     rec.onstop = async () => {
       stream.getTracks().forEach(track => track.stop())
       if (timer.current) clearTimeout(timer.current)
+      if (!live.current) return
       setState('working')
       try {
         const result = await recognizeSpeech(lang, new Blob(chunks, { type: rec.mimeType || type || 'audio/webm' }), expected)

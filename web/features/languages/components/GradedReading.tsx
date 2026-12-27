@@ -76,6 +76,8 @@ function WordPanel({ lang, entry, onQueued }: { lang: LangCode; entry: GlossaryE
               try {
                 await queueReadingWords(lang, [entry.lexeme_id!])
                 onQueued(entry.lexeme_id!)
+              } catch {
+                /* the button stays, so it can be pressed again */
               } finally {
                 setBusy(false)
               }
@@ -275,7 +277,7 @@ export default function GradedReading({ lang }: { lang: LangCode }) {
           <ul className="divide-y divide-[var(--border)]">
             {readings.map(r => (
               <li key={r.id}>
-                <button type="button" onClick={() => getReading(lang, r.id).then(setOpen).catch(() => undefined)} className="flex w-full items-center gap-3 py-2.5 text-left hover:bg-[var(--muted)]/30">
+                <button type="button" onClick={() => getReading(lang, r.id).then(setOpen).catch(err => setError(err instanceof Error ? err.message : String(err)))} className="flex w-full items-center gap-3 py-2.5 text-left hover:bg-[var(--muted)]/30">
                   <BookOpenText size={15} className="shrink-0 text-[var(--muted-foreground)]" />
                   <span className="min-w-0 flex-1">
                     <span lang={lang} className="block truncate text-[13.5px] font-medium">{r.title}</span>

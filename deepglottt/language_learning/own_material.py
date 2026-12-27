@@ -156,6 +156,7 @@ class Resolver:
     def __init__(self, store: LanguageStore, code: str) -> None:
         self.store = store
         self.code = code
+        self._resolved: dict[tuple[str, bool], dict | None] = {}
         self.dict = dictionary(code)
         self.deck_forms = _deck_forms(code)
         with store.connect() as conn:
@@ -209,20 +210,20 @@ class Resolver:
                 "rank": rank,
                 "pos": pos,
                 "meaning": meaning,
-                "status": self._own_status(name),
+                "status": None,  # a word already added would have been found in the deck
                 "gender": gender,
                 "reading": reading,
             }
         return None
 
-    def _own_status(self, word: str) -> str | None:
-        with self.store.connect() as conn:
-            row = conn.execute(
-                "SELECT status FROM cards WHERE lexeme_id=?", (own_id(self.code, word),)
-            ).fetchone()
-        return row["status"] if row else None
-
     def resolve(self, surface: str, noun: bool = False) -> dict | None:
+        """``_resolve``, remembered: texts say the same words again and again."""
+        key = (surface, noun)
+        if key not in self._resolved:
+            self._resolved[key] = self._resolve(surface, noun)
+        return self._resolved[key]
+
+    def _resolve(self, surface: str, noun: bool) -> dict | None:
         """The dictionary word behind a surface form. When it could be several, a closed-class
         reading wins (German "einen" is ein, not the verb einen), then the word itself unless an
         inflected reading is far more common (French "as" is avoir; "leer" and Dutch "huis" stay
@@ -353,17 +354,19 @@ def add_words(store: LanguageStore, code: str, items: list[dict], source: str) -
     store.ensure_seeded(code)
     ensure_schema(store)
     resolver = Resolver(store, code)
-    ids, now = [], _now()
-    contexts = []
+    found, sentences = [], []
     for item in items[:MAX_WORDS]:
         word = resolver._word(str(item.get("word") or "").strip())
         if not word:
             continue
-        ident = word["id"] or _add_own_word(store, code, word)
-        ids.append(ident)
-        sentence = str(item.get("sentence") or "").strip()[:300]
-        if sentence:
-            contexts.append((ident, sentence, source[:120] or "your material", now))
+        found.append(word)
+        sentences.append(str(item.get("sentence") or "").strip()[:300])
+    ids, now = word_ids(store, code, found), _now()
+    contexts = [
+        (ident, sentence, source[:120] or "your material", now)
+        for ident, sentence in zip(ids, sentences, strict=True)
+        if sentence
+    ]
     with store.connect() as conn:
         conn.executemany(
             "INSERT OR IGNORE INTO word_contexts(lexeme_id, text, source, created_at) VALUES (?,?,?,?)",
@@ -373,8 +376,19 @@ def add_words(store: LanguageStore, code: str, items: list[dict], source: str) -
     return {"added": len(ids), "queued": queued}
 
 
-def _add_own_word(store: LanguageStore, code: str, word: dict) -> str:
-    ident = own_id(code, word["word"])
+def word_ids(store: LanguageStore, code: str, words: list[dict]) -> list[str]:
+    """The id of each resolved word; words past the deck get their own card first."""
+    rows = [_own_row(code, w) for w in words if not w["id"]]
+    if rows:
+        with store.connect() as conn:
+            conn.executemany(
+                "INSERT OR IGNORE INTO lexemes(id, lang, word, rank, pos, data) VALUES (?,?,?,?,?,?)",
+                rows,
+            )
+    return [w["id"] or own_id(code, w["word"]) for w in words]
+
+
+def _own_row(code: str, word: dict) -> tuple:
     glosses = [
         {"text": part.strip(), "tags": [], "pos": word["pos"]}
         for part in (word["meaning"] or "—").split("; ")
@@ -390,19 +404,14 @@ def _add_own_word(store: LanguageStore, code: str, word: dict) -> str:
         data["gender"] = word["gender"]
     if word.get("reading"):
         data["reading"] = word["reading"]
-    with store.connect() as conn:
-        conn.execute(
-            "INSERT OR IGNORE INTO lexemes(id, lang, word, rank, pos, data) VALUES (?,?,?,?,?,?)",
-            (
-                ident,
-                code,
-                word["word"],
-                word["rank"],
-                word["pos"],
-                json.dumps(data, ensure_ascii=False),
-            ),
-        )
-    return ident
+    return (
+        own_id(code, word["word"]),
+        code,
+        word["word"],
+        word["rank"],
+        word["pos"],
+        json.dumps(data, ensure_ascii=False),
+    )
 
 
 def contexts(store: LanguageStore, ids: list[str]) -> dict[str, list[dict]]:
@@ -532,6 +541,8 @@ def read_vocabulary(blob: bytes, code: str) -> dict:
                 kind = "kindle"
             else:
                 raise ValueError("That file isn't a KOReader or Kindle vocabulary database.")
+        except sqlite3.DatabaseError as exc:  # another version's columns, or a damaged file
+            raise ValueError("That vocabulary database could not be read.") from exc
         finally:
             conn.close()
     return {"kind": kind, "items": items}
@@ -545,7 +556,7 @@ def lookups(store: LanguageStore, code: str, blob: bytes) -> dict:
     words: dict[str, dict] = {}
     unmatched = 0
     for item in found["items"]:
-        surface = item["word"].strip()
+        surface = (item["word"] or "").strip()
         word = resolver.resolve(surface)
         if word is None:
             unmatched += 1
@@ -596,6 +607,22 @@ def subtitle_text(raw: str) -> str:
     if cue:
         lines.append(" ".join(cue))
     return "\n".join(line for line in lines if line)
+
+
+# Encodings subtitle files come in when they aren't Unicode, by language.
+OLD_ENCODINGS = {"ja": ("euc_jp", "cp932"), "pl": ("cp1250",)}
+
+
+def decode_subtitles(blob: bytes, code: str) -> str:
+    """The text of a subtitle file. Many are saved in an old Windows or Japanese encoding."""
+    if blob.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return blob.decode("utf-16", errors="replace")
+    for encoding in ("utf-8-sig", *OLD_ENCODINGS.get(code, ("cp1252",))):
+        try:
+            return blob.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+    return blob.decode("utf-8", errors="replace")
 
 
 PRETEACH = 20

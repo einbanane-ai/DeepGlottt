@@ -152,6 +152,7 @@
   "setup.ocr": "Metin tanıma",
   "setup.ai_failed": "Yerel yapay zekâ başlamadı: {error}",
   "setup.ai_slow": "Yerel yapay zekâ 30 saniye içinde başlamadı.",
+  "setup.interrupted": "indirme yarıda kesildi",
   "setup.their_ollama_off": "Bu Mac'teki Ollama çalışmıyor. Açıp yeniden deneyin.",
   "setup.need_key": "Bu sağlayıcının anahtarını girin.",
   "key.rejected": "Sağlayıcı bu anahtarı kabul etmedi.",

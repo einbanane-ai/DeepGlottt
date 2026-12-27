@@ -9,12 +9,14 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from functools import lru_cache
 
 from fsrs import Card, Rating, Scheduler, State
 
 DESIRED_RETENTION = 0.9
 RATINGS = {1: Rating.Again, 2: Rating.Hard, 3: Rating.Good, 4: Rating.Easy}
 STATE_NAMES = {State.Learning: "learning", State.Review: "review", State.Relearning: "relearning"}
+STATES = {name: state for state, name in STATE_NAMES.items()}
 
 
 @dataclass
@@ -30,19 +32,23 @@ class CardState:
 Parameters = Sequence[float] | None  # the learner's fitted FSRS parameters; None = defaults
 
 
+@lru_cache(maxsize=32)
+def _scheduler(fuzz: bool, parameters: tuple[float, ...] | None) -> Scheduler:
+    options = {"desired_retention": DESIRED_RETENTION, "enable_fuzzing": fuzz}
+    return Scheduler(parameters=parameters, **options) if parameters else Scheduler(**options)
+
+
 def scheduler(*, fuzz: bool = True, parameters: Parameters = None) -> Scheduler:
-    if parameters:
-        return Scheduler(
-            parameters=tuple(parameters), desired_retention=DESIRED_RETENTION, enable_fuzzing=fuzz
-        )
-    return Scheduler(desired_retention=DESIRED_RETENTION, enable_fuzzing=fuzz)
+    """Shared: a scheduler only holds its settings, and building one per card is slow."""
+    return _scheduler(fuzz, tuple(parameters) if parameters else None)
 
 
 def _to_card(state: CardState | None) -> Card:
+    # The id is ours to give: without one, fsrs sleeps a millisecond per card to make it unique.
+    card = Card(card_id=0)
     if state is None:
-        return Card()
-    card = Card()
-    card.state = {v: k for k, v in STATE_NAMES.items()}[state.state]
+        return card
+    card.state = STATES[state.state]
     card.step = state.step
     card.stability = state.stability
     card.difficulty = state.difficulty
@@ -98,9 +104,13 @@ def previews(
     }
 
 
-def retrievability(state: CardState | None, now: datetime | None = None) -> float | None:
+def retrievability(
+    state: CardState | None, now: datetime | None = None, parameters: Parameters = None
+) -> float | None:
     if state is None or state.stability is None:
         return None
     return float(
-        scheduler(fuzz=False).get_card_retrievability(_to_card(state), now or datetime.now(UTC))
+        scheduler(fuzz=False, parameters=parameters).get_card_retrievability(
+            _to_card(state), now or datetime.now(UTC)
+        )
     )

@@ -3,6 +3,9 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import ChatSessionMenu from "@/features/chat/components/ChatSessionMenu";
 import type { ChatWorkspaceRegistration } from "@/lib/workspaces-api";
+import { confirmAction } from "@/shared/ui/confirm";
+
+vi.mock("@/shared/ui/confirm", () => ({ confirmAction: vi.fn() }));
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }),
@@ -94,15 +97,15 @@ it("acts on the open conversation like its sidebar row, plus save and export", a
 
 it("asks before deleting, then leaves the conversation", async () => {
   api.deleteSession.mockResolvedValue(undefined);
-  const confirm = vi.spyOn(window, "confirm");
+  const confirm = vi.mocked(confirmAction);
   const props = show();
 
-  confirm.mockReturnValueOnce(false);
+  confirm.mockResolvedValueOnce(false);
   fireEvent.click(trigger());
   fireEvent.click(screen.getByRole("menuitem", { name: "Delete chat" }));
   expect(api.deleteSession).not.toHaveBeenCalled();
 
-  confirm.mockReturnValueOnce(true);
+  confirm.mockResolvedValueOnce(true);
   fireEvent.click(trigger());
   await act(async () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Delete chat" }));

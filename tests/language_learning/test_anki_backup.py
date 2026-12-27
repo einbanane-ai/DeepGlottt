@@ -189,3 +189,34 @@ def test_routes(store, monkeypatch) -> None:
         client.post("/api/languages/backup/restore", files={"file": ("b.db", b"nope")}).status_code
         == 400
     )
+
+
+def test_words_in_review_keep_their_schedule(store) -> None:
+    """They used to be marked as started without a due date, so they never came up again."""
+    result = anki.apply(
+        store,
+        "fr",
+        anki.preview(store, "fr", _modern_package([("cat", "le chat", 2, 2, 5)]))["token"],
+    )
+    assert result["learning"] == 1
+    card = store.lexeme(lexeme_id("fr", "chat"))["card"]
+    assert card["state"] == "review" and card["due"] and card["stability"] == 5
+    assert store.due_count("fr", datetime.now(UTC)) == 1
+
+
+def test_started_words_without_a_due_date_are_repaired(store) -> None:
+    store.ensure_seeded("fr")
+    ident = lexeme_id("fr", "chat")
+    store.set_status(ident, "fr", "learning", datetime.now(UTC))
+    with store.connect() as conn:
+        conn.execute("UPDATE cards SET state=NULL, due=NULL")
+    assert store.due_count("fr", datetime.now(UTC)) == 0
+    assert LanguageStore(store.db_path).due_count("fr", datetime.now(UTC)) == 1
+
+
+def test_a_huge_collection_is_refused_and_leaves_nothing_behind(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(anki, "MAX_COLLECTION", 1000)
+    monkeypatch.setattr(anki.tempfile, "tempdir", str(tmp_path))
+    with pytest.raises(ValueError, match="too large"):
+        anki.read_package(_modern_package([("cat", "le chat", 2, 2, 5)]))
+    assert not list(tmp_path.glob("deepglottt-anki-*"))

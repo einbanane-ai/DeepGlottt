@@ -167,8 +167,17 @@ def cells(code: str, word: str, para: Paradigm) -> dict[str, list[str]]:
         aux = entry.get("aux", "avoir")
         out = {}
         for cell, form in FR_AUX[aux].items():
-            past = participle[0] + ("s" if aux == "être" and cell.endswith("p") else "")
-            out[cell] = [f"{form} {past}"]
+            endings = [""]
+            if aux == "être":  # agrees with the subject; "vous" can be one person or several
+                endings = {"s": ["", "e"], "p": ["s", "es"]}[cell[-1]]
+                if cell == "2p":
+                    endings = ["s", "es", "", "e"]
+            # "mort", "né", "venu": a past participle ending in s ("mis") adds no second one.
+            pasts = dict.fromkeys(
+                participle[0] + (e[1:] if e == "s" and participle[0].endswith("s") else e)
+                for e in endings
+            )
+            out[cell] = [f"{form} {past}" for past in pasts]
         return out
     found = (entry.get("tables") or {}).get(TABLE.get((code, para.key), para.key)) or {}
     if code == "pl" and para.key == "cases":
@@ -504,16 +513,15 @@ def make_set(
     if not pool:
         raise ValueError("No words to practise this with yet.")
     items, used = [], set()
-    attempts = 0
-    while len(items) < size and attempts < size * 6:
-        attempts += 1
-        row = pool[len(items) % len(pool)] if not word else pool[0]
+    turn = 0
+    while len(items) < size and pool:
+        row = pool[turn % len(pool)]
         available = cells(code, row["word"], para)
         options = [c for c in available if (row["word"], c) not in used]
-        if not options:
-            if word:
-                break
+        if not options:  # every form of this word is in the set already
+            pool.remove(row)
             continue
+        turn += 1
         cell = rng.choice(sorted(options))
         used.add((row["word"], cell))
         items.append(

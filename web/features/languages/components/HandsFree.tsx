@@ -66,27 +66,31 @@ export default function HandsFree({
   const [error, setError] = useState<string | null>(null)
   const [round, setRound] = useState(0) // bumps to replay the current card
   const stream = useRef<MediaStream | null>(null)
-  const [micReady, setMicReady] = useState<boolean | null>(null)
+  const [micReady, setMicReady] = useState<boolean | null>(() => (canRecord() ? null : false))
   const words = useMemo(() => commandWords(t), [t])
   const meaningLocale = 'en-US' // meanings are written in English
 
   // The microphone is opened once for the whole session; the screen is kept awake.
   useEffect(() => {
+    let live = true
     let lock: { release: () => Promise<void> } | null = null
     const wake = (navigator as Navigator & { wakeLock?: { request: (type: 'screen') => Promise<{ release: () => Promise<void> }> } }).wakeLock
-    wake?.request('screen').then(l => (lock = l)).catch(() => undefined)
-    if (!canRecord()) {
-      setMicReady(false)
-    } else {
+    wake?.request('screen').then(l => {
+      if (live) lock = l
+      else void l.release().catch(() => undefined)
+    }).catch(() => undefined)
+    if (canRecord()) {
       navigator.mediaDevices
         .getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
         .then(media => {
+          if (!live) return media.getTracks().forEach(track => track.stop()) // closed while asking
           stream.current = media
           setMicReady(true)
         })
-        .catch(() => setMicReady(false))
+        .catch(() => live && setMicReady(false))
     }
     return () => {
+      live = false
       stopSpeaking()
       stream.current?.getTracks().forEach(track => track.stop())
       void lock?.release().catch(() => undefined)

@@ -89,11 +89,13 @@ def state(store: LanguageStore, code: str, due: int, daily_new: int, now: dateti
     }
 
 
-def order(cards: list[dict], now: datetime, card_state) -> list[dict]:
+def order(
+    cards: list[dict], now: datetime, card_state, parameters: srs.Parameters = None
+) -> list[dict]:
     """Due cards, the most likely still remembered first."""
 
     def recall(card: dict) -> float:
-        value = srs.retrievability(card_state(card), now)
+        value = srs.retrievability(card_state(card), now, parameters)
         return value if value is not None else 0.0
 
     return sorted(cards, key=recall, reverse=True)

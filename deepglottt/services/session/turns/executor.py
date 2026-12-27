@@ -374,10 +374,6 @@ class TurnExecutor:
 
             from deepglottt.utils.document_extractor import extract_documents_from_records
 
-            # Keep the built-in extractor as a graceful fallback, then replace
-            # every PDF's result with the configured parser output. Running the
-            # configured parser regardless of a native text layer is what lets
-            # OCR/layout engines see scanned pages and figures.
             # A quote is text the learner pointed at, not a document: read it
             # back as-is and keep it out of extraction.
             quotes = read_quotes(attachment_records)
@@ -386,54 +382,6 @@ class TurnExecutor:
                 [r for r in attachment_records if not is_quote(r)]
             )
             attachment_records = quote_records + attachment_records
-            pdf_records = [
-                record
-                for record in attachment_records
-                if str(record.get("filename") or "").lower().endswith(".pdf")
-            ]
-            pdf_names = {
-                str(record.get("id") or ""): str(record.get("filename") or "PDF attachment")
-                for record in pdf_records
-            }
-            from deepglottt.services.session.attachment_parsing import parse_chat_pdf_attachments
-
-            loop = asyncio.get_running_loop()
-
-            def _attachment_progress(attachment_id: str, phase: str, message: str) -> None:
-                loop.call_soon_threadsafe(
-                    lambda: asyncio.create_task(
-                        self._publish_live_event(
-                            execution,
-                            StreamEvent(
-                                type=StreamEventType.PROGRESS,
-                                source="attachment_parsing",
-                                stage=phase,
-                                content=message,
-                                metadata={
-                                    "attachment_id": attachment_id,
-                                    "filename": pdf_names.get(attachment_id, "PDF attachment"),
-                                    "phase": phase,
-                                },
-                            ),
-                        )
-                    )
-                )
-
-            for record in pdf_records:
-                _attachment_progress(
-                    str(record.get("id") or ""),
-                    "received",
-                    "PDF uploaded to DeepGlottt",
-                )
-
-            attachment_records, document_texts = await parse_chat_pdf_attachments(
-                attachment_records,
-                attachment_store=attachment_store,
-                session_id=session_id,
-                document_texts=document_texts,
-                on_progress=_attachment_progress,
-            )
-
             # Immersive reading: the page the user is currently looking at
             # rides along as image attachments, so a vision model sees what
             # the question is about. A drawn page (vector diagram — common in

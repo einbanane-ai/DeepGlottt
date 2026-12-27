@@ -20,7 +20,6 @@ def test_the_settings_preset_catalog_is_stable_and_value_free() -> None:
     for preset in presets:
         rendered = repr(preset).lower()
         assert not any(value in rendered for value in forbidden)
-    assert all(preset["parser"] for preset in presets)
 
 
 def test_a_preset_has_the_draft_payloads_the_apply_flow_already_writes() -> None:
@@ -29,9 +28,8 @@ def test_a_preset_has_the_draft_payloads_the_apply_flow_already_writes() -> None
 
     draft = preset.draft_extensions()
 
-    assert draft["document-parsing"] == {"engine": "markitdown", "engines": {}}
-    assert draft["tools"] == {
-        "enabled_tools": ["brainstorm", "web_search", "paper_search", "reason"]
+    assert draft == {
+        "tools": {"enabled_tools": ["brainstorm", "web_search", "paper_search", "reason"]}
     }
 
 

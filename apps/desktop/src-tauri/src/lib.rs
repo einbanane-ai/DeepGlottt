@@ -16,6 +16,7 @@ use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream, ToSocketAddrs};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -23,10 +24,19 @@ use serde::{Deserialize, Serialize};
 #[cfg(target_os = "macos")]
 use tauri::menu::AboutMetadata;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
+use tauri::webview::DownloadEvent;
 use tauri::{AppHandle, Emitter, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder};
 
 pub const OWN_OLLAMA_PORT: u16 = 11439;
 pub const USER_OLLAMA: &str = "http://127.0.0.1:11434";
+
+/// Set when the app is closing: anything still starting or installing stops, and stops what it
+/// started, instead of leaving a server or a local AI running with no app.
+pub static QUITTING: AtomicBool = AtomicBool::new(false);
+
+pub fn quitting() -> bool {
+    QUITTING.load(Ordering::SeqCst)
+}
 
 /// What the learner chose in the setup screens. The cloud key is not kept here: it lives only in
 /// the app's model settings, which DeepGlottt's own Settings page manages.
@@ -45,6 +55,8 @@ pub struct Choices {
     pub phone: bool,
     pub backend_port: u16,
     pub web_port: u16,
+    /// Fingerprint of the packages installed, to notice an app update that needs others.
+    pub packages: String,
     /// A tutor mode to hand the app once it's up (set when the AI choice changes).
     pub pending_tutor_mode: Option<String>,
 }
@@ -136,6 +148,9 @@ struct Services {
 struct AppState {
     services: Mutex<Services>,
     installing: Mutex<bool>,
+    /// Held while services start or an installation runs: never two at once, and closing the
+    /// app waits for it to clean up.
+    working: Mutex<()>,
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -179,7 +194,7 @@ pub fn http_local(method: &str, port: u16, path: &str, body: Option<&str>) -> Op
 
 fn wait_for(port: u16, path: &str, timeout: Duration, ok: impl Fn(u16) -> bool) -> bool {
     let start = Instant::now();
-    while start.elapsed() < timeout {
+    while start.elapsed() < timeout && !quitting() {
         if let Some((status, _)) = http_local("GET", port, path, None) {
             if ok(status) {
                 return true;
@@ -255,6 +270,7 @@ fn stop_services(state: &AppState) {
 
 fn start_services(app: &AppHandle) -> Result<String, String> {
     let state = app.state::<AppState>();
+    let _working = state.working.lock().unwrap();
     if let Some(url) = state.services.lock().unwrap().url.clone() {
         return Ok(url);
     }
@@ -276,6 +292,13 @@ pub fn launch(paths: &Paths) -> Result<(Vec<(String, Child)>, String), String> {
     let mut choices = paths.load();
     if !choices.done {
         return Err(t("run.not_set_up"));
+    }
+    // An updated app may need other packages than the ones installed at setup. If that fails
+    // (no internet), the old ones usually still work: start anyway and try again next time.
+    let wanted = setup::packages_fingerprint(&paths.payload);
+    if choices.packages != wanted && setup::install_packages(paths, &choices, false, &|_| {}).is_ok() {
+        choices.packages = wanted;
+        paths.save(&choices)?;
     }
     let mut started: Vec<(String, Child)> = Vec::new();
     let fail = |started: &mut Vec<(String, Child)>, message: String| {
@@ -449,10 +472,13 @@ fn install(app: AppHandle, request: InstallRequest) -> Result<(), String> {
         let emit = |step: setup::Step| {
             let _ = app.emit("setup-step", step);
         };
+        let state = app.state::<AppState>();
+        let working = state.working.lock().unwrap();
         // Packages may change under a running server: stop it first.
-        stop_services(&app.state::<AppState>());
+        stop_services(&state);
         let result = setup::run(&paths, &previous, request.choices, &request.key, &emit);
-        *app.state::<AppState>().installing.lock().unwrap() = false;
+        drop(working);
+        *state.installing.lock().unwrap() = false;
         let _ = app.emit("setup-finished", result.err());
     });
     Ok(())
@@ -521,6 +547,23 @@ fn open_panel(app: &AppHandle, label: &str, title: &str, height: f64) {
 
 pub fn run() {
     tauri::Builder::default()
+        .setup(|app| {
+            // Backups and Anki decks are downloads, which a web view drops unless it's asked to
+            // keep them: they go to the Downloads folder, and the file manager shows them.
+            let config = app.config().app.windows[0].clone();
+            WebviewWindowBuilder::from_config(app.handle(), &config)?
+                .on_download(|webview, event| {
+                    if let DownloadEvent::Finished { success: true, .. } = event {
+                        if let Ok(folder) = webview.app_handle().path().download_dir() {
+                            let opener = if setup::MAC { "/usr/bin/open" } else { "xdg-open" };
+                            let _ = Command::new(opener).arg(folder).spawn();
+                        }
+                    }
+                    true
+                })
+                .build()?;
+            Ok(())
+        })
         .plugin(tauri_plugin_opener::init())
         .manage(AppState::default())
         .menu(|app| {
@@ -616,7 +659,14 @@ pub fn run() {
         .expect("error while building DeepGlottt")
         .run(|app, event| {
             if let RunEvent::Exit = event {
-                stop_services(&app.state::<AppState>());
+                QUITTING.store(true, Ordering::SeqCst);
+                let state = app.state::<AppState>();
+                // Give a start or an installation under way a moment to stop what it started.
+                let start = Instant::now();
+                while state.working.try_lock().is_err() && start.elapsed() < Duration::from_secs(12) {
+                    std::thread::sleep(Duration::from_millis(100));
+                }
+                stop_services(&state);
             }
         });
 }

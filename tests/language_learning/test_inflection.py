@@ -20,7 +20,15 @@ def test_every_language_has_tables_for_its_common_words() -> None:
     assert inflection.cells("de", "sein", para("de", "present"))["2s"] == ["bist"]
     assert inflection.cells("de", "gehen", para("de", "perfect"))["1s"] == ["bin gegangen"]
     assert inflection.cells("de", "Haus", para("de", "cases"))["dat.s"] == ["Haus", "Hause"]
-    assert inflection.cells("fr", "aller", para("fr", "passe_compose"))["1p"] == ["sommes allés"]
+    assert inflection.cells("fr", "aller", para("fr", "passe_compose"))["1p"][0] == "sommes allés"
+    # The subject can be a woman, or one person addressed as "vous".
+    assert inflection.cells("fr", "aller", para("fr", "passe_compose"))["2p"] == [
+        "êtes allés",
+        "êtes allées",
+        "êtes allé",
+        "êtes allée",
+    ]
+    assert inflection.cells("fr", "finir", para("fr", "passe_compose"))["1p"] == ["avons fini"]
     assert inflection.cells("fr", "finir", para("fr", "present"))["3p"] == ["finissent"]
     assert inflection.cells("pl", "kobieta", para("pl", "cases"))["gen.p"] == ["kobiet"]
     assert inflection.cells("pl", "robić", para("pl", "past"))["1s.f"] == ["robiłam"]
@@ -139,3 +147,16 @@ def test_plans_schedule_forms_and_tick_them_off(store) -> None:
     instructor.refresh_done(store, "de", "UTC")
     with store.connect() as conn:
         assert conn.execute("SELECT done_at FROM plan_sessions WHERE id='f1'").fetchone()[0]
+
+
+def test_a_set_goes_on_when_a_word_has_no_forms_left(store, monkeypatch) -> None:
+    store.ensure_seeded("de")
+    monkeypatch.setattr(
+        inflection,
+        "cells",
+        lambda code, word, para: (
+            {"1s": [word]} if word in ("sein", "haben") else {f"c{i}": [word] for i in range(20)}
+        ),
+    )
+    found = inflection.make_set(store, "de", "present", rng=random.Random(3))
+    assert len(found["items"]) == inflection.SET_SIZE

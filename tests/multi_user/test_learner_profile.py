@@ -196,3 +196,15 @@ def test_admin_accounts_still_excluded_from_learner_profile_paths(
     )
     assert client.get("/api/auth/users/root/learner-profile", headers=headers).status_code == 404
     assert set_learner_profile("root", {"age": 8}) is None
+
+
+def test_own_profile_is_refused_not_crashed_when_accounts_are_off(
+    mu_isolated_root, monkeypatch
+) -> None:
+    from deepglottt.api.routers import auth as auth_router
+
+    monkeypatch.setattr(auth_router, "AUTH_ENABLED", False)
+    app = FastAPI()
+    app.include_router(auth_router.router, prefix="/api/auth")
+    client = TestClient(app)
+    assert client.get("/api/auth/profile/learner-profile").status_code == 403

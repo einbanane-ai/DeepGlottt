@@ -87,7 +87,6 @@ async def test_staging_a_preset_writes_only_the_reviewable_draft(
     assert guarded == 1
     assert response["preset"]["id"] == "university_study"
     draft = response["draft"]
-    assert draft["extensions"]["document-parsing"] == {"engine": "markitdown", "engines": {}}
     assert draft["extensions"]["tools"] == {
         "enabled_tools": ["brainstorm", "web_search", "paper_search", "reason"]
     }
@@ -95,7 +94,7 @@ async def test_staging_a_preset_writes_only_the_reviewable_draft(
     assert draft["catalog"]["services"]["llm"]["profiles"][0]["api_key"] == (CATALOG_SECRET_MASK)
 
     saved = draft_service.load()
-    assert saved["extensions"]["document-parsing"] == draft["extensions"]["document-parsing"]
+    assert saved["extensions"]["tools"] == draft["extensions"]["tools"]
     assert saved["catalog"]["services"]["llm"]["profiles"][0]["api_key"] == "sk-live"
     assert catalog_service.load() == _catalog("sk-live")
 

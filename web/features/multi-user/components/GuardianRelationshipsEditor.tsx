@@ -19,14 +19,12 @@ import {
 } from "@/lib/guardian-api";
 
 const PERMISSIONS = [
-  "assign_materials",
   "manage_restrictions",
   "view_reports",
   "reset_credentials",
 ] as const;
 
 const permissionLabels: Record<(typeof PERMISSIONS)[number], string> = {
-  assign_materials: "Manage materials",
   manage_restrictions: "Manage restrictions",
   view_reports: "View reports",
   reset_credentials: "Reset credentials",
@@ -263,16 +261,10 @@ export function GuardianRelationshipsEditor({
 
           {report && (
             <p className="mt-3 text-xs text-[var(--muted-foreground)]">
-              {t(
-                "{{materials}} approved materials · {{resources}} enabled resources",
-                {
-                  materials: report.assigned_materials.length,
-                  resources:
-                    report.grant_summary.model_count +
-                    report.grant_summary.knowledge_base_count +
-                    report.grant_summary.skill_count,
-                },
-              )}
+              {t("Enabled learning resources")}:{" "}
+              {report.grant_summary.model_count +
+                report.grant_summary.knowledge_base_count +
+                report.grant_summary.skill_count}
             </p>
           )}
 

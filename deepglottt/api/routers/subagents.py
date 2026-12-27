@@ -126,6 +126,9 @@ async def create_connection(payload: ConnectSubagentRequest):
     if agent_kind == "partner" or agent_kind not in list_backend_kinds():
         raise HTTPException(status_code=400, detail=f"Unknown agent kind: {agent_kind!r}")
 
+    from deepglottt.modules.catalog import require_module
+
+    require_module("knowledge")
     resolved_cwd = ""
     from deepglottt.services.subagent import get_backend
 
@@ -139,9 +142,6 @@ async def create_connection(payload: ConnectSubagentRequest):
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    from deepglottt.modules.catalog import require_module
-
-    require_module("knowledge")
     try:
         manager = account_kb_manager()
         entry = manager.register_subagent_connection(name, agent_kind, cwd=resolved_cwd)

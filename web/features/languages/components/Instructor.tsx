@@ -132,13 +132,14 @@ export default function Instructor({ lang }: { lang: LangCode }) {
     setView(v => v && { ...v, sessions: v.sessions.map(s => (s.id === session.id ? { ...s, done } : s)) })
     try {
       await setSessionDone(session.id, done)
-    } finally {
-      load()
+    } catch {
+      /* load() below shows what the server has */
     }
+    load()
   }
 
   if (drill) return <DrillView lang={lang} drill={drill} onBack={closeDrill} />
-  if ((drillSession || drillTopic) && !drillError) return <p className="animate-pulse text-[13px] text-[var(--muted-foreground)]">{t('instructor.writingDrill')}</p>
+  if ((drillSession || drillTopic || drillMixup) && !drillError) return <p className="animate-pulse text-[13px] text-[var(--muted-foreground)]">{t('instructor.writingDrill')}</p>
   if (error) return <p role="alert" className="text-[13px] text-[var(--destructive)]">{error}</p>
   if (!view) return <div className="h-48 animate-pulse rounded-2xl bg-[var(--secondary)]" aria-busy="true" />
 

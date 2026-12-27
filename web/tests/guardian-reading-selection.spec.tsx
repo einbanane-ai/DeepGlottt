@@ -4,7 +4,7 @@ import GuardianSettingsPage from "@/features/settings/sections/GuardianSettingsS
 import { getGuardianReport, listGuardianRelationships, type GuardianReport } from "@/lib/guardian-api";
 import { initI18n } from "@/i18n/init";
 vi.mock("@/lib/guardian-api", () => ({
-  getGuardianReport: vi.fn(), listGuardianRelationships: vi.fn(), getGuardianMaterials: vi.fn(),
+  getGuardianReport: vi.fn(), listGuardianRelationships: vi.fn(),
   getGuardianRestrictions: vi.fn(), resetLearnerCredentials: vi.fn(), revokeMyGuardianRelationship: vi.fn(),
 }));
 vi.mock("@/features/settings/store/useStagedSettings", () => ({
@@ -21,7 +21,7 @@ beforeEach(() => {
 });
 function report(id: string): GuardianReport {
   return {
-    learner: { id, username: `Learner ${id}`, disabled: false }, assigned_materials: [],
+    learner: { id, username: `Learner ${id}`, disabled: false },
     grant_summary: { model_count: 0, skill_count: 0, knowledge_base_count: 0 },
     reading: { reading_status: "available", quiz_status: "available", progress_total: 1,
       progress: [{ material_id: id, material_title: `Lesson for ${id}`, latest_locator: 1,

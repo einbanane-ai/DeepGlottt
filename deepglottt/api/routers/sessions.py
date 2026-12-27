@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import re
 from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Query, Request
@@ -33,7 +32,6 @@ from deepglottt.services.storage.attachment_store import get_attachment_store
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
-_LEGACY_TIMED_MEDIA_ID = re.compile(r"^[0-9a-f]{16,64}$")
 
 
 def _turn_application_service():
@@ -160,86 +158,20 @@ def _format_quiz_results_message(answers: list[QuizResultItem]) -> str:
     return "\n".join(lines)
 
 
-def _legacy_watching_media_id(preferences: dict[str, Any]) -> str:
-    watching = (
-        preferences.get("workspace_mode") == "immersive_watching"
-        or preferences.get("capability") == "immersive_watching"
-        or preferences.get("session_kind") == "immersive_watching"
-    )
-    if not watching:
-        return ""
-    candidate = str(preferences.get("timed_media_id") or "").strip().lower()
-    return candidate if _LEGACY_TIMED_MEDIA_ID.fullmatch(candidate) else ""
-
-
 async def _normalize_legacy_watching_session(
     store: Any,
     session: dict[str, Any],
     *,
     persist: bool,
 ) -> bool:
+    """Open an old video session as a plain chat: the video reader it used is gone."""
     preferences = session.get("preferences") if isinstance(session.get("preferences"), dict) else {}
-    from deepglottt.video_learning.service import TimedMediaNotFound
-
-    timed_media_id = _legacy_watching_media_id(preferences)
-    if not timed_media_id:
-        for message in reversed(session.get("messages") or []):
-            metadata = message.get("metadata") or {}
-            snapshot = metadata.get("request_snapshot") or metadata.get("requestSnapshot") or {}
-            recovered = snapshot.get("timedMediaId") or snapshot.get("timed_media_id")
-            candidate = _legacy_watching_media_id({**preferences, "timed_media_id": recovered})
-            if candidate:
-                timed_media_id = candidate
-                break
-    if not timed_media_id:
-        normalized = {
-            **preferences,
-            "capability": "chat",
-            "workspace_mode": "",
-            "session_kind": "chat",
-            "legacy_watching_unavailable": True,
-        }
-        session["preferences"] = normalized
-        if persist:
-            await store.update_session_preferences(str(session.get("id")), normalized)
-        return True
-    try:
-        from deepglottt.video_learning.reading_migration import WatchingToReadingMigration
-
-        migrated = await WatchingToReadingMigration().migrate(
-            timed_media_id,
-            session_id=str(session.get("id") or ""),
-            session_title=str(session.get("title") or "Imported video conversation"),
-        )
-    except TimedMediaNotFound:
-        normalized = {
-            **preferences,
-            "capability": "chat",
-            "workspace_mode": "",
-            "session_kind": "chat",
-            "legacy_watching_unavailable": True,
-        }
-        normalized.pop("timed_media_viewport", None)
-        session["preferences"] = normalized
-        if persist:
-            await store.update_session_preferences(str(session.get("id")), normalized)
-        return True
-    except Exception:
-        logger.warning(
-            "Could not migrate legacy Watching session %s to Reading",
-            session.get("id"),
-            exc_info=True,
-        )
-        return False
     normalized = {
         **preferences,
         "capability": "chat",
-        "workspace_mode": "immersive_reading",
-        "session_kind": "immersive_reading",
-        "reading_workspace_id": migrated.reading_workspace_id,
-        "reading_material_id": migrated.reading_material_id,
-        # Kept as provenance and a provider-cache pointer; it is no longer routing state.
-        "timed_media_id": timed_media_id,
+        "workspace_mode": "",
+        "session_kind": "chat",
+        "legacy_watching_unavailable": True,
     }
     normalized.pop("timed_media_viewport", None)
     session["preferences"] = normalized

@@ -1644,10 +1644,10 @@ async def get_users(_: TokenPayload = Depends(require_admin)) -> list[UserInfo]:
     return [UserInfo(**u) for u in list_users()]
 
 
-def _require_local_learner(current: TokenPayload) -> tuple[str, dict]:
+def _require_local_learner(current: TokenPayload | None) -> tuple[str, dict]:
     """Resolve a self-service profile request to its local learner account."""
 
-    if current.role == "admin":
+    if current is None or current.role == "admin":  # None: accounts are switched off
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, detail="Learner profile required"
         )

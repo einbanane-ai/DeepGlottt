@@ -499,3 +499,27 @@ def test_placeholder_title_takes_the_written_title():
     )
     assert courses.placeholder_title("2. Co to jest?", "Objects") is None
     assert courses.placeholder_title("Lesson 3", "") is None
+
+
+def test_text_in_place_of_a_list_stays_one_item() -> None:
+    lesson = courses.clean_lesson({**LESSON_JSON, "objectives": "You can name rooms"}, "x")
+    assert lesson["objectives"] == ["You can name rooms"]
+
+
+def test_curly_apostrophes_and_articles_match() -> None:
+    lesson = {
+        "data": {"exercises": [{"type": "fill", "prompt": "___", "answer": "l’eau"}], "grammar": []}
+    }
+    assert courses.score_exercises(lesson, [{"index": 0, "answer": "l'eau"}])["score"] == 1
+    assert courses._norm("l'eau", "fr") == courses._norm("l’eau", "fr") == "eau"
+    assert courses._norm("het huis", "nl") == "huis" and courses._norm("de", "de") == "de"
+
+
+def test_reading_a_book_again_replaces_its_lessons(store: LanguageStore) -> None:
+    store.create_course("c1", "pl", "Book", "/tmp/x.pdf")
+    rows = [
+        {"title": f"Lekcja {n}", "page_start": n, "page_end": n, "text": "x"} for n in (1, 2, 3)
+    ]
+    store.add_lessons("c1", rows)
+    store.add_lessons("c1", rows[:2])
+    assert len(store.lessons("c1")) == 2

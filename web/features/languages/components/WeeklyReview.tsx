@@ -24,18 +24,19 @@ export default function WeeklyReview() {
   const router = useRouter()
   const params = useSearchParams()
   const week = params.get('week') ?? undefined
-  const [review, setReview] = useState<Review | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  // Each answer remembers its week, so another week shows the loader instead of the old one.
+  const [loaded, setLoaded] = useState<{ week?: string; review: Review | null; error: string | null } | null>(null)
+  const current = loaded?.week === week ? loaded : null
+  const review = current?.review ?? null
+  const error = current?.error ?? null
   const changeText = useChangeText()
 
   useEffect(() => {
     const controller = new AbortController()
-    setReview(null)
-    setError(null)
     getWeeklyReview(week, controller.signal)
-      .then(setReview)
+      .then(found => setLoaded({ week, review: found, error: null }))
       .catch(err => {
-        if (!controller.signal.aborted) setError(err instanceof Error ? err.message : String(err))
+        if (!controller.signal.aborted) setLoaded({ week, review: null, error: err instanceof Error ? err.message : String(err) })
       })
     return () => controller.abort()
   }, [week])

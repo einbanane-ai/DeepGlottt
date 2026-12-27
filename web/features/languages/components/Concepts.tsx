@@ -61,6 +61,8 @@ export default function Concepts() {
         ...row,
         words: Object.fromEntries(Object.entries(row.words).map(([code, w]) => [code, w && w.status === 'new' ? { ...w, status: 'queued' as const } : w])),
       }))
+    } catch {
+      /* the button stays, so it can be pressed again */
     } finally {
       setBusy(null)
     }

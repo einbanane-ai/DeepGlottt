@@ -152,6 +152,7 @@
   "setup.ocr": "Text recognition",
   "setup.ai_failed": "The local AI didn't start: {error}",
   "setup.ai_slow": "The local AI didn't start within 30 seconds.",
+  "setup.interrupted": "the download was interrupted",
   "setup.their_ollama_off": "The Ollama on this Mac isn't running. Open it and try again.",
   "setup.need_key": "Enter the key for this provider.",
   "key.rejected": "The provider didn't accept this key.",

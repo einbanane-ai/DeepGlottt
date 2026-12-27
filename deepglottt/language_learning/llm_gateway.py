@@ -110,7 +110,7 @@ def create_app(
             )
             try:
                 response = await client.send(upstream, stream=True)
-            except (httpx.ConnectError, httpx.ConnectTimeout, httpx.RemoteProtocolError):
+            except httpx.TransportError:  # unreachable, dropped or timed out
                 if name == "mac":
                     state["mac_down_until"] = clock() + MAC_RETRY_SECONDS
                     continue

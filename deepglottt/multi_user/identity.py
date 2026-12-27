@@ -16,7 +16,6 @@ from deepglottt.services.file_io import atomic_write_text
 from deepglottt.utils.secret_files import write_secret_text
 
 from .book_permission import (
-    BookPermission,
     canonical_book_permission,
     normalize_book_permission,
     public_permission_dict,
@@ -318,53 +317,6 @@ def set_learner_profile(username: str, profile: dict[str, Any] | None) -> dict[s
         record["learner_profile"] = normalize_profile(profile)
         _write_users(users)
         return record["learner_profile"]
-
-
-def set_book_permission(username: str, permission: BookPermission) -> bool:
-    """Atomically replace one ordinary user's shared-book permission."""
-
-    if not USERS_FILE.exists():
-        return False
-    with _USERS_WRITE_LOCK:
-        users = load_users()
-        record = users.get(username)
-        if record is None:
-            return False
-        record["book_permission"] = public_permission_dict(permission)
-        _write_users(users)
-    return True
-
-
-def remove_book_permission_overrides(book_id: str) -> list[str]:
-    """Remove a deleted shared book from every explicit ACL.
-
-    Returns affected user ids for the deletion audit summary.
-    """
-
-    if not USERS_FILE.exists():
-        return []
-    affected: list[str] = []
-    with _USERS_WRITE_LOCK:
-        users = load_users()
-        changed = False
-        for record in users.values():
-            permission = normalize_book_permission(record.get("book_permission"))
-            books = permission.books_dict()
-            if book_id not in books:
-                continue
-            books.pop(book_id)
-            record["book_permission"] = public_permission_dict(
-                BookPermission(
-                    create=permission.create,
-                    default=permission.default,
-                    books=tuple(books.items()),
-                )
-            )
-            affected.append(str(record.get("id") or ""))
-            changed = True
-        if changed:
-            _write_users(users)
-    return affected
 
 
 def delete_user(username: str) -> bool:

@@ -14,6 +14,7 @@ import gzip
 import hashlib
 import json
 from pathlib import Path
+import re
 import sqlite3
 import threading
 
@@ -164,6 +165,15 @@ def parse(value: str | None) -> datetime | None:
     return datetime.fromisoformat(value) if value else None
 
 
+def _casefold(value: object) -> object:
+    return value.casefold() if isinstance(value, str) else value
+
+
+def _like(text: str) -> str:
+    """Text for a LIKE pattern, its own % and _ taken literally (with ESCAPE '\\')."""
+    return re.sub(r"([\\%_])", r"\\\1", text)
+
+
 def seed_path(code: str) -> Path:
     return SEED_DIR / f"{code}.jsonl.gz"
 
@@ -183,6 +193,7 @@ class LanguageStore:
         self.seed_dir = seed_dir or SEED_DIR
         self._lock = threading.RLock()
         self._seen_seeds: dict[str, tuple[int, int]] = {}
+        self._link_counts: dict[str, dict[str, int]] = {}  # per language, until its deck changes
         db_path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as conn:
             conn.executescript(SCHEMA)
@@ -194,6 +205,11 @@ class LanguageStore:
             if "note" not in columns:  # progress while a book is read, e.g. "page 40 of 164"
                 conn.execute("ALTER TABLE courses ADD COLUMN note TEXT")
             _default_profiles(conn)
+            # Words an earlier Anki import marked as started without a due date never came up.
+            conn.execute(
+                "UPDATE cards SET state='learning', step=0, due=introduced_at "
+                "WHERE status='learning' AND state IS NULL"
+            )
 
     @contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:
@@ -202,6 +218,8 @@ class LanguageStore:
             conn.row_factory = sqlite3.Row
             conn.execute("PRAGMA journal_mode=WAL")
             conn.execute("PRAGMA foreign_keys=ON")
+            # SQLite's own lower() only knows ASCII: "Übung" must be found as "übung" too.
+            conn.create_function("casefold", 1, _casefold, deterministic=True)
             try:
                 with conn:
                     yield conn
@@ -242,7 +260,8 @@ class LanguageStore:
                     for r in rows
                 ],
             )
-            # Words that left the deck go too, unless the learner already studied them.
+            # Words that left the deck go too, unless the learner already studied them or they
+            # came from a textbook or the learner's own material.
             conn.execute("CREATE TEMP TABLE IF NOT EXISTS seed_ids(id TEXT PRIMARY KEY)")
             conn.execute("DELETE FROM seed_ids")
             conn.executemany(
@@ -251,13 +270,15 @@ class LanguageStore:
             )
             conn.execute(
                 "DELETE FROM lexemes WHERE lang=? AND id NOT IN (SELECT id FROM seed_ids) "
-                "AND id NOT IN (SELECT lexeme_id FROM cards) AND id NOT LIKE '%:course:%'",
+                "AND id NOT IN (SELECT lexeme_id FROM cards) "
+                "AND id NOT LIKE '%:course:%' AND id NOT LIKE '%:own:%'",
                 (code,),
             )
             conn.execute(
                 "INSERT OR REPLACE INTO seed_versions(lang, digest, imported_at) VALUES (?,?,?)",
                 (code, digest, iso(now_utc())),
             )
+            self._link_counts.pop(code, None)
         self._seen_seeds[code] = (stat.st_mtime_ns, stat.st_size)
 
     # ── profiles ────────────────────────────────────────────────────────
@@ -295,6 +316,22 @@ class LanguageStore:
         return self.profile(code)
 
     # ── words and cards ─────────────────────────────────────────────────
+    def lexemes(self, ids: list[str]) -> dict[str, dict]:
+        """Words with their cards, by id (missing ones left out)."""
+        out: dict[str, dict] = {}
+        with self.connect() as conn:
+            for start in range(0, len(ids), 500):
+                part = ids[start : start + 500]
+                rows = conn.execute(
+                    "SELECT l.*, c.status, c.state, c.step, c.stability, c.difficulty, c.due, "
+                    "c.last_review, c.introduced_at, c.reps, c.lapses FROM lexemes l "
+                    "LEFT JOIN cards c ON c.lexeme_id=l.id "
+                    f"WHERE l.id IN ({','.join('?' * len(part))})",
+                    part,
+                ).fetchall()
+                out.update((r["id"], word_dict(r)) for r in rows)
+        return out
+
     def lexeme(self, lexeme_id_: str) -> dict | None:
         with self.connect() as conn:
             row = conn.execute(
@@ -366,12 +403,18 @@ class LanguageStore:
         order_params: list = []
         if query:
             where.append(
-                "(l.word LIKE ? OR json_extract(l.data, '$.reading') LIKE ? OR EXISTS ("
-                "SELECT 1 FROM json_each(l.data, '$.glosses') g WHERE json_extract(g.value, '$.text') LIKE ?))"
+                "(casefold(l.word) LIKE ? ESCAPE '\\' "
+                "OR json_extract(l.data, '$.reading') LIKE ? ESCAPE '\\' OR EXISTS ("
+                "SELECT 1 FROM json_each(l.data, '$.glosses') g "
+                "WHERE json_extract(g.value, '$.text') LIKE ? ESCAPE '\\'))"
             )
-            params += [f"%{query}%", f"{query}%", f"%{query}%"]
-            order = "CASE WHEN lower(l.word)=lower(?) THEN 0 WHEN l.word LIKE ? THEN 1 WHEN l.word LIKE ? THEN 2 ELSE 3 END, l.rank"
-            order_params = [query, f"{query}%", f"%{query}%"]
+            folded, text = _like(query.casefold()), _like(query)
+            params += [f"%{folded}%", f"{text}%", f"%{text}%"]
+            order = (
+                "CASE WHEN casefold(l.word)=? THEN 0 WHEN casefold(l.word) LIKE ? ESCAPE '\\' THEN 1 "
+                "WHEN casefold(l.word) LIKE ? ESCAPE '\\' THEN 2 ELSE 3 END, l.rank"
+            )
+            order_params = [query.casefold(), f"{folded}%", f"%{folded}%"]
         if status == "new":
             where.append("c.lexeme_id IS NULL")
         elif status:
@@ -446,6 +489,8 @@ class LanguageStore:
 
     def add_lessons(self, course_id: str, lessons: list[dict]) -> None:
         with self.connect() as conn:
+            # Reading a book again after an interruption starts its lessons over.
+            conn.execute("DELETE FROM lessons WHERE course_id=?", (course_id,))
             conn.executemany(
                 "INSERT INTO lessons(id, course_id, position, title, page_start, page_end, text, status) "
                 "VALUES (?,?,?,?,?,?,?, 'pending')",
@@ -486,13 +531,38 @@ class LanguageStore:
             )
 
     def find_word(self, code: str, word: str) -> str | None:
+        return self.find_words(code, [word]).get(word)
+
+    def find_words(self, code: str, words: list[str]) -> dict[str, str]:
+        """Deck ids by word: the exact spelling first, then any case or a reading, commonest first."""
+        wanted = list(dict.fromkeys(words))
+        found: dict[str, str] = {}
         with self.connect() as conn:
-            row = conn.execute(
-                "SELECT id FROM lexemes WHERE lang=? AND (word=? OR lower(word)=lower(?) "
-                "OR json_extract(data, '$.reading')=?) ORDER BY word=? DESC, rank LIMIT 1",
-                (code, word, word, word, word),
-            ).fetchone()
-        return row["id"] if row else None
+            for start in range(0, len(wanted), 200):
+                part = wanted[start : start + 200]
+                folded = [w.casefold() for w in part]
+                marks = ",".join("?" for _ in part)
+                rows = conn.execute(
+                    "SELECT id, word, casefold(word) AS folded, "
+                    "json_extract(data, '$.reading') AS reading FROM lexemes WHERE lang=? AND "
+                    f"(word IN ({marks}) OR casefold(word) IN ({marks}) "
+                    f"OR json_extract(data, '$.reading') IN ({marks})) ORDER BY rank",
+                    (code, *part, *folded, *part),
+                ).fetchall()
+                exact: dict[str, str] = {}
+                other: dict[str, str] = {}
+                for row in rows:
+                    exact.setdefault(row["word"], row["id"])
+                    other.setdefault("f" + row["folded"], row["id"])
+                    if row["reading"]:
+                        other.setdefault("r" + row["reading"], row["id"])
+                rank = {row["id"]: n for n, row in enumerate(rows)}
+                for word, fold in zip(part, folded):
+                    ids = [i for i in (other.get("f" + fold), other.get("r" + word)) if i]
+                    hit = exact.get(word) or (min(ids, key=rank.__getitem__) if ids else None)
+                    if hit:
+                        found[word] = hit
+        return found
 
     def add_course_word(
         self, lexeme_id_: str, code: str, word: str, meaning: str, display: str
@@ -535,8 +605,17 @@ class LanguageStore:
                 )
         self._seen_seeds["concepts"] = (stat.st_mtime_ns, stat.st_size)
 
+    def concept(self, name: str) -> dict | None:
+        with self.connect() as conn:
+            r = conn.execute("SELECT * FROM concepts WHERE concept=?", (name,)).fetchone()
+        return {"concept": name, "rank": r["rank"], "words": json.loads(r["words"])} if r else None
+
     def concepts(self, query: str = "", offset: int = 0, limit: int = 40) -> tuple[list[dict], int]:
-        where, params = ("WHERE concept LIKE ?", [f"%{query.lower()}%"]) if query else ("", [])
+        where, params = (
+            ("WHERE concept LIKE ? ESCAPE '\\'", [f"%{_like(query.lower())}%"])
+            if query
+            else ("", [])
+        )
         with self.connect() as conn:
             total = conn.execute(f"SELECT COUNT(*) FROM concepts {where}", params).fetchone()[0]
             rows = conn.execute(
@@ -715,21 +794,24 @@ class LanguageStore:
         }
 
     def link_counts(self, code: str) -> dict[str, int]:
-        """How many words in a deck carry each kind of cross-language link."""
-        with self.connect() as conn:
-            rows = conn.execute(
-                "SELECT json_extract(k.value, '$.kind') AS kind, "
-                "COUNT(DISTINCT l.id) AS n FROM lexemes l, json_each(l.data, '$.links') k "
-                "WHERE l.lang=? GROUP BY kind",
-                (code,),
-            ).fetchall()
-            same = conn.execute(
-                "SELECT COUNT(DISTINCT l.id) FROM lexemes l, json_each(l.data, '$.links') k "
-                "WHERE l.lang=? AND json_extract(k.value, '$.kind')='cognate' "
-                "AND json_extract(k.value, '$.same')=1",
-                (code,),
-            ).fetchone()[0]
-        return {**{r["kind"]: r["n"] for r in rows}, "cognate_same": same}
+        """How many words in a deck carry each kind of cross-language link. Only the bundled
+        deck has links, so the counts hold until it is imported again."""
+        with self._lock:
+            if code not in self._link_counts:
+                with self.connect() as conn:
+                    rows = conn.execute(
+                        "SELECT json_extract(k.value, '$.kind') AS kind, "
+                        "COUNT(DISTINCT l.id) AS n, COUNT(DISTINCT CASE WHEN "
+                        "json_extract(k.value, '$.same')=1 THEN l.id END) AS same "
+                        "FROM lexemes l, json_each(l.data, '$.links') k "
+                        "WHERE l.lang=? GROUP BY kind",
+                        (code,),
+                    ).fetchall()
+                self._link_counts[code] = {
+                    **{r["kind"]: r["n"] for r in rows},
+                    "cognate_same": sum(r["same"] for r in rows if r["kind"] == "cognate"),
+                }
+            return dict(self._link_counts[code])
 
     def statuses(self, ids: list[str]) -> dict[str, str]:
         """Card status for each id that has a card (missing = not started)."""
@@ -758,6 +840,58 @@ class LanguageStore:
                 ids,
             ).fetchall()
         return {r["lexeme_id"]: r["due"] for r in rows}
+
+    def import_cards(self, code: str, rows: list[tuple[str, str, CardState | None]]) -> None:
+        """(lexeme id, "learning" | "known", schedule) from another app, in one go. They don't
+        use up today's new-word budget; a word already here keeps its own history."""
+        blank = CardState("learning", 0, None, None, now_utc(), None)
+        with self.connect() as conn:
+            conn.executemany(
+                """INSERT INTO cards(lexeme_id, lang, status, state, step, stability, difficulty,
+                                     due, last_review, introduced_at) VALUES (?,?,?,?,?,?,?,?,?,?)
+                   ON CONFLICT(lexeme_id) DO UPDATE SET status=excluded.status,
+                     state=COALESCE(cards.state, excluded.state),
+                     step=CASE WHEN cards.state IS NULL THEN excluded.step ELSE cards.step END,
+                     stability=COALESCE(cards.stability, excluded.stability),
+                     difficulty=COALESCE(cards.difficulty, excluded.difficulty),
+                     due=COALESCE(cards.due, excluded.due),
+                     last_review=COALESCE(cards.last_review, excluded.last_review)""",
+                [
+                    (
+                        ident,
+                        code,
+                        status,
+                        *(
+                            (
+                                s.state,
+                                s.step,
+                                s.stability,
+                                s.difficulty,
+                                iso(s.due),
+                                iso(s.last_review),
+                            )
+                            if (s := state or (blank if status == "learning" else None))
+                            else (None,) * 6
+                        ),
+                        PLACEMENT_INTRODUCED,
+                    )
+                    for ident, status, state in rows
+                ],  # fmt: skip
+            )
+
+    def started_count(self, code: str) -> int:
+        with self.connect() as conn:
+            return conn.execute(
+                "SELECT COUNT(*) FROM cards WHERE lang=? AND status IN ('learning', 'known')",
+                (code,),
+            ).fetchone()[0]
+
+    def due_count(self, code: str, now: datetime) -> int:
+        with self.connect() as conn:
+            return conn.execute(
+                "SELECT COUNT(*) FROM cards WHERE lang=? AND status='learning' AND due<=?",
+                (code, iso(now)),
+            ).fetchone()[0]
 
     def save_card(
         self, lexeme_id_: str, code: str, state: CardState, *, lapsed: bool, now: datetime

@@ -13,7 +13,6 @@ from typing import Any
 
 SETTINGS_PRESETS_SCHEMA_VERSION = "deepglottt.settings-presets/v1"
 
-_DOCUMENT_PARSING_EXTENSION = "document-parsing"
 _ENABLED_TOOLS_EXTENSION = "tools"
 
 
@@ -28,7 +27,6 @@ class SettingsPreset:
     credentials: tuple[str, ...]
     prerequisites: tuple[str, ...]
     unlocked_features: tuple[str, ...]
-    parser_engine: str
     tools: tuple[str, ...]
 
     def public_dict(self) -> dict[str, Any]:
@@ -38,7 +36,6 @@ class SettingsPreset:
             "id": self.id,
             "label": self.label,
             "description": self.description,
-            "parser": self.parser_engine,
             "resource_cost": self.resource_cost,
             "credentials": list(self.credentials),
             "prerequisites": list(self.prerequisites),
@@ -49,7 +46,6 @@ class SettingsPreset:
         """Return payload shapes accepted by the existing draft apply flow."""
 
         return {
-            _DOCUMENT_PARSING_EXTENSION: {"engine": self.parser_engine, "engines": {}},
             _ENABLED_TOOLS_EXTENSION: {"enabled_tools": list(self.tools)},
         }
 
@@ -63,7 +59,6 @@ _PRESETS: tuple[SettingsPreset, ...] = (
         credentials=("llm",),
         prerequisites=("llm_profile",),
         unlocked_features=("core_chat", "reasoning"),
-        parser_engine="text_only",
         tools=("brainstorm", "reason"),
     ),
     SettingsPreset(
@@ -72,9 +67,8 @@ _PRESETS: tuple[SettingsPreset, ...] = (
         description="settings.presets.local_multimodal.description",
         resource_cost="medium",
         credentials=("llm", "imagegen", "videogen"),
-        prerequisites=("llm_profile", "markdown_parser", "media_profiles"),
-        unlocked_features=("document_parsing", "image_generation", "video_generation"),
-        parser_engine="markitdown",
+        prerequisites=("llm_profile", "media_profiles"),
+        unlocked_features=("image_generation", "video_generation"),
         tools=("brainstorm", "reason", "imagegen", "videogen"),
     ),
     SettingsPreset(
@@ -83,9 +77,8 @@ _PRESETS: tuple[SettingsPreset, ...] = (
         description="settings.presets.university_study.description",
         resource_cost="medium",
         credentials=("llm",),
-        prerequisites=("llm_profile", "markdown_parser", "search_profile"),
-        unlocked_features=("document_parsing", "web_search", "paper_search", "reasoning"),
-        parser_engine="markitdown",
+        prerequisites=("llm_profile", "search_profile"),
+        unlocked_features=("web_search", "paper_search", "reasoning"),
         tools=("brainstorm", "web_search", "paper_search", "reason"),
     ),
     SettingsPreset(
@@ -94,15 +87,13 @@ _PRESETS: tuple[SettingsPreset, ...] = (
         description="settings.presets.full_generation.description",
         resource_cost="high",
         credentials=("llm", "imagegen", "videogen"),
-        prerequisites=("llm_profile", "markdown_parser", "media_profiles", "search_profile"),
+        prerequisites=("llm_profile", "media_profiles", "search_profile"),
         unlocked_features=(
-            "document_parsing",
             "web_search",
             "paper_search",
             "image_generation",
             "video_generation",
         ),
-        parser_engine="markitdown",
         tools=(
             "brainstorm",
             "web_search",

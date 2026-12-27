@@ -86,7 +86,7 @@ def activity(store: LanguageStore, now: datetime, tz: ZoneInfo) -> dict:
     first = today - timedelta(days=ACTIVITY_DAYS - 1)
     since = datetime.combine(first, time.min, tzinfo=tz)
     per_day: dict[date, dict[str, int]] = {}
-    for lang, at in store.review_times(since - timedelta(days=366)):
+    for lang, at in store.review_times(since):
         day = at.astimezone(tz).date()
         per_day.setdefault(day, {}).setdefault(lang, 0)
         per_day[day][lang] += 1
@@ -97,12 +97,14 @@ def activity(store: LanguageStore, now: datetime, tz: ZoneInfo) -> dict:
         }
         for i in range(ACTIVITY_DAYS)
     ]
+    # The streak looks at every day ever studied, however long ago it began.
+    studied = {at.astimezone(tz).date() for _lang, at in store.review_minutes()}
     streak = 0
-    cursor = today if today in per_day else today - timedelta(days=1)
-    while cursor in per_day:
+    cursor = today if today in studied else today - timedelta(days=1)
+    while cursor in studied:
         streak += 1
         cursor -= timedelta(days=1)
-    return {"days": days, "streak": streak, "studied_today": today in per_day}
+    return {"days": days, "streak": streak, "studied_today": today in studied}
 
 
 def overview(store: LanguageStore, tz_name: str | None = None) -> dict:
@@ -207,7 +209,8 @@ def queue(store: LanguageStore, code: str, tz_name: str | None = None, limit: in
         back = summary["comeback"]
         # Keeping new words coming: they get their room even when the pile alone would fill it.
         room = limit - (summary["counts"]["new_available"] if back["keep_new_words"] else 0)
-        due = comeback.order(store.due_cards(code, now, CATCH_UP_POOL), now, card_state)[:room]
+        pool = store.due_cards(code, now, CATCH_UP_POOL)
+        due = comeback.order(pool, now, card_state, store.srs_parameters(code))[:room]
     else:
         due = store.due_cards(code, now, limit)
     fresh = new_words(
@@ -335,12 +338,13 @@ def concepts(store: LanguageStore, query: str = "", offset: int = 0, limit: int 
     ids = [rows_id for row in rows for code, rows_id in row["words"].items() if code in active]
     statuses = store.statuses(ids)
     queued = store.is_queued(ids)
+    found = store.lexemes(ids)
     out = []
     for row in rows:
         words = {}
         for code in active:
             lexeme_id = row["words"].get(code)
-            word = store.lexeme(lexeme_id) if lexeme_id else None
+            word = found.get(lexeme_id)
             if not word:
                 continue
             words[code] = {
@@ -401,8 +405,7 @@ def concept_review(store: LanguageStore, limit: int = 10) -> dict:
 def study_concept(store: LanguageStore, concept: str) -> dict:
     """Queue a concept's words (active languages, not started yet) to come up next in reviews."""
     store.ensure_concepts()
-    rows, _ = store.concepts(concept, 0, 50)
-    row = next((r for r in rows if r["concept"] == concept), None)
+    row = store.concept(concept)
     if row is None:
         raise KeyError("Concept not found.")
     active = {p["lang"] for p in store.profiles() if p["active"]}

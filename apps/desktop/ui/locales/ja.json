@@ -152,6 +152,7 @@
   "setup.ocr": "文字認識",
   "setup.ai_failed": "ローカルAIを起動できませんでした：{error}",
   "setup.ai_slow": "ローカルAIが30秒以内に起動しませんでした。",
+  "setup.interrupted": "ダウンロードが中断されました",
   "setup.their_ollama_off": "このMacのOllamaが動いていません。Ollamaを開いてからもう一度試してください。",
   "setup.need_key": "このプロバイダのキーを入力してください。",
   "key.rejected": "プロバイダがこのキーを受け付けませんでした。",

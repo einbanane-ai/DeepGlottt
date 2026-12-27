@@ -32,12 +32,10 @@ from deepglottt.capabilities import active_loop_capabilities, any_exclusive_capa
 from deepglottt.capabilities.setup import SETUP_TOOL_NAMES, SetupCapability
 from deepglottt.capabilities.setup.apply import apply_setting
 from deepglottt.capabilities.setup.binding import message_signals_setup, setup_gaps
-from deepglottt.capabilities.setup.jobs import run_job
 from deepglottt.capabilities.setup.tools import (
     ApplySettingTool,
     InspectSetupTool,
     RequestCredentialTool,
-    RunSetupJobTool,
 )
 from deepglottt.core.context import UnifiedContext
 from deepglottt.runtime.registry.tool_registry import get_tool_registry
@@ -276,7 +274,7 @@ async def test_a_non_admin_cannot_write_a_global_row(
     monkeypatch.setattr(access, "_is_admin", lambda: False)
     monkeypatch.setattr(access, "_is_partner_turn", lambda: False)
 
-    outcome = await apply_setting("document_parsing.engine", "markitdown")
+    outcome = await apply_setting("web_fetch.backend", "auto")
 
     assert not outcome.ok
     assert "administrator" in outcome.error
@@ -306,45 +304,26 @@ async def test_a_partner_turn_is_refused_for_every_scope(
     monkeypatch.setattr(access, "_is_partner_turn", lambda: True)
 
     personal = await apply_setting("interface.theme", "dark")
-    global_row = await apply_setting("document_parsing.engine", "markitdown")
+    global_row = await apply_setting("web_fetch.backend", "auto")
 
     assert not personal.ok
     assert not global_row.ok
     assert "partner" in personal.error.lower()
 
 
-@pytest.mark.asyncio
-async def test_run_setup_job_is_refused_for_a_non_admin(
-    isolated_settings: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Installing software changes the machine for every account on it."""
-    from deepglottt.capabilities.setup import access
-
-    monkeypatch.setattr(access, "_is_admin", lambda: False)
-    monkeypatch.setattr(access, "_is_partner_turn", lambda: False)
-
-    result = await RunSetupJobTool().execute(action="install_engine", engine="docling")
-
-    assert not result.success
-    assert "administrator" in result.content
-
-
-# ---------------------------------------------------------------------------
-# Jobs
-# ---------------------------------------------------------------------------
-
-
-@pytest.mark.asyncio
-async def test_run_job_refuses_an_unknown_action(isolated_settings: Path) -> None:
-    outcome = await run_job("rm_rf", "docling")
-
-    assert not outcome.ok
-    assert "Unknown setup job" in outcome.message
-
-
 # ---------------------------------------------------------------------------
 # Tools
 # ---------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_inspect_lists_settings_and_gaps(isolated_settings: Path) -> None:
+    result = await InspectSetupTool().execute()
+
+    payload = json.loads(result.content)
+    assert result.success
+    assert {"interface.theme", "catalog.llm"} <= {row["key"] for row in payload["settings"]}
+    assert not [row for row in payload["settings"] if "error" in row]
 
 
 @pytest.mark.asyncio
@@ -525,8 +504,19 @@ async def test_a_hung_endpoint_cannot_hang_the_turn(
     assert _PROBE_TIMEOUT_SECONDS <= 60, "the shipped deadline must stay inside a turn's patience"
 
 
+@pytest.fixture
+def blocking_gap(monkeypatch: pytest.MonkeyPatch) -> None:
+    from deepglottt.capabilities.setup import binding
+
+    gap = binding.SetupGap(
+        key="catalog.llm", area="models", summary="No model.", remedy="Pick one.", blocking=True
+    )
+    monkeypatch.setattr(binding, "setup_gaps", lambda: (gap,))
+
+
 def test_the_first_run_offer_is_not_spent_by_an_ordinary_request(
     isolated_settings: Path,
+    blocking_gap: None,
 ) -> None:
     """Only an ``intro`` activation may consume the once-ever proactive offer.
 
@@ -548,7 +538,7 @@ def test_the_first_run_offer_is_not_spent_by_an_ordinary_request(
     assert setup_activation(fresh) == "intro", "the first-run offer must still be available"
 
 
-def test_the_first_run_offer_is_spent_once(isolated_settings: Path) -> None:
+def test_the_first_run_offer_is_spent_once(isolated_settings: Path, blocking_gap: None) -> None:
     from deepglottt.capabilities.setup.binding import setup_activation
 
     capability = SetupCapability()
@@ -601,44 +591,6 @@ def test_unresolvable_identity_refuses_global_writes(
 
     assert access.can_write("global").allowed is False
     assert access.can_write("personal").allowed is True, "personal rows stay reachable"
-
-
-@pytest.mark.asyncio
-async def test_a_silent_job_still_emits_progress(
-    isolated_settings: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """A quiet install must not look dead to the chat client.
-
-    The client times out on time since the last event, and pip can download a
-    large wheel for minutes without printing anything — so a job that only
-    relays real output would have its turn declared dead while healthy.
-    """
-    from deepglottt.capabilities.setup import jobs
-
-    class _SilentManager:
-        def __init__(self) -> None:
-            self.polls = 0
-
-        def status(self, cursor: int = 0) -> dict[str, Any]:
-            self.polls += 1
-            state = "running" if self.polls < 8 else "done"
-            return {"state": state, "lines": [], "next_cursor": 0, "message": "Finished."}
-
-    manager = _SilentManager()
-    monkeypatch.setattr(jobs, "_start_install", lambda engine: (True, "", manager))
-    monkeypatch.setattr(jobs, "_POLL_INTERVAL_SECONDS", 0.01)
-    monkeypatch.setattr(jobs, "_HEARTBEAT_SECONDS", 0.02)
-
-    beats: list[str] = []
-
-    async def _on_line(line: str) -> None:
-        beats.append(line)
-
-    outcome = await jobs.run_job("install_engine", "docling", on_line=_on_line)
-
-    assert outcome.ok
-    assert beats, "a silent job must still emit keep-alives"
-    assert all("still working" in beat for beat in beats)
 
 
 def test_system_block_names_the_installs_gaps(isolated_settings: Path) -> None:

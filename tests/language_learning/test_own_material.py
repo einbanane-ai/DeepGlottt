@@ -190,3 +190,23 @@ def test_ambiguous_forms_pick_the_likely_word(store) -> None:
     assert fr.resolve("as")["word"] == "avoir"
     assert fr.resolve("dans")["word"] == "dans" and fr.resolve("tu")["word"] == "tu"
     assert own_material.Resolver(store, "nl").resolve("huis")["word"] == "huis"
+
+
+def test_old_subtitle_encodings_are_read() -> None:
+    decode = own_material.decode_subtitles
+    assert decode("Zażółć gęślą".encode("cp1250"), "pl") == "Zażółć gęślą"
+    assert decode("Schöne Grüße".encode("cp1252"), "de") == "Schöne Grüße"
+    assert decode("こんにちは".encode("cp932"), "ja") == "こんにちは"
+    assert decode("こんにちは".encode("euc_jp"), "ja") == "こんにちは"
+    assert decode("Grüße".encode("utf-16"), "de") == "Grüße"
+    assert decode(b"\xef\xbb\xbfhallo", "de") == "hallo"
+
+
+def test_a_vocabulary_file_with_other_columns_is_refused(store, tmp_path) -> None:
+    path = tmp_path / "vocab.db"
+    conn = sqlite3.connect(path)
+    conn.execute("CREATE TABLE vocabulary (something TEXT)")
+    conn.commit()
+    conn.close()
+    with pytest.raises(ValueError):
+        own_material.read_vocabulary(path.read_bytes(), "de")

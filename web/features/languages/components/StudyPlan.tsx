@@ -310,8 +310,9 @@ function PlanForm({ setup, initial, onMade, onCancel }: {
 /** "Goethe-Zertifikat B1 · 20 Jun 2027 · in 185 days · mock sections from 23 May". */
 function ExamLine({ exam }: { exam: ExamGoal }) {
   const { t, i18n } = useTranslation()
+  const [now] = useState(() => Date.now())
   const day = new Date(`${exam.date}T12:00:00`)
-  const days = Math.ceil((day.getTime() - Date.now()) / 86_400_000)
+  const days = Math.ceil((day.getTime() - now) / 86_400_000)
   const mocksFrom = new Date(day.getTime() - 28 * 86_400_000)
   const format = (d: Date) => d.toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' })
   return (

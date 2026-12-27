@@ -64,7 +64,7 @@ def test_quick_card_only_due_cards(store) -> None:
 
 
 def test_word_of_the_day_is_stable_and_skips_function_words(store) -> None:
-    upcoming = desk.word_of_the_day(store, day=date(2026, 12, 20))
+    upcoming = desk.word_of_the_day(store, day=date(2026, 11, 20))
     assert upcoming["word"]["is_new"]  # nothing started yet: a word coming up
     now = datetime.now(UTC)
     for word in ("Haus", "der", "zu", "gehen", "gut", "Zeit"):
@@ -74,6 +74,13 @@ def test_word_of_the_day_is_stable_and_skips_function_words(store) -> None:
     assert len({w["word"] for w in days}) > 1
     again = desk.word_of_the_day(store, day=date(2026, 12, 5))["word"]
     assert again["word"] == days[4]["word"]
+
+
+def test_word_of_the_day_stays_when_a_word_is_started(store) -> None:
+    picked = desk.word_of_the_day(store, day=date(2026, 12, 20))["word"]
+    for word in ("Haus", "gehen", "gut", "Zeit"):
+        store.set_status(lexeme_id("de", word), "de", "known", datetime.now(UTC))
+    assert desk.word_of_the_day(store, day=date(2026, 12, 20))["word"]["id"] == picked["id"]
 
 
 def test_languages_take_turns(store) -> None:
@@ -98,3 +105,13 @@ def test_routes(store, monkeypatch) -> None:
     assert client.get("/api/languages/quick-card").json()["card"] is None
     today = client.get("/api/languages/word-of-the-day?tz=Europe/Berlin").json()
     assert today["word"]["lang"] == "de" and today["date"]
+
+
+def test_french_articles_before_a_vowel_or_h() -> None:
+    from deepglottt.language_learning.languages import article_for
+
+    nouns = {"eau": "l'", "homme": "l'", "héros": "le", "yaourt": "le", "maison": "la"}
+    for word, article in nouns.items():
+        gender = "f" if word in ("eau", "maison") else "m"
+        assert article_for("fr", word, gender) == article, word
+    assert article_for("de", "Haus", "n") == "das"

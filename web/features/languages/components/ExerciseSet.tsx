@@ -24,15 +24,19 @@ export default function ExerciseSet({ exercises, onCheck, onProgress, title, lan
   const [revealed, setRevealed] = useState<Set<number>>(new Set())
   const [result, setResult] = useState<CheckResult | null>(null)
   const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   async function check() {
     setBusy(true)
+    setError(null)
     try {
       const outcome = await onCheck(
         exercises.map((e, index) => (e.type === 'translate' ? { index, self: Boolean(selfMarks[index]) } : { index, answer: answers[index] ?? '' })),
       )
       setResult(outcome)
       onProgress?.(outcome)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
     } finally {
       setBusy(false)
     }
@@ -89,6 +93,7 @@ export default function ExerciseSet({ exercises, onCheck, onProgress, title, lan
       </ol>
       <div className="mt-4 flex items-center gap-3">
         <button type="button" disabled={busy} onClick={() => void check()} className={primary}>{t('tutor.check')}</button>
+        {error && <span role="alert" className="text-[12.5px] text-[var(--destructive)]">{error}</span>}
         {result && (
           <span className={`text-[13px] font-medium ${result.passed ? 'text-[var(--dt-good)]' : 'text-[var(--dt-warn)]'}`}>
             {t('course.score', { score: Math.round(result.score * 100) })} {result.passed ? t('course.passed') : ''}

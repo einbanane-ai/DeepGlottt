@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { AlertTriangle, ArrowDownLeft, Equal, Eye, Link2, Sprout, Volume2 } from 'lucide-react'
 import { getSetup, LANGUAGE_ACCENT, languageName, LINK_LANGUAGE, type LangCode, type Ruby, type Word, type WordLink } from '../api'
-import TutorTools from './TutorTools'
 import { SpeakButton } from './Speak'
+
+const TutorTools = dynamic(() => import('./TutorTools'))
 
 /** Gender colours follow the common learner convention: blue m, red f, green n. */
 const GENDER_STYLE: Record<string, string> = {
@@ -34,13 +36,16 @@ function genderKey(gender?: string): string | undefined {
   return gender?.split(' ')[0]
 }
 
+/** French nouns with an "h aspiré" keep le/la: "le héros", never "l'héros". */
+const H_ASPIRE = /^(hache|hachis|haie|haillon|haine|hall(?!u)|halo(?!g)|halte|hamac|hamburger|hameau|hamster|hanche|hand|handicap|hangar|hanneton|hantise|haras|harcèlement|hardiesse|harem|hareng|haricot|harnais|harpe|hasard|hâte|hausse|haut|hauteur|havre|hérisson|hernie|héron|héros|hêtre|heurt|hibou|hiérarchie|hippie|hobby|hochet|hockey|hollandais|homard|hongrois|honte|hoquet|horde|hors|hot-dog|hotte|houblon|houle|housse|houx|hublot|huée|huit|hurlement|hutte)/i
+
 export function articleFor(word: Word): string | null {
   if (!word.gender || word.pos !== 'noun') return null
   const table = ARTICLES[word.lang]
   if (!table) return null
   const article = table[word.gender] ?? table[word.gender.split(' ')[0]]
   if (!article) return null
-  if (word.lang === 'fr' && (article === 'le' || article === 'la') && /^[aeiouyhàâéèêëîïôûù]/i.test(word.word)) return "l'"
+  if (word.lang === 'fr' && (article === 'le' || article === 'la') && /^[aeiouhàâæéèêëîïôœûù]/i.test(word.word) && !/^(onze|oui|ouistiti)/i.test(word.word) && !H_ASPIRE.test(word.word)) return "l'"
   return article
 }
 

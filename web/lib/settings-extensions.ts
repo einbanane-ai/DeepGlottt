@@ -19,8 +19,6 @@ export const EXTENSION_ENDPOINTS = {
   workspace: "/api/settings/workspace",
   "video-learning": "/api/settings/video-learning",
   "learner-profile": "/api/auth/profile/learner-profile",
-  "document-parsing": "/api/settings/document-parsing",
-  mineru: "/api/settings/mineru",
   "update-checks": "/api/system/update/settings",
   "chat-starters": "/api/settings/chat-starters",
   "chat-attachments": "/api/settings/chat-attachments",
@@ -62,25 +60,15 @@ export async function applyExtensionPayload(
     await updateSubagentSettings({ backends: { [key.slice(9)]: payload } });
     return;
   }
-  const guardian = /^guardian:(materials|restrictions):(.+)$/.exec(key);
+  const guardian = /^guardian:restrictions:(.+)$/.exec(key);
   const endpoint = guardian
-    ? `/api/multi-user/learners/${encodeURIComponent(guardian[2])}/${guardian[1]}`
+    ? `/api/multi-user/learners/${encodeURIComponent(guardian[1])}/restrictions`
     : isExtensionKey(key) ? EXTENSION_ENDPOINTS[key] : null;
   if (!endpoint) throw new Error(`Unknown settings section: ${key}`);
-  let body = guardian?.[1] === "materials" ? { book_ids: payload } : payload;
-  if (key === "document-parsing") {
-    const { engine, engines, image_description_model } = payload as {
-      engine: string;
-      engines: Record<string, unknown>;
-      image_description_model?: { profile_id: string; model_id: string } | null;
-    };
-    // MinerU has its own draft; never overwrite it with this page's snapshot.
-    body = { engine, image_description_model, engines: Object.fromEntries(Object.entries(engines).filter(([name]) => name !== "mineru")) };
-  }
   const response = await apiFetch(apiUrl(endpoint), {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    body: JSON.stringify(payload),
   });
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));

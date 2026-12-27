@@ -235,3 +235,10 @@ def test_profiles_come_back_after_a_reset(store) -> None:
         "ja",
         "nl",
     ]
+
+
+def test_search_ignores_case_beyond_ascii_and_takes_signs_literally(tmp_path) -> None:
+    store = LanguageStore(tmp_path / "words.db")
+    store.ensure_seeded("de")
+    assert store.find_word("de", "übung") == "de:Übung"
+    assert not store.words("de", query="%")[0]

@@ -17,7 +17,7 @@ import re
 import tempfile
 
 from deepglottt.language_learning import service
-from deepglottt.language_learning.languages import LANGUAGES
+from deepglottt.language_learning.languages import LANGUAGES, article_for
 from deepglottt.language_learning.store import LanguageStore
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -147,8 +147,8 @@ def article(word: dict) -> str | None:
         return None
     table = ARTICLES.get(word["lang"], {})
     found = table.get(word["gender"]) or table.get(str(word["gender"]).split(" ")[0])
-    if found and word["lang"] == "fr" and re.match(r"[aeiouyhàâéèêëîïôûù]", word["word"], re.I):
-        return "l'"
+    if found and word["lang"] == "fr" and "pl" not in word["gender"]:
+        return article_for("fr", word["word"], word["gender"])
     return found
 
 

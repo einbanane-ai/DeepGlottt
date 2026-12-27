@@ -503,7 +503,7 @@ class TurnStreamRenderer:
 
     async def _on_wait_for_input(self, item: dict[str, Any]) -> None:
         """Legacy in-band input request (``StreamBus.wait_for_input``)."""
-        from deepglottt.core.stream_bus import get_bus
+        from deepglottt.runtime.stream_bus import get_bus
 
         self._status_stop()
         bus = get_bus(self.turn_id)

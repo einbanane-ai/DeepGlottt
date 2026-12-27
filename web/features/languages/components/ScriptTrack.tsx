@@ -35,8 +35,8 @@ function CharacterPanel({ char, onClose, onPractised }: { char: string; onClose:
     panel.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [char])
 
+  // The panel is keyed by its character, so everything here starts fresh for the next one.
   useEffect(() => {
-    setInfo(null)
     getScriptCharacter(char)
       .then(setInfo)
       .catch(err => setError(err instanceof Error ? err.message : String(err)))
@@ -205,7 +205,7 @@ export default function ScriptTrack() {
   return (
     <div className="flex flex-col gap-6">
       <p className="text-[13.5px] text-[var(--muted-foreground)]">{t('script.intro')}</p>
-      {open && <CharacterPanel char={open} onClose={() => setOpen(null)} onPractised={load} />}
+      {open && <CharacterPanel key={open} char={open} onClose={() => setOpen(null)} onPractised={load} />}
 
       <section>
         <div className="mb-2 flex items-baseline justify-between gap-3">

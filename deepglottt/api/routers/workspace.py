@@ -64,11 +64,6 @@ class DataMigrationPayload(BaseModel):
     session_ids: list[str] | None = Field(default=None, min_length=1, max_length=1000)
 
 
-class KnowledgeMovePayload(BaseModel):
-    source_id: str = Field(min_length=1)
-    target_workspace_id: str = ""
-
-
 async def _data_operation(function, *args, **kwargs):
     _assert_migration_access()
     task = asyncio.create_task(asyncio.to_thread(function, *args, **kwargs))
@@ -77,20 +72,6 @@ async def _data_operation(function, *args, **kwargs):
         return await asyncio.shield(task)
     except (WorkspaceError, OSError, ValueError) as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
-
-
-@settings_router.post("/knowledge-bases/preview-move")
-async def preview_knowledge_move(payload: KnowledgeMovePayload) -> dict:
-    from deepglottt.services.workspace.kb_move import preview_kb_move
-
-    return await _data_operation(preview_kb_move, payload.source_id, payload.target_workspace_id)
-
-
-@settings_router.post("/knowledge-bases/move")
-async def move_knowledge_base(payload: KnowledgeMovePayload) -> dict:
-    from deepglottt.services.workspace.kb_move import move_kb
-
-    return await _data_operation(move_kb, payload.source_id, payload.target_workspace_id)
 
 
 def _assert_migration_access():

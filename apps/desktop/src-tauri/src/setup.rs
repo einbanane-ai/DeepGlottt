@@ -12,7 +12,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 
 use crate::i18n::{t, tf};
-use crate::{log_file, port_open, Choices, Paths, OWN_OLLAMA_PORT, USER_OLLAMA};
+use crate::{log_file, port_open, quitting, Choices, Paths, OWN_OLLAMA_PORT, USER_OLLAMA};
 
 const PYTHON: &str = "3.11";
 
@@ -91,7 +91,7 @@ pub struct Step {
     pub progress: Option<f64>,
 }
 
-type Emit<'a> = &'a dyn Fn(Step);
+pub type Emit<'a> = &'a dyn Fn(Step);
 
 fn say(emit: Emit, id: &'static str, state: &'static str, detail: impl Into<String>, progress: Option<f64>) {
     emit(Step { id, state, detail: detail.into(), progress });
@@ -168,6 +168,11 @@ fn download(url: &str, sha256: &str, size: u64, dest: &Path, id: &'static str, l
                 return Err(tf("setup.download_failed", &[("name", &label), ("error", &err.trim())]));
             }
             break;
+        }
+        if quitting() {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err("DeepGlottt is closing".into());
         }
         let got = fs::metadata(&part).map(|m| m.len()).unwrap_or(0);
         let pct = (got as f64 / size.max(1) as f64).min(1.0);
@@ -250,6 +255,11 @@ fn run_logged(paths: &Paths, cmd: &mut Command, id: &'static str, label: &str, e
             }
             return Err(tf("setup.failed", &[("task", &label), ("error", &error_line(&log))]));
         }
+        if quitting() {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err("DeepGlottt is closing".into());
+        }
         let secs = start.elapsed().as_secs();
         let line = last_line(&log);
         say(emit, id, "run", format!("{label} ({}:{:02}) {line}", secs / 60, secs % 60), None);
@@ -316,7 +326,7 @@ fn copy_dir(from: &Path, to: &Path) -> Result<(), String> {
 // ---------------------------------------------------------------------------------------------
 
 pub fn spawn_ollama(paths: &Paths) -> Result<Child, String> {
-    let child = Command::new(paths.ollama())
+    let mut child = Command::new(paths.ollama())
         .arg("serve")
         .env("OLLAMA_HOST", format!("127.0.0.1:{OWN_OLLAMA_PORT}"))
         .env("OLLAMA_MODELS", paths.support.join("models"))
@@ -326,12 +336,14 @@ pub fn spawn_ollama(paths: &Paths) -> Result<Child, String> {
         .spawn()
         .map_err(|e| tf("setup.ai_failed", &[("error", &e)]))?;
     let start = Instant::now();
-    while start.elapsed() < Duration::from_secs(30) {
+    while start.elapsed() < Duration::from_secs(30) && !quitting() {
         if port_open(OWN_OLLAMA_PORT) {
             return Ok(child);
         }
         std::thread::sleep(Duration::from_millis(300));
     }
+    let _ = child.kill(); // not up in time: don't leave it running unwatched
+    let _ = child.wait();
     Err(t("setup.ai_slow"))
 }
 
@@ -358,9 +370,14 @@ fn pull_model(port: u16, model: &str, emit: Emit) -> Result<(), String> {
     let mut pending = String::new();
     let mut buf = [0u8; 8192];
     let mut last_error = None;
+    let mut finished = false;
     loop {
         let n = out.read(&mut buf).map_err(|e| e.to_string())?;
         if n == 0 {
+            break;
+        }
+        if quitting() {
+            let _ = child.kill();
             break;
         }
         pending.push_str(&String::from_utf8_lossy(&buf[..n]));
@@ -371,6 +388,7 @@ fn pull_model(port: u16, model: &str, emit: Emit) -> Result<(), String> {
                 last_error = Some(err.to_string());
             }
             let status = v.get("status").and_then(|s| s.as_str()).unwrap_or("");
+            finished = finished || status == "success";
             let total = v.get("total").and_then(|t| t.as_f64()).unwrap_or(0.0);
             let done = v.get("completed").and_then(|t| t.as_f64()).unwrap_or(0.0);
             if total > 0.0 {
@@ -383,6 +401,8 @@ fn pull_model(port: u16, model: &str, emit: Emit) -> Result<(), String> {
     let _ = child.wait();
     match last_error {
         Some(err) => Err(tf("setup.model_failed", &[("model", &model), ("error", &err)])),
+        // The connection ended without Ollama saying it was done.
+        None if !finished => Err(tf("setup.model_failed", &[("model", &model), ("error", &t("setup.interrupted"))])),
         None => Ok(()),
     }
 }
@@ -522,6 +542,54 @@ pub fn backend_env(paths: &Paths, choices: &Choices) -> HashMap<String, String> 
     ])
 }
 
+/// What the app's requirement files ask for, as one hash.
+pub fn packages_fingerprint(payload: &Path) -> String {
+    fn walk(dir: &Path, into: &mut Vec<PathBuf>) {
+        for entry in fs::read_dir(dir).into_iter().flatten().flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                walk(&path, into);
+            } else {
+                into.push(path);
+            }
+        }
+    }
+    let mut files = vec![payload.join("requirements.txt")];
+    walk(&payload.join("requirements"), &mut files);
+    files.sort();
+    let mut hasher = Sha256::new();
+    for file in files {
+        hasher.update(fs::read(file).unwrap_or_default());
+    }
+    hasher.finalize().iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// DeepGlottt's packages (speech recognition and the Claude connector only when chosen).
+pub fn install_packages(paths: &Paths, choices: &Choices, had_speech: bool, emit: Emit) -> Result<(), String> {
+    let build = paths.support.join("build");
+    let pymupdf = requirements(&paths.payload, &build, choices.speech)?;
+    let python = paths.venv_python();
+    let mut cmd = uv(paths);
+    // Ready-built packages only: a learner's Mac has no compilers, and some packages have
+    // stopped publishing Intel builds of their newest release (uv then takes an older one).
+    cmd.args(["pip", "install", "--only-binary", ":all:", "--python"]).arg(&python).arg("-r").arg(build.join("requirements.txt"));
+    run_logged(paths, &mut cmd, "packages", &t("setup.packages"), emit)?;
+    let mut cmd = uv(paths);
+    cmd.args(["pip", "install", "--no-deps", "--only-binary", ":all:", "--python"]).arg(&python).arg(&pymupdf);
+    run_logged(paths, &mut cmd, "packages", &t("setup.pdf"), emit)?;
+    if choices.ai == "claude" {
+        let mut cmd = uv(paths);
+        cmd.args(["pip", "install", "--only-binary", ":all:", "--python"]).arg(&python).arg("claude-agent-sdk>=0.2.174,<0.3");
+        run_logged(paths, &mut cmd, "packages", &t("setup.claude"), emit)?;
+    }
+    if !choices.speech && had_speech {
+        let mut cmd = uv(paths);
+        cmd.args(["pip", "uninstall", "--python"]).arg(&python).args(["faster-whisper", "ctranslate2", "av"]);
+        run_logged(paths, &mut cmd, "packages", &t("setup.remove_speech"), emit)?;
+    }
+    Ok(())
+}
+
 pub fn run(paths: &Paths, previous: &Choices, mut choices: Choices, key: &str, emit: Emit) -> Result<(), String> {
     let step = |id: &'static str, result: Result<String, String>| -> Result<(), String> {
         match result {
@@ -567,27 +635,8 @@ pub fn run(paths: &Paths, previous: &Choices, mut choices: Choices, key: &str, e
 
     // 3. DeepGlottt's packages (speech recognition and the Claude connector only when chosen)
     step("packages", (|| {
-        let build = paths.support.join("build");
-        let pymupdf = requirements(&paths.payload, &build, choices.speech)?;
-        let python = paths.venv_python();
-        let mut cmd = uv(paths);
-        // Ready-built packages only: a learner's Mac has no compilers, and some packages have
-        // stopped publishing Intel builds of their newest release (uv then takes an older one).
-        cmd.args(["pip", "install", "--only-binary", ":all:", "--python"]).arg(&python).arg("-r").arg(build.join("requirements.txt"));
-        run_logged(paths, &mut cmd, "packages", &t("setup.packages"), emit)?;
-        let mut cmd = uv(paths);
-        cmd.args(["pip", "install", "--no-deps", "--only-binary", ":all:", "--python"]).arg(&python).arg(&pymupdf);
-        run_logged(paths, &mut cmd, "packages", &t("setup.pdf"), emit)?;
-        if choices.ai == "claude" {
-            let mut cmd = uv(paths);
-            cmd.args(["pip", "install", "--only-binary", ":all:", "--python"]).arg(&python).arg("claude-agent-sdk>=0.2.174,<0.3");
-            run_logged(paths, &mut cmd, "packages", &t("setup.claude"), emit)?;
-        }
-        if !choices.speech && previous.speech {
-            let mut cmd = uv(paths);
-            cmd.args(["pip", "uninstall", "--python"]).arg(&python).args(["faster-whisper", "ctranslate2", "av"]);
-            run_logged(paths, &mut cmd, "packages", &t("setup.remove_speech"), emit)?;
-        }
+        install_packages(paths, &choices, previous.speech, emit)?;
+        choices.packages = packages_fingerprint(&paths.payload);
         Ok(t(if choices.speech { "setup.installed_speech" } else { "setup.installed" }))
     })())?;
 
@@ -692,8 +741,8 @@ mod tests {
         dir
     }
 
-    fn payload() -> PathBuf {
-        let p = temp("payload");
+    fn payload(name: &str) -> PathBuf {
+        let p = temp(&format!("payload-{name}"));
         fs::create_dir_all(p.join("requirements/modules")).unwrap();
         fs::write(p.join("requirements.txt"), "-r requirements/full.txt\n").unwrap();
         fs::write(p.join("requirements/full.txt"), "-r modules/languages.txt\n").unwrap();
@@ -720,7 +769,7 @@ mod tests {
 
     #[test]
     fn requirements_drop_speech_when_not_chosen() {
-        let p = payload();
+        let p = payload("off");
         read_only(&p);
         let out = temp("req-off");
         let pymupdf = requirements(&p, &out, false).unwrap();
@@ -732,12 +781,21 @@ mod tests {
 
     #[test]
     fn requirements_keep_speech_when_chosen() {
-        let p = payload();
+        let p = payload("on");
         let out = temp("req-on");
         requirements(&p, &out, true).unwrap();
         let text = fs::read_to_string(out.join("requirements/modules/languages.txt")).unwrap();
         assert!(text.contains("faster-whisper") && text.contains("av>=12"));
         assert!(!text.contains("PyMuPDF"));
+    }
+
+    #[test]
+    fn packages_fingerprint_changes_with_the_requirements() {
+        let p = payload("print");
+        let before = packages_fingerprint(&p);
+        assert_eq!(before, packages_fingerprint(&p));
+        fs::write(p.join("requirements/modules/languages.txt"), "fsrs>=7\n").unwrap();
+        assert_ne!(before, packages_fingerprint(&p));
     }
 
     #[test]

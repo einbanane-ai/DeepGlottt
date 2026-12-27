@@ -5,8 +5,7 @@ Two questions live here.
 **What is missing** (:func:`setup_gaps`) reads the same spec rows the tools
 write, so "what would I offer to fix" and "what can I change" can never drift
 apart. A gap is only reported when it costs the user a capability they would
-otherwise expect — no embedding model means knowledge bases cannot be built, a
-text-only parser means PDFs lose their tables — never as a nag about taste
+otherwise expect — no search provider means no web search — never as a nag about taste
 (nobody needs to be told their theme is the default one).
 
 **Whether to take part** (:func:`is_setup_turn`) deliberately does not ask the
@@ -88,16 +87,6 @@ def setup_gaps() -> tuple[SetupGap, ...]:
         except Exception:  # noqa: BLE001 - treat an unreadable row as configured
             return True
 
-    if not _has_selection("catalog.embedding"):
-        gaps.append(
-            SetupGap(
-                key="catalog.embedding",
-                area="models",
-                summary="No embedding model is selected.",
-                remedy=("Knowledge bases cannot be built or searched until one is configured."),
-                blocking=True,
-            )
-        )
     if not _has_selection("catalog.search"):
         gaps.append(
             SetupGap(
@@ -107,33 +96,6 @@ def setup_gaps() -> tuple[SetupGap, ...]:
                 remedy="Web search is unavailable until one is configured.",
             )
         )
-
-    try:
-        parsing = specs.get("document_parsing.engine")
-        if parsing is not None and parsing.read() == "text_only":
-            better = [
-                choice
-                for choice in parsing.choices()
-                if choice.value != "text_only" and choice.available
-            ]
-            gaps.append(
-                SetupGap(
-                    key="document_parsing.engine",
-                    area="parsing",
-                    summary="Documents are parsed with the built-in text-only extractor.",
-                    remedy=(
-                        "Tables, formulas and layout are lost. "
-                        + (
-                            f"{len(better)} better engine(s) are already installed and can be "
-                            "selected."
-                            if better
-                            else "A stronger engine can be installed in one step."
-                        )
-                    ),
-                )
-            )
-    except Exception:  # noqa: BLE001 - advisory only
-        pass
 
     return tuple(gaps)
 

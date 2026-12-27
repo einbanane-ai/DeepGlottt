@@ -9,14 +9,8 @@ def memory_roots(name: str) -> list[str]:
     if name == "read_memory":
         return [str(memory_root().resolve())]
     from deepglottt.multi_user.paths import get_admin_path_service, get_current_path_service
-    from deepglottt.services.partners.interaction import get_partner_turn_context
 
-    turn = get_partner_turn_context()
-    services = (
-        (turn.shared_memory, turn.own_memory)
-        if turn
-        else (get_admin_path_service(), get_current_path_service())
-    )
+    services = (get_admin_path_service(), get_current_path_service())
     roots = []
     for service in services:
         with memory_path_service_override(service):

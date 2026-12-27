@@ -36,6 +36,7 @@ export default function Welcome() {
   const [results, setResults] = useState<Partial<Record<LangCode, PlacementResult>>>({})
   const [saving, setSaving] = useState(false)
   const [skills, setSkills] = useState<SkillRatings>({})
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     getSetup()
@@ -51,7 +52,7 @@ export default function Welcome() {
           setSkills(setup.skills ?? {})
         }
       })
-      .catch(() => undefined)
+      .catch(err => setError(err instanceof Error ? err.message : String(err)))
   }, [])
 
   const name = (code: string) => languageName(code, i18n.language)
@@ -75,10 +76,13 @@ export default function Welcome() {
 
   async function save() {
     setSaving(true)
+    setError(null)
     try {
       const cleanStarted = started.filter(c => !fluent.includes(c))
       await saveSetup({ fluent, started: cleanStarted, want: want.filter(c => !fluent.includes(c) && !cleanStarted.includes(c)), pet_name: petName, skills, desktop_pet: desktopPet ?? false })
       setStep(cleanStarted.length ? 'test' : 'done')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
     } finally {
       setSaving(false)
     }
@@ -101,6 +105,7 @@ export default function Welcome() {
           </div>
         )}
 
+        {error && <p role="alert" className="mb-4 text-[13px] text-[var(--destructive)]">{error}</p>}
         {step === 'intro' && (
           <section className="flex flex-col gap-4">
             <h2 className="text-[17px] font-semibold">{t('welcome.petQuestion')}</h2>

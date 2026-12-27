@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Check, Eye, EyeOff, Loader2, Volume2, X } from 'lucide-react'
 import {
@@ -33,17 +33,21 @@ export function Shadowing({ lang }: { lang: LangCode }) {
   const [hidden, setHidden] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  function load() {
+  const load = useCallback(() => {
+    getShadowing(lang)
+      .then(data => setItems(data.items))
+      .catch(err => setError(err instanceof Error ? err.message : String(err)))
+  }, [lang])
+  useEffect(load, [load])
+
+  function more() {
     setItems(null)
     setError(null)
     setIndex(0)
     setBest({})
     setResult(null)
-    getShadowing(lang)
-      .then(data => setItems(data.items))
-      .catch(err => setError(err instanceof Error ? err.message : String(err)))
+    load()
   }
-  useEffect(load, [lang]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const item = items?.[index]
   useEffect(() => {
@@ -61,7 +65,7 @@ export function Shadowing({ lang }: { lang: LangCode }) {
     return (
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5">
         <p className="text-[14px] font-medium">{t('shadow.done', { count: scores.length, score: percent(mean) })}</p>
-        <button type="button" onClick={load} className="mt-4 rounded-lg bg-[var(--primary)] px-4 py-2 text-[13px] font-medium text-[var(--primary-foreground)]">
+        <button type="button" onClick={more} className="mt-4 rounded-lg bg-[var(--primary)] px-4 py-2 text-[13px] font-medium text-[var(--primary-foreground)]">
           {t('shadow.more')}
         </button>
       </div>
@@ -249,7 +253,7 @@ export function SoundPairs({ lang }: { lang: LangCode }) {
       .then(data => setContrasts(data.contrasts))
       .catch(err => setError(err instanceof Error ? err.message : String(err)))
   }
-  useEffect(load, [lang]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(load, [lang])  
 
   async function start(contrast?: string) {
     setBusy(contrast ?? 'next')

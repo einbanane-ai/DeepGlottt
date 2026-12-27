@@ -31,7 +31,7 @@ import sys
 import threading
 import unicodedata
 
-from deepglottt.language_learning.languages import require_language
+from deepglottt.language_learning.languages import require_language, without_article
 from deepglottt.language_learning.store import LanguageStore
 from deepglottt.language_learning.tutor import claude_complete, learner_summary, parse_json_object
 
@@ -589,7 +589,11 @@ def lesson_prompt(
 
 def clean_lesson(data: dict, fallback_title: str) -> dict:
     def strings(value, limit, size=300):
-        return [str(v).strip()[:size] for v in (value or []) if str(v).strip()][:limit]
+        if isinstance(value, str):  # one item written without its list
+            value = [value]
+        if not isinstance(value, list):
+            return []
+        return [str(v).strip()[:size] for v in value if str(v).strip()][:limit]
 
     grammar = [
         {k: str(g.get(k) or "").strip()[:400] for k in ("point", "explanation", "example")}
@@ -669,9 +673,8 @@ async def extract_lesson(
 # ---------- vocabulary → deck ----------
 
 
-def _norm(word: str) -> str:
-    word = re.sub(r"^(der|die|das|le|la|les|l'|un|une)\s+", "", word.strip(), flags=re.I)
-    return unicodedata.normalize("NFC", word)
+def _norm(word: str, code: str) -> str:
+    return unicodedata.normalize("NFC", without_article(word, code)).replace("’", "'")
 
 
 def link_vocabulary(
@@ -681,7 +684,7 @@ def link_vocabulary(
     store.ensure_seeded(code)
     linked = []
     for item in vocabulary:
-        bare = _norm(item["word"])
+        bare = _norm(item["word"], code)
         existing = store.find_word(code, bare)
         if existing:
             lexeme_id = existing
@@ -770,8 +773,8 @@ async def _run_queue(store: LanguageStore) -> None:
 def cancel_course(course_id: str) -> None:
     """Stop preparing lessons for a course that's going away."""
     task = _running.pop(course_id, None)
-    if task is not None:
-        task.cancel()
+    if task is not None:  # called from a worker thread: only the task's own loop may cancel it
+        task.get_loop().call_soon_threadsafe(task.cancel)
 
 
 def ensure_processing(store: LanguageStore, course_id: str | None = None) -> None:
@@ -795,7 +798,7 @@ def ensure_processing(store: LanguageStore, course_id: str | None = None) -> Non
 
 def _answer_key(text: str) -> str:
     text = unicodedata.normalize("NFKC", text).casefold().strip()
-    return re.sub(r"[\s.,!?;:。、！？「」\"'«»„“”]+", " ", text).strip()
+    return re.sub(r"[\s.,!?;:。、！？「」\"'’‘«»„“”]+", " ", text).strip()
 
 
 def score_exercises(lesson: dict, answers: list[dict]) -> dict:

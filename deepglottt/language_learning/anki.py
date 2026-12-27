@@ -16,7 +16,7 @@ all as new cards: Anki schedules them afresh.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 import hashlib
 import html
 import io
@@ -24,6 +24,7 @@ import json
 from pathlib import Path
 import random
 import re
+import shutil
 import sqlite3
 import tempfile
 import time
@@ -31,20 +32,15 @@ from uuid import uuid4
 import zipfile
 
 from deepglottt.language_learning import own_material
-from deepglottt.language_learning.languages import require_language
+from deepglottt.language_learning.languages import require_language, without_article
+from deepglottt.language_learning.srs import CardState
 from deepglottt.language_learning.store import LanguageStore
 
 MAX_NOTES = 20_000
 KNOWN_IVL = 21  # days: an Anki interval from here counts as known
 PREVIEWS: dict[str, dict] = {}  # token -> parsed deck, until confirmed (one server process)
 PREVIEW_TTL = 3600
-ARTICLES = {
-    "de": ("der", "die", "das", "ein", "eine", "einen", "dem", "den", "des"),
-    "fr": ("le", "la", "les", "l'", "l’", "un", "une", "des", "du"),
-    "nl": ("de", "het", "een", "'t"),
-    "pl": (),
-    "ja": (),
-}
+MAX_COLLECTION = 1024 * 1024 * 1024  # unpacked: a small zip must not fill the disk
 
 # ---------- reading a package ----------
 
@@ -59,25 +55,39 @@ def _clean(field: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def _unpack(packed, out, *, zstd: bool) -> None:
+    if zstd:
+        import zstandard
+
+        packed = zstandard.ZstdDecompressor().stream_reader(packed, read_across_frames=True)
+    size = 0
+    while chunk := packed.read(1024 * 1024):
+        size += len(chunk)
+        if size > MAX_COLLECTION:
+            raise ValueError("That Anki collection is too large to import.")
+        out.write(chunk)
+
+
 def _open_collection(blob: bytes) -> tuple[sqlite3.Connection, Path]:
     try:
         archive = zipfile.ZipFile(io.BytesIO(blob))
     except zipfile.BadZipFile as exc:
         raise ValueError("That isn't an Anki package (.apkg).") from exc
     names = set(archive.namelist())
+    kinds = ("collection.anki21b", "collection.anki21", "collection.anki2")
+    name = next((n for n in kinds if n in names), None)
+    if name is None:
+        raise ValueError("No Anki collection in that file.")
     folder = Path(tempfile.mkdtemp(prefix="deepglottt-anki-"))
     path = folder / "collection.db"
-    if "collection.anki21b" in names:
-        import zstandard
-
-        raw = archive.read("collection.anki21b")
-        path.write_bytes(zstandard.ZstdDecompressor().decompressobj().decompress(raw))
-    elif "collection.anki21" in names:
-        path.write_bytes(archive.read("collection.anki21"))
-    elif "collection.anki2" in names:
-        path.write_bytes(archive.read("collection.anki2"))
-    else:
-        raise ValueError("No Anki collection in that file.")
+    try:
+        with archive.open(name) as packed, path.open("wb") as out:
+            _unpack(packed, out, zstd=name.endswith("b"))
+    except Exception as exc:
+        shutil.rmtree(folder, ignore_errors=True)
+        if isinstance(exc, (OSError, ValueError)):
+            raise
+        raise ValueError("The Anki collection could not be read.") from exc
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
     return conn, folder
@@ -111,9 +121,17 @@ def read_package(blob: bytes) -> dict:
                 decks[int(did)] = deck["name"]
         cards: dict[int, list[dict]] = {}
         used_decks: set[int] = set()
-        for row in conn.execute("SELECT nid, did, type, queue, ivl FROM cards"):
+        # Review cards are due a number of days after the collection was made.
+        created = conn.execute("SELECT crt FROM col").fetchone()[0] if "col" in tables else 0
+        for row in conn.execute("SELECT nid, did, type, queue, ivl, due, odue, odid FROM cards"):
+            due = row["odue"] if row["odid"] else row["due"]  # odue: lent to a filtered deck
             cards.setdefault(row["nid"], []).append(
-                {"type": row["type"], "queue": row["queue"], "ivl": row["ivl"]}
+                {
+                    "type": row["type"],
+                    "queue": row["queue"],
+                    "ivl": row["ivl"],
+                    "due": created + due * 86400 if created and row["type"] == 2 else None,
+                }
             )
             used_decks.add(row["did"])
         notes = []
@@ -131,9 +149,7 @@ def read_package(blob: bytes) -> dict:
         raise ValueError("The Anki collection could not be read.") from exc
     finally:
         conn.close()
-        for item in folder.iterdir():
-            item.unlink()
-        folder.rmdir()
+        shutil.rmtree(folder, ignore_errors=True)
     names = sorted({decks.get(d, "") for d in used_decks} - {"", "Default"})
     return {"decks": names, "fields": fields, "notes": notes}
 
@@ -143,16 +159,10 @@ def read_package(blob: bytes) -> dict:
 
 def _candidate(text: str, code: str) -> str | None:
     """A field as a single word (article taken off), or None for sentences and blanks."""
-    text = text.strip(" .,;:!?¡¿\"'()")
+    text = text.strip(' .,;:!?¡¿"()').rstrip("'")
     if not text or len(text) > 40:
         return None
-    lowered = text.lower()
-    for article in ARTICLES.get(code, ()):
-        if lowered.startswith(article + " ") or (
-            article.endswith(("'", "’")) and lowered.startswith(article)
-        ):
-            text = text[len(article) :].strip()
-            break
+    text = without_article(text, code)
     if code == "ja":
         return text if " " not in text and len(text) <= 12 else None
     parts = text.split()
@@ -169,6 +179,21 @@ def _progress(cards: list[dict]) -> str:
     if any(c["type"] in (1, 2, 3) for c in live):
         return "learning"
     return "new"
+
+
+def _schedule(cards: list[dict], now: datetime) -> CardState | None:
+    """Where a word already in review in Anki goes on here: due when Anki would have shown it,
+    remembered about as long as its interval. None: still in its first steps."""
+    reviewed = [c for c in cards if c["queue"] != -1 and c["type"] == 2 and c["ivl"] > 0]
+    if not reviewed:
+        return None
+    card = max(reviewed, key=lambda c: c["ivl"])
+    interval = timedelta(days=card["ivl"])
+    due = now
+    if card.get("due"):
+        latest = now + interval  # a due date can't be further off than the interval itself
+        due = min(datetime.fromtimestamp(card["due"], UTC), latest)
+    return CardState("review", None, float(card["ivl"]), 5.0, due, due - interval)
 
 
 def _best_field(
@@ -197,6 +222,7 @@ def preview(store: LanguageStore, code: str, blob: bytes, filename: str = "") ->
     if not package["notes"]:
         raise ValueError("That deck has no notes.")
     resolver = own_material.Resolver(store, code)
+    started = datetime.now(UTC)
     words: dict[str, dict] = {}
     unmatched: list[str] = []
     fields_used: list[str] = []
@@ -238,6 +264,7 @@ def preview(store: LanguageStore, code: str, blob: bytes, filename: str = "") ->
                     "word": word["word"],
                     "in_deck": word["id"] is not None,
                     "progress": progress,
+                    "schedule": _schedule(note["cards"], started),
                     "meaning": word["meaning"],
                     "sentence": sentence[:300] or (entry or {}).get("sentence", ""),
                     "status": word["status"],
@@ -287,24 +314,24 @@ def apply(store: LanguageStore, code: str, token: str) -> dict:
     done = {"known": 0, "learning": 0, "queued": 0, "kept": 0}
     contexts: list[tuple] = []
     queue: list[str] = []
-    for entry in parsed["words"]:
-        word = resolver._word(entry["word"])
-        if not word:
-            continue
-        ident = word["id"] or own_material._add_own_word(store, code, word)
+    cards: list[tuple[str, str, CardState | None]] = []
+    found = [(e, w) for e in parsed["words"] if (w := resolver._word(e["word"]))]
+    idents = own_material.word_ids(store, code, [w for _entry, w in found])
+    for (entry, word), ident in zip(found, idents, strict=True):
         if entry["sentence"]:
             contexts.append((ident, entry["sentence"], parsed["source"], now.isoformat()))
         current = word.get("status")
         if entry["progress"] == "known" and current != "known":
-            store.set_status(ident, code, "known", now)
+            cards.append((ident, "known", None))
             done["known"] += 1
         elif entry["progress"] == "learning" and current not in ("learning", "known"):
-            store.set_status(ident, code, "learning", now)
+            cards.append((ident, "learning", entry["schedule"]))
             done["learning"] += 1
         elif entry["progress"] == "new" and not current:
             queue.append(ident)
         else:
             done["kept"] += 1  # already as far along here
+    store.import_cards(code, cards)
     own_material.ensure_schema(store)
     with store.connect() as conn:
         conn.executemany(

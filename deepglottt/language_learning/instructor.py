@@ -593,7 +593,7 @@ async def write_plan(
     if input_first:
         days = tilt_to_input(days)
     weeks = [
-        {"week": int(w.get("week") or i + 1), "goal": str(w.get("goal") or "").strip()[:300]}
+        {"week": i + 1, "goal": str(w.get("goal") or "").strip()[:300]}
         for i, w in enumerate(data.get("weeks") or [])
         if isinstance(w, dict)
     ][: settings["weeks"]]

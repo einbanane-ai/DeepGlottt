@@ -152,6 +152,7 @@
   "setup.ocr": "文字识别",
   "setup.ai_failed": "本地 AI 没有启动：{error}",
   "setup.ai_slow": "本地 AI 未能在 30 秒内启动。",
+  "setup.interrupted": "下载中断",
   "setup.their_ollama_off": "这台 Mac 上的 Ollama 没有运行。请打开它后重试。",
   "setup.need_key": "请输入该服务商的密钥。",
   "key.rejected": "服务商不接受此密钥。",

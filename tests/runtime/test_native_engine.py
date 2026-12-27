@@ -540,18 +540,16 @@ def test_embedding_config_import_does_not_load_execution_sdks(tmp_path):
     )
 
 
-def test_partner_memory_admission_uses_assigned_relationship_scopes(monkeypatch, tmp_path):
+def test_memory_roots_are_the_shared_and_the_own_memory(monkeypatch, tmp_path):
     from deepglottt.agents.loop.native_memory import memory_roots
 
-    shared = SimpleNamespace(get_memory_dir=lambda: tmp_path / "assigned-human")
-    own = SimpleNamespace(get_memory_dir=lambda: tmp_path / "relationship")
-    monkeypatch.setattr(
-        "deepglottt.services.partners.interaction.get_partner_turn_context",
-        lambda: SimpleNamespace(shared_memory=shared, own_memory=own),
-    )
-    assert memory_roots("partner_read") == [
-        str((tmp_path / "assigned-human").resolve()),
-        str((tmp_path / "relationship").resolve()),
+    for name in ("admin", "current"):
+        monkeypatch.setattr(
+            f"deepglottt.multi_user.paths.get_{name}_path_service",
+            lambda name=name: SimpleNamespace(get_memory_dir=lambda: tmp_path / name),
+        )
+    assert memory_roots("search_memory") == [
+        str((tmp_path / name).resolve()) for name in ("admin", "current")
     ]
 
 

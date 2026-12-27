@@ -212,10 +212,11 @@ export function getQueue(lang: LangCode, signal?: AbortSignal): Promise<{ langua
   return json(`/${lang}/queue?tz=${encodeURIComponent(browserTimeZone())}`, { signal })
 }
 
-export function reviewWord(lang: LangCode, lexemeId: string, rating: Rating, durationMs?: number): Promise<ReviewResult> {
+/** `reviewedAt` marks a repeat of a call whose answer was lost: the server skips it if the first one arrived. */
+export function reviewWord(lang: LangCode, lexemeId: string, rating: Rating, durationMs?: number, reviewedAt?: string): Promise<ReviewResult> {
   return json(`/${lang}/review`, {
     method: 'POST',
-    body: JSON.stringify({ lexeme_id: lexemeId, rating, duration_ms: durationMs }),
+    body: JSON.stringify({ lexeme_id: lexemeId, rating, duration_ms: durationMs, reviewed_at: reviewedAt }),
   })
 }
 

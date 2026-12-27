@@ -219,8 +219,9 @@ def link_glossary(store: LanguageStore, code: str, glossary: list[dict]) -> list
     """Attach the deck word (and its progress) behind each glossary lemma."""
     linked = []
     ids = []
+    found = store.find_words(code, [e[key] for e in glossary for key in ("lemma", "form")])
     for entry in glossary:
-        lexeme = store.find_word(code, entry["lemma"]) or store.find_word(code, entry["form"])
+        lexeme = found.get(entry["lemma"]) or found.get(entry["form"])
         linked.append({**entry, "lexeme_id": lexeme})
         if lexeme:
             ids.append(lexeme)
