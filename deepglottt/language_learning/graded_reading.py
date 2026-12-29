@@ -131,8 +131,14 @@ def series_brief(store: LanguageStore, previous: list[dict]) -> str:
 def reading_prompt(
     store: LanguageStore, code: str, topic: str, previous: list[dict] | None = None
 ) -> tuple[str, str, str]:
+    from deepglottt.language_learning.lesson_tests import LESSON_TOPIC, lesson_topic
+
     lang = require_language(code)
     level = store.profile(code)["level"]
+    if topic.startswith(LESSON_TOPIC):
+        about = lesson_topic(store, code, topic) or TOPICS["daily"]
+    else:
+        about = TOPICS.get(topic, topic)
     length = WORDS_BY_LEVEL.get(level, 150)
     known, fresh = vocabulary(store, code, KNOWN_SAMPLE.get(level, 150), new_word_count(length))
     system = (
@@ -141,7 +147,7 @@ def reading_prompt(
     )
     prompt = (
         f"Learner: {learner_summary(store)}. {lang.name} level: {level}.\n"
-        + (f"Topic: {TOPICS.get(topic, topic)}.\n" if topic != SERIES else "")
+        + (f"Topic: {about}.\n" if topic != SERIES else "")
         + (series_brief(store, previous or []) if previous is not None else "")
         + (f"Words they already know (use many of them): {', '.join(known)}.\n" if known else "")
         + (

@@ -48,7 +48,7 @@ function Page() {
       <div data-tour="tour-tools" />
       <article data-tour="tour-language">pl</article>
       <div data-tour="tour-tabs" />
-      <button data-tour="tour-tab-plan" />
+      <button data-tour="tour-section-plan" />
     </div>
   );
 }
@@ -62,7 +62,7 @@ it("skips the language steps when there is no language", () => {
   expect(steps.find((s) => s.id === "plan")?.href("pl")).toBe("/languages/pl?tab=plan");
   // Every tab of a language page is covered.
   for (const tab of ["plan", "talk", "read", "listen", "course", "words", "progress", "mistakes", "settings"]) {
-    expect(steps.some((s) => s.target === `tour-tab-${tab}`)).toBe(true);
+    expect(steps.some((s) => s.href("pl").endsWith(`tab=${tab}`))).toBe(true);
   }
 });
 

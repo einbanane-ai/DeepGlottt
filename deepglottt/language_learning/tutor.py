@@ -447,6 +447,8 @@ def conversation_prompt(
 ) -> tuple[str, str]:
     """The tutor's next turn. Without corrections it is just a conversation: the tutor may reuse
     a form the learner got wrong correctly in its own reply, but points nothing out."""
+    from deepglottt.language_learning.lesson_tests import lesson_topic
+
     lang = require_language(code)
     profile = store.profile(code)
     level = profile["level"]
@@ -457,6 +459,7 @@ def conversation_prompt(
         for m in messages[-MAX_TURNS:]
     )
     role = persona(code, topic)
+    about = lesson_topic(store, code, topic) or TOPICS.get(topic, TOPICS["free"])
     correcting = "quietly correct the learner" if corrections else "never correct the learner"
     system = (
         (
@@ -492,11 +495,7 @@ def conversation_prompt(
         )
     prompt = (
         f"Learner: {learner_summary(store)}. Their {lang.name} level: {level}.\n"
-        + (
-            f"Scene: {role['scene']}\n"
-            if role
-            else f"Topic: {TOPICS.get(topic, TOPICS['free'])}.\n"
-        )
+        + (f"Scene: {role['scene']}\n" if role else f"Topic: {about}.\n")
         + (
             f"Words they are practising (use one or two when natural): {', '.join(words)}.\n"
             if words

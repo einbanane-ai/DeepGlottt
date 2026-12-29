@@ -7,6 +7,7 @@ import { ArrowLeft, Check, ClipboardCheck, Clock, RotateCcw, X } from 'lucide-re
 import {
   checkTest,
   getTest,
+  LANGUAGE_ACCENT,
   listTests,
   newTest,
   type LangCode,
@@ -197,10 +198,21 @@ export function TestRunner({ lang, test, onBack, onRetake }: {
   )
 }
 
-/** The tests section of the Course tab: start a test, reopen a recent one. */
 /** How often the list is re-read while a queued test waits for the Mac. */
 const QUEUE_REFRESH_MS = 60_000
 
+/** Shown while the instructor writes a test. */
+export function TestWriting({ lang }: { lang: LangCode }) {
+  const { t } = useTranslation()
+  return (
+    <div className={`${card} flex items-center gap-3`} role="status">
+      <ClipboardCheck size={18} className="animate-pulse" style={{ color: LANGUAGE_ACCENT[lang] }} />
+      <span className="text-[13.5px] text-[var(--muted-foreground)]">{t('test.writing')}</span>
+    </div>
+  )
+}
+
+/** Start a test, reopen a recent one. */
 export function TestsPanel({ lang, onStart, onOpen, refresh = 0 }: {
   lang: LangCode
   onStart: (body: { scope: TestScope }) => void

@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { ArrowLeft, BookOpenText, Check, Library, Plus } from 'lucide-react'
@@ -20,6 +20,8 @@ import {
   type ReadingSummary,
   type SpeechResult,
 } from '../api'
+import { lessonTopic } from '../lib/tabs'
+import { useLessons } from '../lib/useCurrentLesson'
 import { TutorOffNote } from './AiTutor'
 
 const card = 'rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4'
@@ -208,11 +210,23 @@ export default function GradedReading({ lang }: { lang: LangCode }) {
   const [open, setOpen] = useState<Reading | null>(null)
   const [writing, setWriting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const current = useLessons(lang)?.current
 
   const load = useCallback(() => {
     listReadings(lang).then(data => setReadings(data.readings)).catch(err => setError(String(err?.message ?? err)))
   }, [lang])
   useEffect(load, [load])
+
+  // The end of a lesson (…?tab=read&topic=lesson:<id>) has a text written about it, once.
+  const asked = params.get('topic')
+  const askedFor = useRef<string | null>(null)
+  useEffect(() => {
+    if (!asked || askedFor.current === asked) return
+    askedFor.current = asked
+    router.replace(`/languages/${lang}?tab=read`)
+    void write(asked)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival from the link
+  }, [asked])
 
   // A plan link (…?tab=read&reading=<session>) opens that session's text, writing it the first time.
   useEffect(() => {
@@ -256,6 +270,11 @@ export default function GradedReading({ lang }: { lang: LangCode }) {
       <div className="flex flex-col gap-2">
         <span className="text-[12.5px] font-medium">{t('read.pickTopic')}</span>
         <div className="flex flex-wrap gap-2">
+          {current && (
+            <button type="button" disabled={writing} onClick={() => void write(lessonTopic(current.id))} className="rounded-full border border-[var(--primary)] px-3.5 py-1.5 text-[13px] font-medium text-[var(--primary)] hover:bg-[var(--muted)] disabled:opacity-50">
+              {t('lesson.about', { title: current.title })}
+            </button>
+          )}
           {TOPICS.map(topic => (
             <button key={topic} type="button" disabled={writing} onClick={() => void write(topic)} className="rounded-full border border-[var(--border)] px-3.5 py-1.5 text-[13px] hover:bg-[var(--muted)] disabled:opacity-50">
               {t(`talk.topic.${topic}`)}

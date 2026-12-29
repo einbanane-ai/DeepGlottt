@@ -36,6 +36,7 @@ logger = logging.getLogger(__name__)
 
 ACTIVITIES = ("lesson", "talk", "drill", "forms", "reading", "listening", "test")
 INPUT_KINDS = ("reading", "listening")
+CORE_SHARE = 1 / 3  # textbook lessons are the core: at least this share when no pace is set
 INPUT_SHARE = (
     2 / 3
 )  # input-first: at least this share of the free activities is reading or listening
@@ -277,6 +278,7 @@ def plan_prompt(
             else ""
         )
         + (
+            "The textbook lessons are the core of this plan and everything else supports them. "
             "Build the days after a lesson around it: drills on its grammar points, talks and readings "
             "on its topic and words. After every two or three lesson days, add a test covering the "
             "lessons so far.\n"
@@ -589,6 +591,9 @@ async def write_plan(
     if len(days) < slots:
         extra = rules_plan(store, code, settings, slots, [])["days"]
         days = days + extra[len(days) : slots]
+    if lessons_wanted is None and lessons and not maintain:
+        written = sum(1 for d in days if d["kind"] == "lesson")
+        lessons_wanted = max(written, math.ceil(len(days) * CORE_SHARE))
     days = fit_lessons(days, lessons, done, lessons_wanted, code)
     if input_first:
         days = tilt_to_input(days)
@@ -618,7 +623,7 @@ def session_link(code: str, kind: str, target: str | None, session_id: str) -> s
     if kind == "reading":
         return f"{base}?tab=read&reading={session_id}"
     if kind == "test":
-        return f"{base}?tab=course&test={session_id}"
+        return f"{base}?tab=tests&test={session_id}"
     if kind == "listening":
         return f"{base}?tab=listen"
     if kind == "forms":

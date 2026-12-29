@@ -8,6 +8,8 @@ import { Send, RotateCcw } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
 import { MicButton, SpeakButton } from './Speak'
 import { converse, getPersonas, LANGUAGE_ACCENT, TOPICS, type LangCode, type Persona, type SentenceIssue } from '../api'
+import { lessonTopic } from '../lib/tabs'
+import { useLessons } from '../lib/useCurrentLesson'
 import { TutorOffNote } from './AiTutor'
 import KeyboardButton from './KeyboardButton'
 
@@ -78,6 +80,8 @@ export default function Conversation({ lang }: { lang: LangCode }) {
   const [personas, setPersonas] = useState<Persona[]>([])
   const linked = useSearchParams()?.get('topic') || null
   const persona = personas.find(p => p.id === topic)
+  const book = useLessons(lang)
+  const lessonTitle = book?.lessons.find(l => lessonTopic(l.id) === topic)?.title
   const [corrections, setCorrections] = useCorrections()
 
   useEffect(() => {
@@ -148,6 +152,11 @@ export default function Conversation({ lang }: { lang: LangCode }) {
           {!corrections && <span className="text-[12px] text-[var(--muted-foreground)]">{t('talk.correctionsOff')}</span>}
         </div>
         <div className="flex flex-wrap gap-2">
+          {book?.current && (
+            <button type="button" onClick={() => start(lessonTopic(book.current!.id))} className="rounded-full border border-[var(--primary)] px-3.5 py-1.5 text-[13px] font-medium text-[var(--primary)] hover:bg-[var(--muted)]">
+              {t('lesson.about', { title: book.current.title })}
+            </button>
+          )}
           {TOPICS.map(name => (
             <button key={name} type="button" onClick={() => start(name)} className="rounded-full border border-[var(--border)] px-3.5 py-1.5 text-[13px] hover:bg-[var(--muted)]">
               {t(`talk.topic.${name}`)}
@@ -175,7 +184,7 @@ export default function Conversation({ lang }: { lang: LangCode }) {
     <div className="flex flex-col gap-3">
       <TutorOffNote />
       <div className="flex items-center justify-between text-[12px] text-[var(--muted-foreground)]">
-        <span>{persona ? `${persona.name} · ${persona.role}` : (TOPICS as readonly string[]).includes(topic) ? t(`talk.topic.${topic}`) : ''}</span>
+        <span>{persona ? `${persona.name} · ${persona.role}` : (TOPICS as readonly string[]).includes(topic) ? t(`talk.topic.${topic}`) : lessonTitle ?? ''}</span>
         <span className="ml-auto mr-4"><CorrectionsToggle on={corrections} onChange={setCorrections} /></span>
         <button type="button" onClick={() => { run.current += 1; setSending(false); setError(null); setTopic(null); setMessages([]) }} className="inline-flex items-center gap-1 hover:text-[var(--foreground)]">
           <RotateCcw size={12} /> {t('talk.new')}

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { uploadCourse, type LanguageSummary, type LangCode } from '../api'
 import TextbookDrop from './TextbookDrop'
 
-/** Dashboard panel: choose the language, drop a PDF, land on that language's Course tab. */
+/** Dashboard panel: choose the language, drop a PDF, land on that language's Textbook tab. */
 export default function AddTextbook({ languages, onClose }: { languages: LanguageSummary[]; onClose: () => void }) {
   const { t } = useTranslation()
   const router = useRouter()

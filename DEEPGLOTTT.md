@@ -787,6 +787,17 @@ A review of the code, no new features.
   ratings, more than the plan itself hands out on a light day.
 - [x] The "Solve" chat starter is gone; Dutch joined the answer languages.
 
+### v3.7: One clear path *(done 2026-12-29)*
+
+- [x] **Five tabs** (`lib/tabs.ts`, `LanguageTabs.tsx`): Instructor, Textbook, Learn (vocabulary,
+  grammar, alphabet), Practice (tests, speaking, listening, reading, writing, your material) and
+  Progress (with mistakes). Every old `?tab=` link still works.
+- [x] **The textbook is the core:** its tab opens on the current lesson, Learn and Practice show that
+  lesson, and a lesson ends with ways to practise it and the next lesson. Talk and Read take
+  `lesson:<id>` as a topic. A plan without a pace keeps at least a third of its sessions for lessons
+  (`CORE_SHARE`).
+- [x] **Alphabet page** (`lib/alphabets.ts`) for de, fr, pl and nl; Japanese keeps its script track.
+
 ### Ideas (not scheduled)
 - Never: phone notifications or reminders outside the app (the learner doesn't want them).
 

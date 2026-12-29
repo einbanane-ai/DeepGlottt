@@ -445,7 +445,8 @@ class ChatMessage(BaseModel):
 
 
 class ConversationRequest(BaseModel):
-    topic: str = Field(default="free", max_length=60)  # a topic, persona or exam:<exam>:<section>
+    # a topic, persona, exam:<exam>:<section> or lesson:<lesson id>
+    topic: str = Field(default="free", max_length=120)
     messages: list[ChatMessage] = Field(default_factory=list, max_length=60)
     corrections: bool = True  # False: just a conversation, nothing corrected or logged as a mistake
 

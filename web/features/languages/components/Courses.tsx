@@ -2,12 +2,15 @@
 
 import { confirmAction } from '@/shared/ui/confirm'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, BookOpen, Check, ClipboardCheck, Pencil, Trash2 } from 'lucide-react'
 import ExerciseSet from './ExerciseSet'
 import TextbookDrop from './TextbookDrop'
-import { TestRunner, TestsPanel, useLessonTest } from './LessonTests'
+import { TestRunner, TestWriting, useLessonTest } from './LessonTests'
+import { lessonTopic } from '../lib/tabs'
+import { useLessons, type LessonRef } from '../lib/useCurrentLesson'
 import {
   checkLesson,
   compareLessonGrammar,
@@ -128,7 +131,33 @@ function GrammarCompare({ courseId, lessonId }: { courseId: string; lessonId: st
   )
 }
 
-function LessonView({ courseId, lesson, lang, onBack, onChanged, onTest, testError }: { courseId: string; lesson: Lesson; lang: LangCode; onBack: () => void; onChanged: () => void; onTest: () => void; testError: string | null }) {
+/** Lesson ids are "<course id>-<n>". */
+const courseOf = (lessonId: string) => lessonId.replace(/-\d+$/, '')
+
+/** The end of a lesson: other ways to work on the same material, and the next lesson. */
+function AfterLesson({ lang, lesson, next, onTest, onOpen }: { lang: LangCode; lesson: Lesson; next?: LessonRef; onTest: () => void; onOpen: (id: string) => void }) {
+  const { t } = useTranslation()
+  const about = encodeURIComponent(lessonTopic(lesson.id))
+  const point = lesson.data?.grammar[0]?.point
+  return (
+    <section className={`${card} flex flex-col gap-3`}>
+      <h3 className="text-[14px] font-semibold">{t('lesson.practise')}</h3>
+      <div className="flex flex-wrap gap-2">
+        <Link href={`/languages/${lang}?tab=talk&topic=${about}`} className={small}>{t('tabs.speaking')}</Link>
+        <Link href={`/languages/${lang}?tab=read&topic=${about}`} className={small}>{t('tabs.reading')}</Link>
+        {point && <Link href={`/languages/${lang}?tab=plan&drillTopic=${encodeURIComponent(point)}`} className={small}>{t('course.grammar')}</Link>}
+        <button type="button" onClick={onTest} className={small}>{t('test.thisLesson')}</button>
+      </div>
+      {next && (
+        <button type="button" onClick={() => onOpen(next.id)} className={`${lesson.progress?.passed ? primary : small} self-start`}>
+          {t('lesson.next', { title: next.title })}
+        </button>
+      )}
+    </section>
+  )
+}
+
+function LessonView({ courseId, lesson, next, lang, onBack, onChanged, onTest, onOpen, testError, testQueued }: { next?: LessonRef; onOpen: (id: string) => void; testQueued: boolean; courseId: string; lesson: Lesson; lang: LangCode; onBack: () => void; onChanged: () => void; onTest: () => void; testError: string | null }) {
   const { t } = useTranslation()
   const [editing, setEditing] = useState(false)
   const [queued, setQueued] = useState<number | null>(null)
@@ -158,6 +187,7 @@ function LessonView({ courseId, lesson, lang, onBack, onChanged, onTest, testErr
             </div>
           </header>
           {testError && <p role="alert" className="rounded-lg bg-[var(--secondary)] px-3 py-2 text-[12.5px] text-[var(--destructive)]">{testError}</p>}
+          {testQueued && <p role="status" className="text-[12.5px] text-[var(--muted-foreground)]">{t('test.queued')}</p>}
           {data.summary && <p className="text-[14px] leading-relaxed">{data.summary}</p>}
           {data.objectives.length > 0 && (
             <section className={card}>
@@ -206,6 +236,7 @@ function LessonView({ courseId, lesson, lang, onBack, onChanged, onTest, testErr
             </section>
           )}
           <Exercises courseId={courseId} lesson={lesson} lang={lang} onProgress={onChanged} />
+          <AfterLesson lang={lang} lesson={lesson} next={next} onTest={onTest} onOpen={onOpen} />
         </>
       )}
     </div>
@@ -217,20 +248,12 @@ export default function Courses({ lang }: { lang: LangCode }) {
   const { t } = useTranslation()
   // A plan link (…?tab=course&lesson=<course id>-<n>) opens that lesson directly.
   const params = useSearchParams()
-  const router = useRouter()
   const linked = params?.get('lesson') || null
-  // A plan test session (…?tab=course&test=<session id>) opens its test, writing it the first time.
-  const linkedTest = params?.get('test') || null
   const tests = useLessonTest(lang)
-  const { open: openTest } = tests
-  const openedFor = useRef<string | null>(null)
-  useEffect(() => {
-    if (!linkedTest || openedFor.current === linkedTest) return
-    openedFor.current = linkedTest
-    openTest({ body: { session_id: linkedTest } })
-  }, [linkedTest, openTest])
+  const [passes, setPasses] = useState(0) // re-reads which lesson is the current one
+  const book = useLessons(lang, passes)
   const [courses, setCourses] = useState<CourseSummary[] | null>(null)
-  const [open, setOpen] = useState<string | null>(() => (linked ? linked.replace(/-\d+$/, '') : null))
+  const [open, setOpen] = useState<string | null>(() => (linked ? courseOf(linked) : null))
   const [loaded, setLoaded] = useState<{ course: CourseSummary; lessons: Lesson[] } | null>(null)
   const detail = loaded && loaded.course.id === open ? loaded : null
   const [lessonId, setLessonId] = useState<string | null>(linked)
@@ -271,8 +294,14 @@ export default function Courses({ lang }: { lang: LangCode }) {
 
   function closeTest() {
     tests.close()
-    if (linkedTest) router.replace(`/languages/${lang}?tab=course`)
     refresh()
+    setPasses(n => n + 1)
+  }
+
+  function openLesson(id: string) {
+    setError(null)
+    setOpen(courseOf(id))
+    setLessonId(id)
   }
 
   if (tests.test) {
@@ -288,24 +317,21 @@ export default function Courses({ lang }: { lang: LangCode }) {
       />
     )
   }
-  if (tests.writing) {
-    return (
-      <div className={`${card} flex items-center gap-3`} role="status">
-        <ClipboardCheck size={18} className="animate-pulse" style={{ color: accent }} />
-        <span className="text-[13.5px] text-[var(--muted-foreground)]">{t('test.writing')}</span>
-      </div>
-    )
-  }
+  if (tests.writing) return <TestWriting lang={lang} />
 
   const lesson = detail?.lessons.find(l => l.id === lessonId)
   if (open && detail && lesson) {
     return (
       <LessonView
+        key={lesson.id}
+        next={book?.lessons[book.lessons.findIndex(l => l.id === lesson.id) + 1]}
+        onOpen={openLesson}
+        testQueued={tests.queued > 0}
         courseId={open}
         lesson={lesson}
         lang={lang}
         onBack={() => setLessonId(null)}
-        onChanged={refresh}
+        onChanged={() => { refresh(); setPasses(n => n + 1) }}
         onTest={() => tests.open({ body: { scope: 'lesson', lesson_id: lesson.id } })}
         testError={tests.error}
       />
@@ -355,9 +381,16 @@ export default function Courses({ lang }: { lang: LangCode }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[13.5px] text-[var(--muted-foreground)]">{t('course.intro')}</p>
-      {tests.error && <p role="alert" className="text-[12.5px] text-[var(--destructive)]">{tests.error}</p>}
-      <TestsPanel lang={lang} onStart={body => tests.open({ body })} onOpen={id => tests.open({ id })} refresh={tests.queued} />
+      {book?.current && (
+        <button type="button" onClick={() => openLesson(book.current!.id)} className="flex items-center gap-4 rounded-2xl border-2 bg-[var(--card)] p-5 text-left hover:bg-[var(--muted)]/30" style={{ borderColor: accent }}>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[12.5px] text-[var(--muted-foreground)]">{t('lesson.yours')}</span>
+            <span lang={lang} className="block text-[18px] font-semibold">{book.current.title}</span>
+          </span>
+          <span className={primary}>{t('lesson.open')}</span>
+        </button>
+      )}
+      {!book?.current && <p className="text-[13.5px] text-[var(--muted-foreground)]">{t('course.intro')}</p>}
       <TextbookDrop busy={uploading} onFile={file => void upload(file)} compact={(courses ?? []).length > 0} />
       {error && <p role="alert" className="text-[12.5px] text-[var(--destructive)]">{error}</p>}
       {(courses ?? []).map(course => {

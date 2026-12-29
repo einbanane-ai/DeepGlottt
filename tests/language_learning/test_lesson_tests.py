@@ -285,7 +285,7 @@ async def test_plan_test_session_writes_once_and_ticks_off(
     first = await lesson_tests.make_test(store, "de", session_id="t1")
     assert [x["id"] for x in first["lessons"]] == ["c-1"]  # up to the session's lesson
     assert (await lesson_tests.make_test(store, "de", session_id="t1"))["id"] == first["id"]
-    assert instructor.session_link("de", "test", "c-1", "t1") == "/languages/de?tab=course&test=t1"
+    assert instructor.session_link("de", "test", "c-1", "t1") == "/languages/de?tab=tests&test=t1"
     exercises = first["exercises"]
     await lesson_tests.check_test(
         store, first["id"], [{"index": i, "answer": x["answer"]} for i, x in enumerate(exercises)]

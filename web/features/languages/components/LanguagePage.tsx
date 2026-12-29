@@ -39,19 +39,13 @@ const FormsTrainer = dynamic(() => import('./FormsTrainer'))
 const ScriptTrack = dynamic(() => import('./ScriptTrack'))
 const Journal = dynamic(() => import('./Journal'))
 const OwnMaterial = dynamic(() => import('./OwnMaterial'))
+const Tests = dynamic(() => import('./Tests'))
+const Alphabet = dynamic(() => import('./Alphabet'))
 const PlacementTest = dynamic(() => import('./PlacementTest'))
 import { articleFor, RubyText, WordBack } from './WordFace'
 import KeyboardButton from './KeyboardButton'
-
-type Tab = 'review' | 'plan' | 'forms' | 'script' | 'talk' | 'journal' | 'material' | 'read' | 'listen' | 'course' | 'words' | 'progress' | 'mistakes' | 'settings'
-const TABS: Tab[] = ['review', 'plan', 'forms', 'script', 'talk', 'journal', 'material', 'read', 'listen', 'course', 'words', 'progress', 'mistakes', 'settings']
-/** The tab row in three groups; Settings opens from the header instead. */
-const TAB_GROUPS: Tab[][] = [
-  ['review', 'plan', 'course', 'forms', 'script'],
-  ['talk', 'journal', 'read', 'listen', 'material'],
-  ['words', 'progress', 'mistakes'],
-]
-const TAB_LABEL: Record<Tab, string> = { review: 'Review', plan: 'instructor.tab', forms: 'forms.tab', script: 'script.tab', journal: 'journal.tab', material: 'material.tab', talk: 'talk.tab', read: 'read.tab', listen: 'listen.tab', course: 'course.tab', words: 'Words', progress: 'progress.tab', mistakes: 'Mistakes', settings: 'Settings' }
+import LanguageTabs, { LessonStrip } from './LanguageTabs'
+import { sectionOf, tabFrom, tabHref } from '../lib/tabs'
 
 function StatusBadge({ word }: { word: Word }) {
   const { t } = useTranslation()
@@ -441,70 +435,6 @@ function RetakeTest({ lang, name, onDone }: { lang: LangCode; name: string; onDo
   )
 }
 
-/** The tab row. On a phone it scrolls sideways: the open tab is kept in view and a fade
- * at the edge shows that more tabs follow. */
-/** Tabs only some languages have. */
-const TAB_LANGS: Partial<Record<Tab, LangCode[]>> = { script: ['ja'] }
-const hasTab = (name: Tab, lang: LangCode) => !TAB_LANGS[name] || TAB_LANGS[name]!.includes(lang)
-
-function TabBar({ tab, lang, accent, onSelect }: { tab: Tab; lang: LangCode; accent: string; onSelect: (tab: Tab) => void }) {
-  const { t } = useTranslation()
-  const bar = useRef<HTMLDivElement>(null)
-  const [more, setMore] = useState(false)
-  const measure = useCallback(() => {
-    const el = bar.current
-    if (el) setMore(el.scrollLeft + el.clientWidth < el.scrollWidth - 4)
-  }, [])
-  useEffect(() => {
-    const el = bar.current
-    if (!el) return
-    const active = el.querySelector<HTMLElement>('[aria-selected="true"]')
-    if (active) {
-      const left = active.offsetLeft - el.offsetLeft
-      if (left < el.scrollLeft || left + active.offsetWidth > el.scrollLeft + el.clientWidth) {
-        el.scrollTo({ left: Math.max(0, left - 16), behavior: 'smooth' })
-      }
-    }
-    measure()
-  }, [tab, measure])
-  useEffect(() => {
-    window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
-  }, [measure])
-  return (
-    <div className="relative -mx-4 mb-5 sm:mx-0">
-      <div
-        ref={bar}
-        role="tablist"
-        data-tour="tour-tabs"
-        onScroll={measure}
-        className="flex gap-1 overflow-x-auto border-b border-[var(--border)] px-4 [scrollbar-width:none] sm:px-0"
-      >
-        {TAB_GROUPS.map((group, index) => (
-          <div key={group[0]} className="flex shrink-0 items-stretch gap-1">
-            {index > 0 && <span aria-hidden className="mx-1 my-2.5 w-px bg-[var(--border)]" />}
-            {group.filter(name => hasTab(name, lang)).map(name => (
-              <button
-                key={name}
-                role="tab"
-                type="button"
-                data-tour={`tour-tab-${name}`}
-                aria-selected={tab === name}
-                onClick={() => onSelect(name)}
-                className={`-mb-px shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-[13px] font-medium transition-colors ${tab === name ? 'text-[var(--foreground)]' : 'border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`}
-                style={tab === name ? { borderColor: accent } : undefined}
-              >
-                {t(TAB_LABEL[name])}
-              </button>
-            ))}
-          </div>
-        ))}
-      </div>
-      {more && <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[var(--background)] to-transparent" />}
-    </div>
-  )
-}
-
 function fastTrackDismissed(lang: LangCode): boolean {
   try {
     return browserStorage.readRaw('local', fastTrackKey(lang)) === '1'
@@ -518,8 +448,8 @@ export default function LanguagePage({ lang }: { lang: LangCode }) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const requested = searchParams?.get('tab') as Tab | null
-  const tab: Tab = requested && TABS.includes(requested) && hasTab(requested, lang) ? requested : 'review'
+  const tab = tabFrom(searchParams)
+  const section = sectionOf(tab)?.id
   const [summary, setSummary] = useState<LanguageSummary | null>(null)
 
   const refresh = useCallback(() => {
@@ -585,13 +515,16 @@ export default function LanguagePage({ lang }: { lang: LangCode }) {
           </button>
         </div>
       )}
-      <TabBar
-        tab={tab}
-        lang={lang}
-        accent={accent}
-        onSelect={name => router.replace(name === 'review' ? pathname : `${pathname}?tab=${name}`)}
-      />
+      <LanguageTabs tab={tab} accent={accent} onSelect={name => router.replace(tabHref(lang, name))} />
       <div className="mx-auto w-full max-w-[760px]">
+        {(section === 'learn' || section === 'practice') && <LessonStrip key={tab} lang={lang} accent={accent} />}
+        {(tab === 'review' || tab === 'words') && (
+          <div className="mb-3 flex justify-end">
+            <Link href={tabHref(lang, tab === 'words' ? 'review' : 'words')} className="text-[12.5px] text-[var(--muted-foreground)] underline-offset-2 hover:text-[var(--foreground)] hover:underline">
+              {tab === 'words' ? `← ${t('Review')}` : `${t('tabs.allWords')} →`}
+            </Link>
+          </div>
+        )}
         {tab === 'review' && <ReviewSession lang={lang} onChange={refresh} />}
         {tab === 'words' && (
           <WordList
@@ -604,7 +537,8 @@ export default function LanguagePage({ lang }: { lang: LangCode }) {
         )}
         {tab === 'plan' && <Instructor lang={lang} />}
         {tab === 'forms' && <FormsTrainer lang={lang} />}
-        {tab === 'script' && lang === 'ja' && <ScriptTrack />}
+        {tab === 'script' && (lang === 'ja' ? <ScriptTrack /> : <Alphabet lang={lang} />)}
+        {tab === 'tests' && <Tests lang={lang} />}
         {tab === 'talk' && <Conversation lang={lang} />}
         {tab === 'journal' && <Journal lang={lang} />}
         {tab === 'material' && <OwnMaterial lang={lang} />}
