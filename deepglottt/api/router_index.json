@@ -1,5 +1,5 @@
 {
-  "fingerprint": "173c316bffc535186499281ac0f3096fcc0f3148d799ca47f30eb891c97d5cc8",
+  "fingerprint": "e46c59938455ef352d46317b0cb046aa96be721c6ace9d9e275d6a788d4de998",
   "routers": {
     "deepglottt.api.routers.auth:router": [
       {
@@ -727,6 +727,14 @@
       {
         "path": "/ai-status",
         "name": "ai_status",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/chat-focus",
+        "name": "chat_focus",
         "kind": "http",
         "methods": [
           "GET"

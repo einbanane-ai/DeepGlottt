@@ -1332,6 +1332,8 @@ export interface FormSet {
   paradigm: string
   name: string
   items: FormItem[]
+  /** The pattern and the words' tables, taught before the gaps until the paradigm is learned. */
+  lesson: { tip: string; words: { word: string; gloss: string; rows: FormTable['rows'] }[] } | null
 }
 
 export interface FormCheck {
@@ -1653,4 +1655,17 @@ export function backupHref(): string {
 
 export function restoreBackup(file: File): Promise<{ words: number; reviews: number; languages: LangCode[]; kept: string }> {
   return upload('/backup/restore', file)
+}
+
+// ---------- the chat's Language menu (deepglottt/language_learning/chat_focus.py) ----------
+
+export interface ChatFocusLanguage {
+  code: LangCode
+  native_name: string
+  level: string
+  lessons: { id: string; title: string; passed: boolean; current: boolean }[]
+}
+
+export function getChatFocus(signal?: AbortSignal): Promise<{ languages: ChatFocusLanguage[] }> {
+  return json('/chat-focus', { signal })
 }

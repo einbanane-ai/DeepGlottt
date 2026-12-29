@@ -679,6 +679,16 @@ def _local_day(stamp: str, tz) -> str:
     return datetime.fromisoformat(stamp).astimezone(tz).date().isoformat()
 
 
+def _reviews_cleared(store: LanguageStore, code: str, tz_name: str | None) -> bool:
+    """Whether the learner studied words today and has none left: a small pile is a whole review."""
+    from deepglottt.language_learning import service
+
+    now, tz = datetime.now(UTC), service.zone(tz_name)
+    counts = service.language_summary(store, code, now, tz)["counts"]
+    studied = counts["reviews_today"] or counts["new_today"]
+    return bool(studied) and not counts["due"] and not counts["new_available"]
+
+
 def refresh_done(store: LanguageStore, code: str, tz_name: str | None) -> None:
     """Tick off sessions the learner has done: reviews that day, a passed lesson, a talk, a passed
     drill, reading or test."""
@@ -740,6 +750,9 @@ def refresh_done(store: LanguageStore, code: str, tz_name: str | None) -> None:
                 (code,),
             ).fetchall()
         }
+    cleared = any(r["kind"] == "review" and r["day"] == today for r in open_rows) and (
+        _reviews_cleared(store, code, tz_name)
+    )
     review_days: dict[str, int] = {}
     for r in reviews:
         key = _local_day(r["reviewed_at"], tz)
@@ -754,7 +767,7 @@ def refresh_done(store: LanguageStore, code: str, tz_name: str | None) -> None:
     for row in open_rows:
         kind, day = row["kind"], row["day"]
         finished = (
-            (kind == "review" and review_days.get(day, 0) >= 10)
+            (kind == "review" and (review_days.get(day, 0) >= 10 or (cleared and day == today)))
             or (kind == "lesson" and row["target"] in passed_lessons)
             or (kind == "talk" and day in talk_days)
             or (kind == "drill" and row["id"] in drill_sessions)

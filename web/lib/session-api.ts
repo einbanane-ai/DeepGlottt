@@ -110,6 +110,8 @@ export interface SessionPreferences {
   /** Create mode: the artifact kind ("skill" | "persona") every turn of this
    *  conversation authors towards; "" / absent when not in create mode. */
   create_target?: string;
+  /** The language and lessons this conversation is about ("pl:<lesson id>"). */
+  study_focus?: string;
   /** Session-level persona preference; "" / absent = Default (no persona). */
   persona?: string;
   /** Who the conversation is handed to — `partner:<id>` / `subagent:<name>`;

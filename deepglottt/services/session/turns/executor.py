@@ -584,6 +584,11 @@ class TurnExecutor:
                 else ""
             )
             active_persona = requested_persona if persona_context else ""
+            study_focus_prompt = ""
+            if payload.get("study_focus"):
+                from deepglottt.language_learning.chat_focus import focus_prompt
+
+                study_focus_prompt = focus_prompt(str(payload["study_focus"]))
 
             from deepglottt.services.skill.runtime import skill_manifest
 
@@ -1028,6 +1033,8 @@ class TurnExecutor:
                     # string, like every other turn-kind flag here, means
                     # "not active" rather than absent.
                     "create_target": payload.get("create_target") or "",
+                    # The language and lessons the learner picked to talk about.
+                    "study_focus_prompt": study_focus_prompt,
                     "reading_material_id": _reading_material_id(payload.get("reading_material_id")),
                     "reading_material_revision": _reading_material_revision(
                         payload.get("reading_material_revision")

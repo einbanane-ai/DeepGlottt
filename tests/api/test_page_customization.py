@@ -26,14 +26,16 @@ async def test_customization_sections_preserve_other_settings_and_are_private(
             controls={"voice": False},
             starters={
                 "explain": [{"label": "My title", "prompt": "Private personal prompt"}],
-                "solve": [],
+                "practice": [],
+                "solve": [],  # a group that no longer exists: dropped, not refused
             },
         )
     )
     assert response["learning"]["hidden_features"] == ["mastery"]
     assert response["chat"]["controls"]["voice"] is False
     assert response["chat"]["controls"]["skills"] is True
-    assert response["chat"]["starters"]["solve"] == []
+    assert response["chat"]["starters"]["practice"] == []
+    assert "solve" not in response["chat"]["starters"]
     assert json.loads(path.read_text())["theme"] == "dark"
     assert "page_customization" not in await settings.get_ui_settings()
     # Changing the account-resolved file cannot expose the previous account's prompts.

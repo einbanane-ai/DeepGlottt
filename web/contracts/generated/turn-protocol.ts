@@ -91,6 +91,7 @@ export type SelectionTutorContext = {
 } | null;
 export type SessionId = string | null;
 export type Skills = string[];
+export type StudyFocus = string | null;
 export type SubagentConsultBudget = number | null;
 export type SupersededTurnId = string | null;
 export type TimedMediaId = string | null;
@@ -330,6 +331,7 @@ export interface StartTurnCommand {
   selection_tutor_context?: SelectionTutorContext;
   session_id?: SessionId;
   skills?: Skills;
+  study_focus?: StudyFocus;
   subagent_consult_budget?: SubagentConsultBudget;
   superseded_turn_id?: SupersededTurnId;
   timed_media_id?: TimedMediaId;

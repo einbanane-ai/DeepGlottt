@@ -205,6 +205,12 @@ class TurnRequest(BaseModel):
     # session state like ``persona``: null/empty clears it. Unknown kinds are
     # ignored by the creator extension (see deepglottt.services.creations).
     create_target: str | None = Field(default=None, pattern=r"^$|^[a-z][a-z0-9_]{0,31}$")
+    # The language this conversation is about, with up to five textbook lessons:
+    # "pl" or "pl:<lesson id>,<lesson id>". Durable like ``create_target``.
+    study_focus: str | None = Field(
+        default=None,
+        pattern=r"^$|^[a-z]{2}(:[A-Za-z0-9_-]{1,80}(,[A-Za-z0-9_-]{1,80}){0,4})?$",
+    )
     llm_selection: LLMSelection | None = None
     workspace_mode: str | None = None
     # Content workspace ownership; omitted means inherit, null/empty means the general workspace.

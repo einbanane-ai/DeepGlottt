@@ -75,6 +75,7 @@ _REPLAY_SNAPSHOT_FIELDS: dict[str, str] = {
     "mcp": "mcp",
     "persona": "persona",
     "create_target": "createTarget",
+    "study_focus": "studyFocus",
     "llm_selection": "llmSelection",
     "workspace_mode": "workspaceMode",
     "workspace_id": "workspaceId",
@@ -769,6 +770,8 @@ class TurnRequestPreparer:
             # client sends create_target on every turn, so its presence alone
             # (including an empty/null clear) is what makes it durable.
             preference_update["create_target"] = payload.get("create_target") or ""
+        if "study_focus" in payload:
+            preference_update["study_focus"] = payload.get("study_focus") or ""
         if skills_explicit:
             preference_update["skills"] = selected_skills
         if mcp_explicit:
@@ -1196,6 +1199,12 @@ class TurnRequestPreparer:
                 overrides.get("create_target")
                 if "create_target" in overrides
                 else snapshot.get("createTarget") or preferences.get("create_target")
+            )
+            or None,
+            "study_focus": (
+                overrides.get("study_focus")
+                if "study_focus" in overrides
+                else snapshot.get("studyFocus") or preferences.get("study_focus")
             )
             or None,
             # Recovered from the original turn's snapshot so the regenerate runs

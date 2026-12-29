@@ -68,6 +68,8 @@ _RESPONSE_LANGUAGE_ALIASES: dict[str, str] = {
     "हिंदी": "hi",
     "hungarian": "hu",
     "magyar": "hu",
+    "dutch": "nl",
+    "nederlands": "nl",
 }
 
 

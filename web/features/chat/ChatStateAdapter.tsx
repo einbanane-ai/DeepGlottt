@@ -235,6 +235,9 @@ export interface ChatState {
    *  reset after send — only an explicit removal or mode change clears it)
    *  and persisted on the session like `noteDocumentId`. */
   createTarget: string | null;
+  /** The language this conversation is about, and any lessons added to it:
+   *  "pl" or "pl:<lesson id>,<lesson id>". Kept like `createTarget`. */
+  studyFocus: string | null;
   /** What this mastery conversation is for — "outline" | "study" | "review".
    *  Durable like the path id and decided when the conversation is opened: it
    *  picks the tutor's prompt block and narrows its tool surface, so a session
@@ -289,6 +292,7 @@ export interface SessionConfiguration {
   masterySessionMode?: string | null;
   noteDocumentId?: string | null;
   createTarget?: string | null;
+  studyFocus?: string | null;
   workspaceId?: string | null;
   enabledTools?: string[];
 }
@@ -358,6 +362,7 @@ export interface MessageRequestSnapshot {
   timedMediaId?: string;
   persona?: string;
   createTarget?: string | null;
+  studyFocus?: string | null;
   memoryReferences?: MemoryReferencePayload;
   llmSelection?: LLMSelection | null;
   /** Stable identity of the material open for this turn. */
@@ -447,6 +452,7 @@ interface SessionSnapshot {
   masterySessionMode?: string | null;
   noteDocumentId?: string | null;
   createTarget?: string | null;
+  studyFocus?: string | null;
   workspaceId?: string | null;
   personaSelection?: string;
   answerBy?: string | null;
@@ -472,6 +478,7 @@ type Action =
   | { type: "SET_ANSWER_BY"; answerBy: string | null }
   | { type: "SET_RESOURCE_SELECTION"; selection: ResourceSelection }
   | { type: "SET_CREATE_TARGET"; createTarget: string | null }
+  | { type: "SET_STUDY_FOCUS"; studyFocus: string | null }
   | { type: "SET_LANGUAGE"; lang: string }
   | { type: "SET_REPLY_LANGUAGE_OVERRIDE"; key: string; language: string | null }
   | {
@@ -578,6 +585,7 @@ function createSessionEntry(
     masterySessionMode: null,
     noteDocumentId: null,
     createTarget: null,
+    studyFocus: null,
     workspaceId: activeWorkspaceId() || null,
     personaSelection: "",
     answerBy: null,
@@ -916,6 +924,11 @@ function reduce(state: ProviderState, action: Action): ProviderState {
       return updateSelectedSession(state, (session) => ({
         ...session,
         resourceSelection: action.selection,
+      }));
+    case "SET_STUDY_FOCUS":
+      return updateSelectedSession(state, (session) => ({
+        ...session,
+        studyFocus: action.studyFocus,
       }));
     case "SET_CREATE_TARGET":
       return updateSelectedSession(state, (session) => ({
@@ -1454,6 +1467,8 @@ function reduce(state: ProviderState, action: Action): ProviderState {
               action.createTarget !== undefined
                 ? action.createTarget
                 : existing.createTarget,
+            studyFocus:
+              action.studyFocus !== undefined ? action.studyFocus : existing.studyFocus,
             workspaceId: action.workspaceId !== undefined ? action.workspaceId : existing.workspaceId,
             personaSelection:
               action.personaSelection !== undefined
@@ -1771,6 +1786,7 @@ interface ChatContextValue {
   /** Create mode: the artifact kind this conversation authors towards, or
    *  null to leave it. */
   setCreateTarget: (createTarget: string | null) => void;
+  setStudyFocus: (studyFocus: string | null) => void;
   setLanguage: (lang: string) => void;
   setReplyLanguageOverride: (language: string | null) => Promise<void>;
   sendMessage: (
@@ -2934,6 +2950,10 @@ export function ChatStateAdapterProvider({
           typeof session.preferences?.create_target === "string"
             ? session.preferences.create_target || null
             : null,
+        studyFocus:
+          typeof session.preferences?.study_focus === "string"
+            ? session.preferences.study_focus || null
+            : null,
         workspaceId: session.preferences?.workspace_id || null,
         personaSelection:
           typeof session.preferences?.persona === "string"
@@ -3174,6 +3194,9 @@ export function ChatStateAdapterProvider({
       const effectiveCreateTarget =
         exactReplay ? (replaySnapshot?.createTarget ?? null) :
         replaySnapshot?.createTarget ?? session.createTarget ?? null;
+      const effectiveStudyFocus =
+        exactReplay ? (replaySnapshot?.studyFocus ?? null) :
+        replaySnapshot?.studyFocus ?? session.studyFocus ?? null;
       const effectiveMemoryReferences =
         exactReplay ? replaySnapshot?.memoryReferences :
         replaySnapshot?.memoryReferences ?? memoryReferences;
@@ -3307,6 +3330,7 @@ export function ChatStateAdapterProvider({
         ...(options?.masterySkip ? { masterySkip: options.masterySkip } : {}),
         ...(effectivePersona ? { persona: effectivePersona } : {}),
         ...(effectiveCreateTarget ? { createTarget: effectiveCreateTarget } : {}),
+        ...(effectiveStudyFocus ? { studyFocus: effectiveStudyFocus } : {}),
         ...(effectiveMemoryReferences?.length
           ? { memoryReferences: [...effectiveMemoryReferences] }
           : {}),
@@ -3476,6 +3500,7 @@ export function ChatStateAdapterProvider({
         noteDocumentId: session.noteDocumentId || null,
         // Always sent, string or null — the wire contract for create mode.
         createTarget: effectiveCreateTarget,
+        studyFocus: effectiveStudyFocus,
         noteGeneration: options?.noteGeneration ?? replaySnapshot?.noteGeneration ?? null,
         masteryAnswer: options?.masteryAnswer ?? replaySnapshot?.masteryAnswer ?? null,
         masterySkip: options?.masterySkip ?? replaySnapshot?.masterySkip ?? null,
@@ -3870,6 +3895,7 @@ export function ChatStateAdapterProvider({
       masterySessionMode: current.masterySessionMode,
       noteDocumentId: current.noteDocumentId,
       createTarget: current.createTarget,
+      studyFocus: current.studyFocus,
       workspaceId: current.workspaceId,
       personaSelection: current.personaSelection,
       answerBy: current.answerBy,
@@ -3972,6 +3998,9 @@ export function ChatStateAdapterProvider({
   }, []);
   const setCreateTarget = useCallback((createTarget: string | null) => {
     dispatch({ type: "SET_CREATE_TARGET", createTarget });
+  }, []);
+  const setStudyFocus = useCallback((studyFocus: string | null) => {
+    dispatch({ type: "SET_STUDY_FOCUS", studyFocus });
   }, []);
 
   const setLanguage = useCallback((lang: string) => {
@@ -4385,6 +4414,7 @@ export function ChatStateAdapterProvider({
       setAnswerBy,
       setResourceSelection,
       setCreateTarget,
+      setStudyFocus,
       setLanguage,
       setReplyLanguageOverride,
       sendMessage,
@@ -4423,6 +4453,7 @@ export function ChatStateAdapterProvider({
       setAnswerBy,
       setResourceSelection,
       setCreateTarget,
+      setStudyFocus,
       setLanguage,
       setReplyLanguageOverride,
       sendMessage,

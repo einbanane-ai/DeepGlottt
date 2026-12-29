@@ -120,6 +120,7 @@ ResponseLanguage = Literal[
     "tr",
     "hi",
     "hu",
+    "nl",
 ]
 
 

@@ -45,6 +45,8 @@ export interface StartTurnInput {
    *  off. Sent on every turn, unlike most fields here which are omitted to
    *  preserve the session's value. */
   createTarget?: string | null;
+  /** The language and lessons the conversation is about; sent on every turn. */
+  studyFocus?: string | null;
   masteryPathLeaseManaged?: boolean;
   masteryAnswer?: MasteryCardAnswer | null;
   masterySkip?: MasteryCardSkip | null;

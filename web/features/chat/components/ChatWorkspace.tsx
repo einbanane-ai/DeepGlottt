@@ -298,6 +298,7 @@ export default function ChatWorkspace() {
     setAnswerBy,
     setResourceSelection,
     setCreateTarget,
+    setStudyFocus,
     setReplyLanguageOverride,
     sendMessage,
     queueMessage,
@@ -3002,6 +3003,8 @@ export default function ChatWorkspace() {
                 onResourceSelectionChange={setResourceSelection}
                 createTarget={state.createTarget}
                 onCreateTargetChange={setCreateTarget}
+                studyFocus={state.studyFocus}
+                onStudyFocusChange={setStudyFocus}
                 onToggleMemoryFile={handleToggleMemoryFile}
                 onSend={handleSend}
                 awaitingUserReply={awaitingUserReply}

@@ -41,12 +41,6 @@ export const ExplainMark = mark('ExplainMark', [
   ['path', { d: 'M6.5 13.5h3' }],
 ])
 
-/** Solve: the root sign over an unknown. */
-export const SolveMark = mark('SolveMark', [
-  ['path', { d: 'M1.5 8.5h1.75l2.25 5 3.25-11h5.75' }],
-  ['path', { d: 'M10 6.5l3.5 4.5M13.5 6.5 10 11' }],
-])
-
 /** Practice: a list of items, one done, one to do. */
 export const PracticeMark = mark('PracticeMark', [
   ['path', { d: 'M2.25 4.25l1.5 1.5 2.75-3' }],

@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 
-export const STARTER_GROUPS = ['explain', 'solve', 'practice', 'plan', 'research'] as const
+export const STARTER_GROUPS = ['explain', 'practice', 'plan', 'research'] as const
 export type StarterGroup = (typeof STARTER_GROUPS)[number]
 export interface StarterPrompt {
   label: string

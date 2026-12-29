@@ -10,7 +10,6 @@ import {
   PlanMark,
   PracticeMark,
   ResearchMark,
-  SolveMark,
   type StarterIcon,
 } from "./StarterIcons";
 import { useOutsideClick } from "@/hooks/use-outside-click";
@@ -67,7 +66,6 @@ const ready = (items: Suggestion[]): View => ({ kind: "ready", item: items[0] })
  */
 const GUIDES: readonly { id: StarterGroup; icon: StarterIcon }[] = [
   { id: "explain", icon: ExplainMark },
-  { id: "solve", icon: SolveMark },
   { id: "practice", icon: PracticeMark },
   { id: "plan", icon: PlanMark },
   { id: "research", icon: ResearchMark },

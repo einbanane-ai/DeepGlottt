@@ -282,6 +282,7 @@ function emptyChatState(): ChatState {
     masterySessionMode: null,
     noteDocumentId: null,
     createTarget: null,
+    studyFocus: null,
     workspaceId: null,
     personaSelection: '',
     answerBy: null,

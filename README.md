@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 3.5" src="https://img.shields.io/badge/version-3.5-6084D2">
+  <img alt="Version 3.6" src="https://img.shields.io/badge/version-3.6-6084D2">
   <img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue">
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white">
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white">
@@ -108,7 +108,7 @@ in English.
 - **More input:** readings aimed at about 97% words you know (each shows its coverage), story
   series with the same characters part after part, an input-first plan mix with listening sessions,
   Talk without corrections, and reading and listening counted in the weekly review.
-- **Forms trainer:** verb tenses, noun cases and adjective endings drilled one gap at a time in a
+- **Forms trainer:** the pattern and a few model words first, then verb tenses, noun cases and adjective endings drilled one gap at a time in a
   short frame ("dem ___", "nie ma ___", "que tu ___"), from your own words first; the full table of
   any word is one click away, and mistakes go to your log and Progress.
 - **Japanese script:** kana, then the kanji of the words you learn, each with animated stroke order,
@@ -173,7 +173,8 @@ in English.
 - **Progress:** study time, retention, vocabulary growth, a two-week review forecast, grammar
   mastery and recurring mistakes.
 - **Installable phone app (PWA)** that opens full screen with the microphone working.
-- **Chat** with suggested starting points drawn from what you're learning: your next textbook
+- **Chat** that knows which language you mean: pick it under the message box, add up to five
+  textbook lessons, and choose the language of the answers. It opens with suggested starting points drawn from what you're learning: your next textbook
   lesson, recent mistakes and words that keep slipping.
 - **Onboarding** that asks which languages you speak, have started and want to learn, with a short
   placement test, followed by a **guided tour** of the whole app.
@@ -409,6 +410,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for conventions (translations, routers, c
 | ✅ | **v3.3 Keyboards and stripes:** an on-screen keyboard for each language, and a flag stripe on Glotti's chest for every language you study, with a border for your best streak in it |
 | ✅ | **v3.4 Update notice:** the dashboard says when a new version is out, with the download or the steps; links to other sites open in your browser from the Mac and Linux apps |
 | ✅ | **v3.5 Checkup:** a review of the code: the review queue opens about 30 times faster, deleting, backups and Anki export work in the Mac and Linux apps, PDFs can be attached in chat again, and many smaller fixes |
+| ✅ | **v3.6 Taught first:** the forms trainer explains a pattern and shows its tables before it asks, a Language menu in chat (what to talk about, which lessons, which language to answer in), Dutch as an answer language, and short review sessions tick themselves off in the study plan |
 
 Details, decisions and measured performance are in [DEEPGLOTTT.md](DEEPGLOTTT.md).
 

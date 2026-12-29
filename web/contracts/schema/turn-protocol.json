@@ -1321,6 +1321,19 @@
           "title": "Skills",
           "type": "array"
         },
+        "study_focus": {
+          "anyOf": [
+            {
+              "pattern": "^$|^[a-z]{2}(:[A-Za-z0-9_-]{1,80}(,[A-Za-z0-9_-]{1,80}){0,4})?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Study Focus"
+        },
         "subagent_consult_budget": {
           "anyOf": [
             {

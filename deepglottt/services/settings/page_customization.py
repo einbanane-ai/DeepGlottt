@@ -2,11 +2,11 @@
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 ShortText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
 PromptText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
-Guide = Literal["explain", "solve", "practice", "plan", "research"]
+Guide = Literal["explain", "practice", "plan", "research"]
 
 
 class StarterPrompt(BaseModel):
@@ -32,6 +32,14 @@ class ChatPageCustomization(BaseModel):
     starters: dict[Guide, Annotated[list[StarterPrompt], Field(max_length=20)]] = Field(
         default_factory=dict
     )
+
+    @field_validator("starters", mode="before")
+    @classmethod
+    def _drop_solve(cls, value):
+        """The "solve" group is gone, but saved customizations may still name it."""
+        return (
+            {k: v for k, v in value.items() if k != "solve"} if isinstance(value, dict) else value
+        )
 
 
 class LearningPageCustomization(BaseModel):

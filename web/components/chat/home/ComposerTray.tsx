@@ -23,6 +23,7 @@ import {
   type TrayPlacement,
 } from "./ComposerTrayMenu";
 import AnswerModeMenu, { AgentLinkMenu, type AgentLinkProps, type AnswerModeProps } from "./AnswerModeMenu";
+import LanguageMenu, { type TrayLanguage } from "./LanguageMenu";
 import { ConnectorHubIcon, SkillDeckIcon, modeIcon } from "./ComposerIcons";
 import type { ComposerControls } from "@/lib/page-customization";
 import { useTrayFold } from "./ComposerTrayFold";
@@ -131,6 +132,7 @@ export function ComposerTray({
   controls,
   placement,
   mode,
+  language,
   resources,
   create,
   agents,
@@ -141,6 +143,7 @@ export function ComposerTray({
   placement: TrayPlacement;
   controls?: ComposerControls;
   mode?: TrayMode;
+  language?: TrayLanguage;
   resources?: TrayResources;
   create?: TrayCreate;
   agents?: AgentLinkProps;
@@ -178,6 +181,7 @@ export function ComposerTray({
       </Tooltip>
       <div id={rowId} className="dt-tray-bar" inert={fold.away}>
         {mode && <ModeMenu {...mode} placement={placement} />}
+        {language && <LanguageMenu {...language} placement={placement} />}
         {resources && controls?.skills !== false && <SkillsMenu {...resources} placement={placement} />}
         {resources && controls?.mcp !== false && <ConnectorsMenu {...resources} placement={placement} />}
         {create && controls?.create !== false && <CreateMenu {...create} placement={placement} />}

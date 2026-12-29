@@ -940,6 +940,9 @@ def _request_snapshot_metadata(
     create_target = str(payload.get("create_target") or "")
     if create_target:
         snapshot["createTarget"] = create_target
+    study_focus = str(payload.get("study_focus") or "")
+    if study_focus:
+        snapshot["studyFocus"] = study_focus
     if llm_selection:
         snapshot["llmSelection"] = llm_selection
     metadata: dict[str, Any] = {"request_snapshot": snapshot}

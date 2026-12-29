@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 import gzip
 import json
 from pathlib import Path
@@ -136,6 +136,33 @@ async def test_drill_is_written_scored_and_ticks_its_session(store, monkeypatch)
     instructor.refresh_done(store, "de", "UTC")
     with store.connect() as conn:
         assert conn.execute("SELECT done_at FROM plan_sessions WHERE id='s1'").fetchone()[0]
+
+
+def test_a_small_review_pile_ticks_off_when_it_is_cleared(store) -> None:
+    from deepglottt.language_learning import service
+
+    instructor.ensure_schema(store)
+    today = datetime.now(UTC).date()
+    with store.connect() as conn:
+        conn.executemany(
+            "INSERT INTO plan_sessions(id, lang, day, position, week, kind, title, detail, minutes) "
+            "VALUES (?, 'de', ?, 0, 1, 'review', 'Review', '', 5)",
+            [("old", (today - timedelta(days=1)).isoformat()), ("now", today.isoformat())],
+        )
+
+    def done() -> dict:
+        instructor.refresh_done(store, "de", "UTC")
+        with store.connect() as conn:
+            return {
+                r["id"]: bool(r["done_at"]) for r in conn.execute("SELECT * FROM plan_sessions")
+            }
+
+    # A word is still waiting, so nothing is done yet.
+    assert done() == {"old": False, "now": False}
+    word = service.queue(store, "de", "UTC")["cards"][0]
+    service.review(store, "de", word["id"], 4)
+    # One review was all there was today; yesterday's missed session stays open.
+    assert done() == {"old": False, "now": True}
 
 
 def test_persona_conversation_stays_in_character(store) -> None:

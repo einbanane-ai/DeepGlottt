@@ -70,6 +70,14 @@ def ai_status():
     return {**probe(), "tutor": ai_choice.status(get_language_store())}
 
 
+@router.get("/chat-focus")
+def chat_focus():
+    """What the chat's Language menu offers: the studied languages and their lessons."""
+    from deepglottt.language_learning.chat_focus import choices
+
+    return choices(get_language_store())
+
+
 class TutorChoice(BaseModel):
     mode: Literal["auto", "model", "off"] | None = None
     # True/False: the learner's model does (not) take hard tasks; None: decide by where it runs.
@@ -167,7 +175,14 @@ def review_queue(
     limit: int = Query(default=100, ge=1, le=500),
 ):
     with errors():
-        return service.queue(get_language_store(), lang, tz, limit)
+        store = get_language_store()
+        found = service.queue(store, lang, tz, limit)
+        if not found["cards"]:  # the pile is done: tick today's review off in the study plan
+            from deepglottt.language_learning import instructor
+
+            instructor.ensure_schema(store)
+            instructor.refresh_done(store, lang, tz)
+        return found
 
 
 @router.post("/{lang}/review")

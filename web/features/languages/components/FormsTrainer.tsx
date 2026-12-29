@@ -78,9 +78,38 @@ function WordTables({ lang, word }: { lang: LangCode; word: string }) {
   return <Tables lang={lang} tables={tables} />
 }
 
-/** A set of gaps, one at a time, then the score. */
+/** What the set will ask for: the pattern, then each word with all its forms. */
+function Lesson({ lang, set, lesson, onReady }: { lang: LangCode; set: FormSet; lesson: NonNullable<FormSet['lesson']>; onReady: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <div className="flex flex-col gap-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5">
+      <div>
+        <h2 className="text-[16px] font-semibold">{set.name}</h2>
+        <p className="mt-1.5 text-[13.5px] leading-relaxed">{lesson.tip}</p>
+      </div>
+      {lesson.words.map(({ word, gloss, rows }) => (
+        <section key={word}>
+          <h3 className="mb-1.5 text-[14px]">
+            <span lang={lang} className="text-[17px] font-semibold">{word}</span>
+            {gloss && <span className="ml-2 text-[12.5px] text-[var(--muted-foreground)]">{gloss}</span>}
+          </h3>
+          <Tables lang={lang} tables={[{ paradigm: set.paradigm, name: set.name, rows }]} />
+        </section>
+      ))}
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" onClick={onReady} className="rounded-lg bg-[var(--primary)] px-4 py-2 text-[13px] font-medium text-[var(--primary-foreground)]">
+          {t('forms.lessonReady')}
+        </button>
+        <p className="min-w-0 flex-1 text-[12.5px] text-[var(--muted-foreground)]">{t('forms.lessonHint')}</p>
+      </div>
+    </div>
+  )
+}
+
+/** A set of gaps, one at a time, then the score. A set with a lesson teaches it first. */
 function Drill({ lang, set, onAgain, onBack }: { lang: LangCode; set: FormSet; onAgain: () => void; onBack: () => void }) {
   const { t } = useTranslation()
+  const [learning, setLearning] = useState(!!set.lesson)
   const [index, setIndex] = useState(0)
   const [answer, setAnswer] = useState('')
   const [given, setGiven] = useState<string[]>([])
@@ -97,7 +126,7 @@ function Drill({ lang, set, onAgain, onBack }: { lang: LangCode; set: FormSet; o
   useEffect(() => {
     if (shown) next.current?.focus()
     else input.current?.focus()
-  }, [shown, index])
+  }, [shown, index, learning])
 
   function submit(text: string) {
     setShown(gradeForm(text, item.answers))
@@ -121,6 +150,8 @@ function Drill({ lang, set, onAgain, onBack }: { lang: LangCode; set: FormSet; o
       setBusy(false)
     }
   }
+
+  if (learning && set.lesson) return <Lesson lang={lang} set={set} lesson={set.lesson} onReady={() => setLearning(false)} />
 
   if (result) {
     return (
@@ -199,12 +230,18 @@ function Drill({ lang, set, onAgain, onBack }: { lang: LangCode; set: FormSet; o
             <button type="submit" disabled={!answer.trim()} className="rounded-lg bg-[var(--primary)] px-4 py-2 font-medium text-[var(--primary-foreground)] disabled:opacity-50">
               {t('forms.check')}
             </button>
+            {set.lesson && (
+              <button type="button" onClick={() => setTable(v => !v)} className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-2 hover:bg-[var(--muted)]">
+                <Table2 size={13} /> {table ? t('forms.hideTable') : t('forms.showTable')}
+              </button>
+            )}
             <button type="button" onClick={() => submit('')} className="ml-auto text-[12.5px] text-[var(--muted-foreground)] underline-offset-2 hover:text-[var(--foreground)] hover:underline">
               {t('forms.reveal')}
             </button>
           </div>
         )}
       </form>
+      {!shown && table && <div className="mt-4"><WordTables lang={lang} word={item.word} /></div>}
       {shown && (
         <div className="mt-4 flex flex-col gap-3">
           <p className="text-[13.5px]" role="status">

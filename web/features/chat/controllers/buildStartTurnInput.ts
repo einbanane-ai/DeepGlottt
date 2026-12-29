@@ -103,6 +103,7 @@ export function buildStartTurnInput(input: StartTurnInput): StartTurnCommand {
     // CreateTarget in turn-protocol.ts) — the kind of artifact this turn
     // authors towards, or explicitly none.
     create_target: input.createTarget ?? null,
+    study_focus: input.studyFocus ?? null,
     mastery_path_lease_managed: input.masteryPathLeaseManaged ?? false,
     mastery_answer: input.masteryAnswer ?? null,
     mastery_skip: input.masterySkip ?? null,

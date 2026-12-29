@@ -153,6 +153,9 @@ class LoopPromptAssembler:
         learner_profile = str((context.metadata or {}).get("learner_profile_prompt") or "")
         if learner_profile:
             blocks.append(PromptBlock("learner_profile", learner_profile))
+        study_focus = str((context.metadata or {}).get("study_focus_prompt") or "")
+        if study_focus:
+            blocks.append(PromptBlock("study_focus", study_focus))
         if context.persona_context:
             blocks.append(PromptBlock("persona_style", context.persona_context))
         partner_policy = self._partner_turn_policy(context)

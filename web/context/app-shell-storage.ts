@@ -33,6 +33,7 @@ const SUPPORTED_RESPONSE_LANGUAGE_CODES: readonly ResponseLanguage[] = [
   "tr",
   "hi",
   "hu",
+  "nl",
 ];
 
 export function isResponseLanguage(value: unknown): value is ResponseLanguage {
@@ -69,6 +70,8 @@ const RESPONSE_LANGUAGE_ALIASES: Record<string, ResponseLanguage> = {
   "zh-cn": "zh",
   hungarian: "hu",
   magyar: "hu",
+  dutch: "nl",
+  nederlands: "nl",
 };
 
 export const ACTIVE_SESSION_STORAGE_KEY = "deepglottt.activeSessionId.tab";

@@ -20,10 +20,13 @@ from pathlib import Path
 import random
 import unicodedata
 
+from deepglottt.language_learning.form_lessons import FORM_LESSONS
 from deepglottt.language_learning.store import LanguageStore, lexeme_id
 
 DATA = Path(__file__).parent / "data" / "forms"
 SET_SIZE = 10
+LESSON_CELLS = 18  # how many forms a lesson shows at most, unless one word alone has more
+LEARNED = 0.8  # the score from which a paradigm is practised without its lesson
 # The most common words a learner at each level is expected to meet.
 LEVEL_RANK = {"A0": 300, "A1": 600, "A2": 1200, "B1": 2000, "B2": 3000, "C1": 3000, "C2": 3000}
 SOURCE = "forms"
@@ -472,6 +475,33 @@ def _level_index(level: str) -> int:
     return order.index(level) if level in order else 1
 
 
+def lesson_words(store: LanguageStore, code: str, para: Paradigm) -> list[str]:
+    """The model words to teach before the next set; empty once the paradigm is learned.
+
+    Each lesson takes the next few words, and every word is taught before lessons stop.
+    """
+    ensure_schema(store)
+    _tip, words = FORM_LESSONS.get(code, {}).get(para.key, ("", ()))
+    words = [w for w in words if has(code, w, para)]
+    if not words:
+        return []
+    per = max(1, LESSON_CELLS // max(len(cells(code, w, para)) for w in words))
+    groups = [words[i : i + per] for i in range(0, len(words), per)]
+    score = _scores(store, code).get(para.key)
+    if score and score["last"] >= LEARNED and score["sets"] >= len(groups):
+        return []
+    return groups[(score["sets"] if score else 0) % len(groups)]
+
+
+def _rows(code: str, word: str, para: Paradigm, gender: str | None = None) -> list[dict]:
+    return [
+        {"cell": cell, "forms": forms, **prompt(code, para, cell, word, gender)}
+        for cell, forms in sorted(
+            cells(code, word, para).items(), key=lambda kv: _cell_order(kv[0])
+        )
+    ]
+
+
 def make_set(
     store: LanguageStore,
     code: str,
@@ -481,15 +511,35 @@ def make_set(
     size: int = SET_SIZE,
     rng: random.Random | None = None,
 ) -> dict:
-    """A set of gaps from one paradigm. With ``word``, every gap is a form of that word."""
+    """A set of gaps from one paradigm. With ``word``, every gap is a form of that word.
+
+    Until the paradigm is learned, the set comes with a ``lesson`` (the pattern and a few
+    words' tables) and asks only for forms that lesson shows.
+    """
     para = paradigm(code, key)
     rng = rng or random.Random()
     store.ensure_seeded(code)
+    lesson = None
     if word:
         entry = store.lexeme(lexeme_id(code, word))
         if not entry or not has(code, word, para):
             raise ValueError("That word has no such table.")
         pool = [{"word": word, "rank": entry.get("rank", 0), "data": json.dumps(entry)}]
+    elif taught := lesson_words(store, code, para):
+        pool = [
+            {"word": w, "data": json.dumps(store.lexeme(lexeme_id(code, w)) or {})} for w in taught
+        ]
+        lesson = {
+            "tip": FORM_LESSONS[code][para.key][0],
+            "words": [
+                {
+                    "word": w["word"],
+                    "gloss": _gloss(w["data"]),
+                    "rows": _rows(code, w["word"], para, _gender(w["data"])),
+                }
+                for w in pool
+            ],
+        }
     else:
         level = store.profile(code).get("level", "A1")
         own = [
@@ -533,7 +583,7 @@ def make_set(
                 **prompt(code, para, cell, row["word"], _gender(row.get("data"))),
             }
         )
-    return {"paradigm": para.key, "name": para.name, "items": items}
+    return {"paradigm": para.key, "name": para.name, "items": items, "lesson": lesson}
 
 
 def table(code: str, word: str) -> list[dict]:
@@ -543,14 +593,8 @@ def table(code: str, word: str) -> list[dict]:
         word = next((w for w in known if w.casefold() == word.strip().casefold()), word)
     out = []
     for para in PARADIGMS.get(code, ()):
-        found = cells(code, word, para)
-        if not found:
-            continue
-        rows = [
-            {"cell": cell, "forms": forms, **prompt(code, para, cell, word, None)}
-            for cell, forms in sorted(found.items(), key=lambda kv: _cell_order(kv[0]))
-        ]
-        out.append({"paradigm": para.key, "name": para.name, "rows": rows})
+        if rows := _rows(code, word, para):
+            out.append({"paradigm": para.key, "name": para.name, "rows": rows})
     return out
 
 

@@ -66,7 +66,44 @@ def test_prompts_frame_the_gap() -> None:
     )
 
 
-def test_a_set_prefers_the_learners_own_words(store) -> None:
+def test_every_paradigm_has_a_lesson_whose_words_have_tables() -> None:
+    for code, paradigms in inflection.PARADIGMS.items():
+        for para in paradigms:
+            tip, words = inflection.FORM_LESSONS[code][para.key]
+            assert tip and words
+            assert [w for w in words if not inflection.has(code, w, para)] == [], (code, para.key)
+
+
+def test_a_new_paradigm_is_taught_before_it_is_asked(store) -> None:
+    first = inflection.make_set(store, "pl", "present", rng=random.Random(1))
+    taught = {w["word"]: {r["cell"] for r in w["rows"]} for w in first["lesson"]["words"]}
+    assert list(taught) == ["być", "czytać", "mówić"]
+    assert all(item["cell"] in taught[item["word"]] for item in first["items"])
+
+    def answer(found: dict, right: bool) -> None:
+        inflection.check(
+            store,
+            "pl",
+            "present",
+            [
+                {"word": i["word"], "cell": i["cell"], "given": i["answers"][0] if right else "x"}
+                for i in found["items"]
+            ],
+        )
+
+    # A good score moves on to the next words, and after those the lessons stop.
+    answer(first, True)
+    second = inflection.make_set(store, "pl", "present")
+    assert [w["word"] for w in second["lesson"]["words"]] == ["mieć", "pisać", "robić"]
+    answer(second, False)
+    again = inflection.make_set(store, "pl", "present")
+    assert again["lesson"]["words"][0]["word"] == "być"
+    answer(again, True)
+    assert inflection.make_set(store, "pl", "present")["lesson"] is None
+
+
+def test_a_set_prefers_the_learners_own_words(store, monkeypatch) -> None:
+    monkeypatch.setattr(inflection, "lesson_words", lambda *_: [])  # already learned
     store.ensure_seeded("de")
     now = datetime.now(UTC)
     store.set_status(lexeme_id("de", "schlafen"), "de", "known", now)
@@ -151,6 +188,7 @@ def test_plans_schedule_forms_and_tick_them_off(store) -> None:
 
 def test_a_set_goes_on_when_a_word_has_no_forms_left(store, monkeypatch) -> None:
     store.ensure_seeded("de")
+    monkeypatch.setattr(inflection, "lesson_words", lambda *_: [])
     monkeypatch.setattr(
         inflection,
         "cells",

@@ -278,6 +278,8 @@ export default memo(function ChatComposer({
   onResourceSelectionChange,
   createTarget = null,
   onCreateTargetChange,
+  studyFocus = null,
+  onStudyFocusChange,
   agentsAvailable = true,
   onToggleMemoryFile,
   onSend,
@@ -429,6 +431,10 @@ export default memo(function ChatComposer({
    *  Rendered (and its tray entry shown) only when a parent supplies both. */
   createTarget?: string | null;
   onCreateTargetChange?: (value: string | null) => void;
+  /** The language and lessons this conversation is about; the tray's Language
+   *  menu shows only when a parent supplies the setter. */
+  studyFocus?: string | null;
+  onStudyFocusChange?: (value: string | null) => void;
   /** Hide the My Agents reference entry (e.g. the quiz follow-up surface). */
   agentsAvailable?: boolean;
   onToggleMemoryFile: (file: SpaceMemoryFile) => void;
@@ -1678,6 +1684,23 @@ export default memo(function ChatComposer({
             controls={controls}
             placement={hasMessages || docked ? "up" : "down"}
             mode={trayMode}
+            language={
+              onStudyFocusChange
+                ? {
+                    focus: studyFocus,
+                    onFocusChange: onStudyFocusChange,
+                    reply: onReplyLanguageChange
+                      ? {
+                          value: replyLanguageOverride ?? "",
+                          onChange: onReplyLanguageChange,
+                          options: replyLanguageOptions ?? [],
+                          defaultLabel: replyLanguageDefaultLabel ?? "English",
+                          disabled: replyLanguageDisabled,
+                        }
+                      : undefined,
+                  }
+                : undefined
+            }
             resources={
               resourceCatalog && resourceSelection && onResourceSelectionChange
                 ? { catalog: resourceCatalog, selection: resourceSelection, onChange: onResourceSelectionChange }

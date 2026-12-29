@@ -160,6 +160,7 @@ _RESPONSE_LANGUAGE_CHOICES: tuple[tuple[str, str, str], ...] = (
     ("tr", "Türkçe", "Replies in Turkish."),
     ("hi", "हिन्दी", "Replies in Hindi."),
     ("hu", "Magyar", "Replies in Hungarian."),
+    ("nl", "Nederlands", "Replies in Dutch."),
 )
 
 _THEME_CHOICES: tuple[tuple[str, str, str], ...] = (

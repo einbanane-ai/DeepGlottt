@@ -776,6 +776,17 @@ A review of the code, no new features.
       its page closes, failed actions say so, and Space or Enter on a focused button presses that
       button. The language pages are back under their size budgets.
 
+### v3.6: Taught first *(done 2026-12-29)*
+
+- [x] **Forms are taught before they are asked** (`form_lessons.py`): each paradigm has a short
+  explanation and model words; a set shows them, then asks only for those forms. Lessons stop once
+  every group of words was shown and the last score was 80% or better.
+- [x] **Language menu in chat** (`chat_focus.py`, `LanguageMenu.tsx`): the conversation's language, up
+  to five textbook lessons, and the answer language. Saved on the conversation as `study_focus`.
+- [x] **A small review pile counts as done** when it is cleared; before, a plan's review needed ten
+  ratings, more than the plan itself hands out on a light day.
+- [x] The "Solve" chat starter is gone; Dutch joined the answer languages.
+
 ### Ideas (not scheduled)
 - Never: phone notifications or reminders outside the app (the learner doesn't want them).
 
