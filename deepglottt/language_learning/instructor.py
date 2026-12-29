@@ -242,7 +242,11 @@ def plan_prompt(
             if lessons
             else ("" if done else "No textbook uploaded.\n")
         )
-        + (f"The learner's focus: {settings['focus']}.\n" if settings.get("focus") else "")
+        + (
+            f"The learner's focus for {lang.name}: {settings['focus']}.\n"
+            if settings.get("focus")
+            else ""
+        )
         + (
             f"The learner also studies {', '.join(others)}; those have their own sessions, so plan "
             f"only {lang.name} here.\n"

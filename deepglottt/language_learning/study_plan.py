@@ -31,6 +31,7 @@ from datetime import UTC, date, datetime, time, timedelta
 import json
 import logging
 import math
+import re
 import sqlite3
 from statistics import median
 from uuid import uuid4
@@ -68,7 +69,7 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS study_plan (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     created_at TEXT NOT NULL,
-    settings TEXT NOT NULL,         -- JSON: weeks, weekdays, minutes, time, focus, tz, languages
+    settings TEXT NOT NULL,         -- JSON: weeks, weekdays, minutes, time, tz, languages (each with its focus)
     languages TEXT NOT NULL,        -- JSON: per language priority, share, new-word limit, review minutes…
     warnings TEXT NOT NULL,         -- JSON: what didn't fit
     changes TEXT NOT NULL,          -- JSON: weekly rebalancing, newest first
@@ -118,6 +119,37 @@ def _int(value: object, default: int) -> int:
         return default
 
 
+# How a focus text names a language or a country where it is spoken.
+FOCUS_NAMES = {
+    "de": r"german|austria|deutsch|österreich|berlin|vienna|munich",
+    "fr": r"french|france|français|paris|quebec|québec",
+    "pl": r"(?-i:Polish)|poland|polsk|warsaw|krak[oó]w",
+    "ja": r"japan|日本|tokyo|kyoto|osaka",
+    "nl": r"dutch|netherlands|holland|nederland|flemish|amsterdam",
+}
+
+
+def split_focus(settings: dict) -> dict:
+    """Plans before v3.8 had one focus text for every language. It goes to the languages it
+    names ("a trip to Japan" is Japanese only), or to all of them when it names none."""
+    if "focus" not in settings:
+        return settings
+    shared = str(settings["focus"] or "").strip()
+    entries = settings["languages"]
+    named = {
+        x["code"]
+        for x in entries
+        if re.search(rf"\b(?:{FOCUS_NAMES.get(x['code'], '(?!)')})", shared, re.IGNORECASE)
+    }
+    return {
+        **{key: value for key, value in settings.items() if key != "focus"},
+        "languages": [
+            {**x, "focus": x.get("focus") or (shared if not named or x["code"] in named else "")}
+            for x in entries
+        ],
+    }
+
+
 def clean_settings(store: LanguageStore, raw: dict, today: date | None = None) -> dict:
     """Clamp the form's values; every active language gets an entry (steady unless chosen)."""
     weekdays = sorted({d for d in (_int(x, -1) for x in raw.get("weekdays") or []) if 0 <= d <= 6})
@@ -154,7 +186,8 @@ def clean_settings(store: LanguageStore, raw: dict, today: date | None = None) -
         mix = entry.get("input") if entry.get("input") in INPUT_MIXES else "balanced"
         languages.append(
             {"code": code, "priority": priority, "pace": pace, "target": target, "exam": exam,
-             "fast_track": fast and target is None and pace is None, "input": mix}
+             "fast_track": fast and target is None and pace is None, "input": mix,
+             "focus": str(entry.get("focus") or "").strip()[:300]}
         )  # fmt: skip
     if not any(PRIORITIES[x["priority"]] for x in languages):
         raise ValueError("Pick at least one language to study (not all paused).")
@@ -163,7 +196,6 @@ def clean_settings(store: LanguageStore, raw: dict, today: date | None = None) -
         "weekdays": weekdays or [0, 1, 2, 3, 4],
         "minutes": min(max(_int(raw.get("minutes"), 45), MIN_DAY_MINUTES), MAX_DAY_MINUTES),
         "time": _clock(raw.get("time")),
-        "focus": str(raw.get("focus") or "").strip()[:300],
         "tz": tz,
         "languages": languages,
     }
@@ -505,7 +537,7 @@ async def create_plan(store: LanguageStore, raw: dict) -> dict:
         others = [LANGUAGES[c].name for c in studying if c != code]
         async with gate:
             content, source = await instructor.write_plan(
-                store, code, settings, len(slots[code]),
+                store, code, {**settings, "focus": entries[code]["focus"]}, len(slots[code]),
                 activity_minutes=length, maintain=weights[code] == 1,
                 fast_track=entries[code].get("fast_track", False),
                 input_first=entries[code].get("input") == "input",
@@ -751,9 +783,12 @@ def merge_old_plans(store: LanguageStore) -> None:
         "weekdays": sorted({d for o in olds for d in o["settings"].get("weekdays", [])}),
         "minutes": min(MAX_DAY_MINUTES, sum(o["settings"].get("minutes", 30) for o in olds)),
         "time": min(o["settings"].get("time", "19:00") for o in olds),
-        "focus": "; ".join(dict.fromkeys(o["settings"]["focus"] for o in olds if o["settings"].get("focus")))[:300],
         "tz": tz,
-        "languages": [{"code": c, "priority": "steady", "pace": None, "target": None} for c in codes],
+        "languages": [
+            {"code": o["lang"], "priority": "steady", "pace": None, "target": None,
+             "focus": o["settings"].get("focus") or ""}
+            for o in olds if o["lang"] in codes
+        ],
     }  # fmt: skip
     pairs = {p for p in CLOSE_PAIRS if p <= set(codes)}
     with store.connect() as conn:
@@ -991,7 +1026,7 @@ def plan_view(store: LanguageStore, tz: str | None, lang: str | None = None) -> 
     sessions = [instructor.session_dict(r) for r in rows]
     if row is None:
         return {"plan": None, "sessions": [s for s in sessions if s["done"]][-20:], "today": []}
-    settings = json.loads(row["settings"])
+    settings = split_focus(json.loads(row["settings"]))
     languages = json.loads(row["languages"])
     first_day = settings.get("start") or row["created_at"][:10]
     # Today stays whole even when a replan made today starts tomorrow.

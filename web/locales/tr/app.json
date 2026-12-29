@@ -7221,6 +7221,7 @@
   "studyPlan.minutes": "Günlük dakika (tüm diller)",
   "studyPlan.languages": "Dilleriniz",
   "studyPlan.priority": "Öncelik",
+  "studyPlan.yourFocus": "Odak noktanız: {{text}}",
   "studyPlan.priority.focus": "Odak",
   "studyPlan.priority.steady": "Düzenli",
   "studyPlan.priority.maintain": "Koruma",

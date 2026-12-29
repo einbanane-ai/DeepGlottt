@@ -798,6 +798,12 @@ A review of the code, no new features.
   (`CORE_SHARE`).
 - [x] **Alphabet page** (`lib/alphabets.ts`) for de, fr, pl and nl; Japanese keeps its script track.
 
+### v3.8: A goal per language *(done 2026-12-29)*
+
+- [x] **The plan's focus is per language** (`settings.languages[].focus`), shown on the Instructor tab.
+  One shared text used to go into every language's prompt. `split_focus` moves a saved shared text to
+  the languages or countries it names, or to all of them when it names none.
+
 ### Ideas (not scheduled)
 - Never: phone notifications or reminders outside the app (the learner doesn't want them).
 

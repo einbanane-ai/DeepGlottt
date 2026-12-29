@@ -497,6 +497,7 @@ class PlanLanguage(BaseModel):
     input: str = Field(
         default="balanced", pattern=r"^(balanced|input)$"
     )  # input: mostly reading and listening
+    focus: str = Field(default="", max_length=300)  # what the learner wants from this language
 
 
 class PlanRequest(BaseModel):
@@ -504,7 +505,6 @@ class PlanRequest(BaseModel):
     weekdays: list[int] = Field(default_factory=lambda: [0, 1, 2, 3, 4], max_length=7)
     minutes: int = Field(default=45, ge=15, le=180)
     time: str = Field(default="19:00", pattern=r"^\d{1,2}:\d{2}$")
-    focus: str = Field(default="", max_length=300)
     tz: str = Field(default="UTC", max_length=60)
     languages: list[PlanLanguage] = Field(default_factory=list, max_length=20)
 

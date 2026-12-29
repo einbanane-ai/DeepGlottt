@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 3.7" src="https://img.shields.io/badge/version-3.7-6084D2">
+  <img alt="Version 3.8" src="https://img.shields.io/badge/version-3.8-6084D2">
   <img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue">
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white">
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white">
@@ -415,6 +415,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for conventions (translations, routers, c
 | ✅ | **v3.5 Checkup:** a review of the code: the review queue opens about 30 times faster, deleting, backups and Anki export work in the Mac and Linux apps, PDFs can be attached in chat again, and many smaller fixes |
 | ✅ | **v3.6 Taught first:** the forms trainer explains a pattern and shows its tables before it asks, a Language menu in chat (what to talk about, which lessons, which language to answer in), Dutch as an answer language, and short review sessions tick themselves off in the study plan |
 | ✅ | **v3.7 One clear path:** five tabs instead of thirteen, with the textbook lessons as the core, talks and readings about your current lesson, an alphabet page for German, French, Polish and Dutch, and study plans that always include textbook lessons |
+| ✅ | **v3.8 A goal per language:** the study plan asks what you want from each language, so a trip that matters for one no longer shapes the others |
 
 Details, decisions and measured performance are in [DEEPGLOTTT.md](DEEPGLOTTT.md).
 

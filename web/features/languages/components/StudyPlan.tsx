@@ -44,6 +44,7 @@ interface LanguageDraft {
   examId: string
   examDate: string
   input: InputMix
+  focus: string
 }
 type FormSettings = Omit<PlanSettings, 'tz' | 'start' | 'languages'>
 
@@ -74,6 +75,7 @@ export function toSettings(draft: LanguageDraft): PlanLanguageSettings {
     target: draft.mode === 'target' && draft.courseId && draft.date ? { course_id: draft.courseId, date: draft.date } : null,
     exam: draft.examId && draft.examDate ? { id: draft.examId, date: draft.examDate } : null,
     input: draft.input,
+    focus: draft.focus.trim(),
   }
 }
 
@@ -89,7 +91,6 @@ function PlanForm({ setup, initial, onMade, onCancel }: {
     weekdays: initial?.weekdays ?? [0, 1, 2, 3, 4],
     minutes: initial?.minutes ?? 45,
     time: initial?.time ?? '19:00',
-    focus: initial?.focus ?? '',
   }))
   const [drafts, setDrafts] = useState<LanguageDraft[]>(() =>
     setup.languages.map((language, index) => {
@@ -106,6 +107,7 @@ function PlanForm({ setup, initial, onMade, onCancel }: {
         examId: saved?.exam?.id ?? '',
         examDate: saved?.exam?.date ?? '',
         input: saved?.input ?? 'balanced',
+        focus: saved?.focus ?? '',
       }
     }),
   )
@@ -215,6 +217,12 @@ function PlanForm({ setup, initial, onMade, onCancel }: {
                 </p>
                 {active && (
                   <label className="flex flex-col gap-1 text-[12px] font-medium">
+                    {t('instructor.focus')}
+                    <input value={draft.focus} maxLength={300} onChange={e => change(draft.code, { focus: e.target.value })} placeholder={t('instructor.focusPlaceholder')} className={field} />
+                  </label>
+                )}
+                {active && (
+                  <label className="flex flex-col gap-1 text-[12px] font-medium">
                     {t('inputMix.label')}
                     <select value={draft.input} onChange={e => change(draft.code, { input: e.target.value as InputMix })} className={`${field} max-w-[18rem]`}>
                       <option value="balanced">{t('inputMix.balanced')}</option>
@@ -291,10 +299,6 @@ function PlanForm({ setup, initial, onMade, onCancel }: {
         ))}
       </div>
 
-      <label className="flex flex-col gap-1 text-[12.5px] font-medium">
-        {t('instructor.focus')}
-        <input value={settings.focus} maxLength={300} onChange={e => set('focus', e.target.value)} placeholder={t('instructor.focusPlaceholder')} className={field} />
-      </label>
       {error && <p role="alert" className="text-[12.5px] text-[var(--destructive)]">{error}</p>}
       <div className="flex items-center gap-3">
         <button type="button" disabled={busy || settings.weekdays.length === 0 || studying.length === 0} onClick={() => void make()} className={primary}>

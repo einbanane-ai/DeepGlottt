@@ -7221,6 +7221,7 @@
   "studyPlan.minutes": "Số phút mỗi ngày (mọi ngôn ngữ)",
   "studyPlan.languages": "Ngôn ngữ của bạn",
   "studyPlan.priority": "Ưu tiên",
+  "studyPlan.yourFocus": "Trọng tâm của bạn: {{text}}",
   "studyPlan.priority.focus": "Trọng tâm",
   "studyPlan.priority.steady": "Đều đặn",
   "studyPlan.priority.maintain": "Duy trì",

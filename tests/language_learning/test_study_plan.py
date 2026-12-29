@@ -100,6 +100,7 @@ def test_settings_give_every_active_language_an_entry(store) -> None:
     assert set(by_code) == {"de", "pl"}  # Japanese isn't active
     assert by_code["pl"] == {
         "code": "pl",
+        "focus": "",
         "priority": "focus",
         "pace": 7.0,
         "target": None,
@@ -336,7 +337,7 @@ def test_old_per_language_plans_are_merged(store) -> None:
                 "weekdays": [0, 2],
                 "minutes": 30,
                 "time": clock,
-                "focus": "",
+                "focus": f"{code} focus",
                 "tz": "UTC",
             }
             conn.execute(
@@ -358,6 +359,7 @@ def test_old_per_language_plans_are_merged(store) -> None:
                 )
     view = study_plan.plan_view(store, "UTC")
     plan = view["plan"]
+    assert [x["focus"] for x in plan["settings"]["languages"]] == ["de focus", "pl focus"]
     assert plan["source"] == "merged" and plan["changes"][0]["type"] == "merged"
     assert plan["settings"]["minutes"] == 60 and plan["settings"]["weekdays"] == [0, 2]
     assert [(s["lang"], s["kind"], s["start"]) for s in view["sessions"]] == [
@@ -457,3 +459,41 @@ def test_projections_carry_the_plan_pace_past_its_end(store) -> None:
     courses = study_plan.projections(store, "de", days, 2, date(2026, 11, 30))
     # 3 lessons left, 2 planned (1 a week): the third lands a week after the last planned one.
     assert courses[0]["finish"] == "2026-12-15"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("a trip to japan to meet family", {"ja"}),
+        ("moving to Poland, and a Dutch exam", {"pl", "nl"}),
+        ("polish my speaking", {"de", "fr", "pl", "ja", "nl"}),
+        ("more speaking", {"de", "fr", "pl", "ja", "nl"}),
+        ("", set()),
+    ],
+)
+def test_a_shared_focus_goes_to_the_languages_it_names(text, expected) -> None:
+    old = {"focus": text, "languages": [{"code": c} for c in ("de", "fr", "pl", "ja", "nl")]}
+    new = study_plan.split_focus(old)
+    assert "focus" not in new
+    assert {x["code"] for x in new["languages"] if x["focus"]} == expected
+
+
+@pytest.mark.asyncio
+async def test_each_language_is_planned_with_its_own_focus(store, no_ai, monkeypatch) -> None:
+    only(store, "ja", "pl")
+    prompts: dict[str, str] = {}
+
+    async def claude(system, prompt):
+        prompts["ja" if "Japanese instructor" in system else "pl"] = prompt
+
+    monkeypatch.setattr(instructor, "claude_complete", claude)
+    view = await study_plan.create_plan(
+        store,
+        {"weeks": 1, "minutes": 120, "weekdays": [0, 1, 2, 3, 4, 5, 6], "tz": "UTC",
+         "languages": [{"code": "ja", "priority": "steady", "focus": "trip to Japan"},
+                       {"code": "pl", "priority": "steady", "focus": "everyday talk"}]},
+    )  # fmt: skip
+    assert "trip to Japan" in prompts["ja"] and "everyday talk" not in prompts["ja"]
+    assert "everyday talk" in prompts["pl"] and "trip to Japan" not in prompts["pl"]
+    saved = {x["code"]: x["focus"] for x in view["plan"]["settings"]["languages"]}
+    assert saved == {"ja": "trip to Japan", "pl": "everyday talk"}

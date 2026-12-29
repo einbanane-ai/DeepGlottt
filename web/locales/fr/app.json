@@ -8136,6 +8136,7 @@
   "studyPlan.minutes": "Minutes par jour (toutes langues)",
   "studyPlan.languages": "Vos langues",
   "studyPlan.priority": "Priorité",
+  "studyPlan.yourFocus": "Votre objectif : {{text}}",
   "studyPlan.priority.focus": "Prioritaire",
   "studyPlan.priority.steady": "Régulier",
   "studyPlan.priority.maintain": "Entretien",

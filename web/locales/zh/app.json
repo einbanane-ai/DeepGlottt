@@ -7221,6 +7221,7 @@
   "studyPlan.minutes": "每天分钟数（所有语言）",
   "studyPlan.languages": "你的语言",
   "studyPlan.priority": "优先级",
+  "studyPlan.yourFocus": "你的重点：{{text}}",
   "studyPlan.priority.focus": "重点",
   "studyPlan.priority.steady": "稳步",
   "studyPlan.priority.maintain": "保持",

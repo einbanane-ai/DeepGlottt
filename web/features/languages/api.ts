@@ -782,6 +782,8 @@ export interface PlanLanguageSettings {
   /** An exam to work back from; its last weeks get mock sections. */
   exam?: { id: string; date: string } | null
   input?: InputMix
+  /** What the learner wants from this language, in their own words. */
+  focus?: string
 }
 
 export interface ExamGoal {
@@ -797,7 +799,6 @@ export interface PlanSettings {
   weekdays: number[]
   minutes: number
   time: string
-  focus: string
   tz: string
   start?: string
   languages: PlanLanguageSettings[]

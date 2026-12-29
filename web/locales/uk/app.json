@@ -7263,6 +7263,7 @@
   "studyPlan.minutes": "Хвилин на день (усі мови)",
   "studyPlan.languages": "Ваші мови",
   "studyPlan.priority": "Пріоритет",
+  "studyPlan.yourFocus": "Ваша мета: {{text}}",
   "studyPlan.priority.focus": "Фокус",
   "studyPlan.priority.steady": "Стабільно",
   "studyPlan.priority.maintain": "Підтримка",

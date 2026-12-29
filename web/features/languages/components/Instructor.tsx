@@ -159,6 +159,7 @@ export default function Instructor({ lang }: { lang: LangCode }) {
   }
 
   const mine = plan.languages.find(l => l.code === lang)
+  const focus = plan.settings.languages.find(l => l.code === lang)?.focus
   const goals = new Map((mine?.weeks ?? []).map(w => [w.week, w.goal]))
   const done = view.sessions.filter(s => s.done).length
   const facts = []
@@ -178,6 +179,7 @@ export default function Instructor({ lang }: { lang: LangCode }) {
       <section className={`${card} flex flex-col gap-3`} style={{ borderTop: `3px solid ${accent}` }}>
         <p className="text-[12.5px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">{t('studyPlan.languagePart', { name })}</p>
         {mine?.overview && <p className="text-[14px] leading-relaxed">{mine.overview}</p>}
+        {focus && <p className="text-[13px]">{t('studyPlan.yourFocus', { text: focus })}</p>}
         {!mine && <p className="text-[13px] text-[var(--muted-foreground)]">{t('studyPlan.notInPlan', { name })}</p>}
         {facts.length > 0 && <p className="text-[12.5px] text-[var(--muted-foreground)]">{facts.join(' · ')}</p>}
         {view.sessions.length > 0 && (

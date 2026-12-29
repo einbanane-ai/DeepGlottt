@@ -1232,6 +1232,7 @@
   "studyPlan.minutes": "하루 분량(모든 언어)",
   "studyPlan.languages": "내 언어",
   "studyPlan.priority": "우선순위",
+  "studyPlan.yourFocus": "학습 목표: {{text}}",
   "studyPlan.priority.focus": "집중",
   "studyPlan.priority.steady": "꾸준히",
   "studyPlan.priority.maintain": "유지",
