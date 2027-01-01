@@ -343,13 +343,42 @@ def key_forms(entry):
     return rows
 
 
-def examples(entry):
+# Content read and judged by hand: sentences to leave out, and a few written for a card.
+AUDIT = json.loads((OUT.parent / "content_audit.json").read_text(encoding="utf-8"))
+# Meanings whose example sentences don't belong on a learner's card.
+UNSUITABLE_EXAMPLES = {
+    "archaic", "obsolete", "dated", "middle", "dialectal", "slang", "vulgar", "offensive",
+    "derogatory", "pejorative", "slur", "ethnic",
+}  # fmt: skip
+OLDEST_SOURCE = {"fr": 1800}  # French spelling settled earlier; elsewhere 1900
+YEAR = re.compile(r"\b1[0-9]{3}\b")
+# Some quotations carry their source where the sentence should be ("1932, Erich Mühsam, …").
+CITATION = re.compile(r"^(?:1[0-9]|20)\d\d\b.{0,20},|\bVerlag,|\bEm\. Querido|\(Haarlem 1|, chap\. \d|^Lothar Berg,")
+
+
+def suitable_example(text: str, source: str, code: str | None) -> bool:
+    if "ſ" in text or CITATION.search(text):  # ſ: spelling from before modern print
+        return False
+    years = [int(y) for y in YEAR.findall(source)]
+    if years and min(years) < OLDEST_SOURCE.get(code, 1900):
+        return False
+    return not any(piece in text for piece in AUDIT["skip"].get(code, ()))
+
+
+def examples(entry, code=None):
+    written = AUDIT["examples"].get(code, {}).get(entry["word"])
+    if written and entry.get("pos") == "noun":
+        return [dict(e) for e in written]
     rows = []
     for sense in senses_with_glosses(entry):
+        if sense_words(sense) & UNSUITABLE_EXAMPLES:
+            continue
         for example in sense.get("examples") or []:
             text = example.get("text")
             english = example.get("english") or example.get("translation")
             if not text or not english or len(text) > 160:
+                continue
+            if not suitable_example(text, example.get("ref") or "", code):
                 continue
             row = {"text": text, "en": english}
             if example.get("roman"):
@@ -387,16 +416,82 @@ def qualifier_words(sense: dict) -> set[str]:
     return set(re.findall(r"[a-z]+", qualifier.group(1))) if qualifier else set()
 
 
-def sense_rank(sense: dict) -> int:
-    words = {t.lower() for t in sense.get("tags", [])} | qualifier_words(sense)
-    return 2 if words & REGIONAL else 1 if words & MARGINAL else 0
+def sense_words(sense: dict) -> set[str]:
+    return {t.lower() for t in sense.get("tags", [])} | qualifier_words(sense)
+
+
+# Meanings no longer in use ("Middle Polish"): shown only when a word has no other.
+OUTDATED = {"archaic", "obsolete", "middle"}
+# Slurs against a group are left out when the word has another meaning.
+SLURS = {"slur", "ethnic"}
+
+
+# Capitalised words in a Polish label that aren't the places a dialect word is used in.
+NOT_PLACES = {
+    "Middle", "Polish", "Poland", "Internet", "Christianity", "Catholicism", "Judaism", "Islam",
+    "Anglicanism", "Lutheranism", "Protestantism", "Orthodoxy", "Buddhism", "Hinduism", "Bible",
+    "Old", "New", "Testament", "Roman", "Catholic", "Greek", "Slavic", "Norse", "Christian",
+}  # fmt: skip
+
+
+def regional(sense: dict, words: set[str], code: str | None) -> bool:
+    if words & REGIONAL:
+        return True
+    if code != "pl":
+        return False
+    label = re.match(r"^\(([^)]*)\)", " ".join(sense.get("raw_glosses") or []))
+    if not label or "colloquial" in label.group(1):  # "colloquial or Zagórze": used everywhere
+        return False
+    return bool(set(re.findall(r"\b[A-ZŁŚŻŹĆ]\w+", label.group(1))) - NOT_PLACES)
+
+
+def sense_rank(sense: dict, code: str | None = None, entry_tags: frozenset = frozenset()) -> int:
+    """0 everyday, 1 marginal, 2 regional, 3 outdated or a slur. ``entry_tags`` are on every
+    meaning of the entry (they describe one of its forms), so they don't count against one."""
+    tags = {t.lower() for t in sense.get("tags", [])} - entry_tags
+    words = tags | qualifier_words(sense)
+    if words & (OUTDATED | SLURS):
+        return 3
+    return 2 if regional(sense, words, code) else 1 if words & MARGINAL else 0
+
+
+def with_parents(senses: list[dict], rank) -> list[dict]:
+    """Wiktionary nests meanings ("nose" > "trunk"), and the extract keeps only the inner ones.
+    When an inner meaning is outdated, its parent is the one a learner needs."""
+    out, seen = [], set()
+    for sense in senses:
+        glosses = sense.get("glosses") or []
+        parent = glosses[0] if len(glosses) > 1 else None
+        if parent and not parent.endswith(":") and parent not in seen and rank(sense) == 3:
+            seen.add(parent)
+            out.append({"glosses": [parent], "tags": []})
+        out.append(sense)
+    return out
+
+
+def entry_weight(best: dict, rank: int) -> int:
+    """How far back an entry goes on its word's card: 2 outdated, 1 only used in some regions."""
+    return 2 if rank == 3 else 1 if rank == 2 or "dialectal" in best.get("tags", []) else 0
 
 
 def lexeme(entry, code):
     glosses = []
-    senses = sorted(
-        senses_with_glosses(entry), key=sense_rank
-    )  # stable: Wiktionary order otherwise
+    senses = list(senses_with_glosses(entry))
+    shared = [{t.lower() for t in s.get("tags", [])} for s in senses]
+    # Japanese entries are split by reading, so there a tag on every meaning is about the meaning.
+    entry_tags = frozenset(set.intersection(*shared)) if shared and code != "ja" else frozenset()
+
+    def rank(sense):
+        return sense_rank(sense, code, entry_tags)
+
+    dropped = AUDIT["skip_meanings"].get(code, {}).get(entry["word"], ())
+    senses = [
+        s for s in with_parents(senses, rank)
+        if not any(d in (s.get("raw_glosses") or s["glosses"])[-1] for d in dropped)
+    ]  # fmt: skip
+    senses.sort(key=rank)  # stable: Wiktionary order otherwise
+    if senses and rank(senses[0]) < 3:
+        senses = [s for s in senses if rank(s) < 3]
     for sense in senses:
         # raw_glosses keep Wiktionary's context label, e.g. "(cooking) a fine-meshed strainer".
         qualifiers = qualifier_words(sense)
@@ -424,9 +519,10 @@ def lexeme(entry, code):
         "ipa": first_ipa(entry),
         "audio": first_audio(entry),
         "forms": key_forms(entry),
-        "examples": examples(entry),
+        "examples": examples(entry, code),
         "etymology": clean_etymology(entry),
         "_etym": etymology(entry),
+        "_weight": entry_weight(senses[0], rank(senses[0])),
     }
     if code == "ja":
         row["reading"] = japanese_reading(entry)
@@ -477,7 +573,10 @@ def merge(rows):
     rows = [r for r in rows if not all(LETTER.search(g["text"]) for g in r["glosses"])]
     if not rows:
         return None
-    primary = dict(rows[0])
+    # Entries with only outdated meanings are left out, regional ones come last.
+    rows = [r for r in rows if r.get("_weight", 0) < 2] or rows
+    rows = sorted(rows, key=lambda r: r.get("_weight", 0))
+    primary = {k: v for k, v in rows[0].items() if k != "_weight"}
     if primary.get("_etym"):
         primary["_etym"] = {k: list(v) for k, v in primary["_etym"].items()}
     glosses = [{**g, "pos": rows[0]["pos"]} for g in rows[0]["glosses"][:3]]
@@ -695,6 +794,9 @@ def build(code: str, cache: Path, size: int, forms_out: dict | None = None) -> l
         row = words[word]
         if row["pos"] == "phrase" or (code != "de" and word[:1].isupper()):
             continue
+        if meanings := AUDIT["meanings"].get(code, {}).get(word):
+            row = {**row, "pos": meanings[0]["pos"], "glosses": meanings,
+                   "parts_of_speech": [meanings[0]["pos"]], "examples": []}  # fmt: skip
         rows.append({"rank": len(rows) + 1, "freq": round(score * 1e6, 3), **row})
         if len(rows) >= size + len(kana):
             break

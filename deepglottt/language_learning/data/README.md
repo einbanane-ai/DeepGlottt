@@ -6,6 +6,10 @@ Japanese starts with 92 kana cards (hiragana, then katakana).
 
 Rebuild them with `scripts/build_language_seed.py` (see its docstring).
 
+The builder leaves out outdated meanings when a word has a current one, slurs as side meanings, and
+example sentences that are archaic or crude. Sentences and meanings judged by hand are in
+`content_audit.json`.
+
 ## Sources and licences
 
 - **Word data** (meanings, genders, IPA, word forms, examples, etymology, Japanese readings)

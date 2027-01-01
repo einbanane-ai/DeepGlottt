@@ -170,3 +170,48 @@ def test_etymology_reads_templates_chains_and_links() -> None:
     # Roots ending in "-" are too generic; link-only reconstructions are kept as weak.
     assert all(not a[1].endswith("-") for a in etym["ancestors"] + etym["weak"])
     assert ["sla-pro", "*voda"] in [w[:2] for w in etym["weak"]]
+
+
+def test_outdated_meanings_do_not_lead_a_card() -> None:
+    nos = entry("nos", lang="Polish")
+    parent = "nose (on the face)"
+    nos["senses"] = [
+        {"glosses": [parent, "trunk"], "raw_glosses": ["(Middle Polish) trunk"], "tags": ["Middle"]},
+        {"glosses": ["nose (sense of smell)"], "tags": ["colloquial"]},
+    ]
+    assert [g["text"] for g in seed.lexeme(nos, "pl")["glosses"]][0] == parent
+    assert all("Middle" not in g["text"] for g in seed.lexeme(nos, "pl")["glosses"])
+    old = entry("oraz", pos="adv")
+    old["senses"] = [{"glosses": ["at once"], "raw_glosses": ["(obsolete) at once"]}]
+    rows = [seed.lexeme(old, "pl"), seed.lexeme(entry("oraz", pos="conj", glosses=("and",)), "pl")]
+    assert seed.merge(rows)["glosses"][0]["text"] == "and"
+
+
+def test_examples_are_modern_and_decent() -> None:
+    word = entry("Haus")
+    word["senses"] = [
+        {"glosses": ["x"], "tags": ["derogatory"], "examples": [{"text": "a", "english": "a"}]},
+        {
+            "glosses": ["house"],
+            "examples": [
+                {"text": "1932, Erich Mühsam, Prosa", "english": "b"},
+                {"text": "Das Hauſ", "english": "c"},
+                {"text": "Das alte Haus", "english": "d", "ref": "1788, Somebody"},
+                {"text": "Das Haus ist neu.", "english": "The house is new."},
+            ],
+        },
+    ]
+    assert [e["text"] for e in seed.examples(word, "de")] == ["Das Haus ist neu."]
+
+
+def test_shipped_decks_follow_the_content_audit() -> None:
+    import gzip
+    import json
+
+    for code, pieces in seed.AUDIT["skip"].items():
+        with gzip.open(seed.OUT / f"{code}.jsonl.gz", "rt", encoding="utf-8") as handle:
+            rows = {r["word"]: r for r in map(json.loads, handle)}
+        texts = [e["text"] for r in rows.values() for e in r.get("examples") or []]
+        assert not [t for t in texts if "ſ" in t or any(p in t for p in pieces)], code
+        for word, written in seed.AUDIT["examples"].get(code, {}).items():
+            assert rows[word]["examples"] == written

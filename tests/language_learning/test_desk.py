@@ -115,3 +115,9 @@ def test_french_articles_before_a_vowel_or_h() -> None:
         gender = "f" if word in ("eau", "maison") else "m"
         assert article_for("fr", word, gender) == article, word
     assert article_for("de", "Haus", "n") == "das"
+
+
+def test_crude_words_are_not_the_word_of_the_day() -> None:
+    assert desk._crude({"glosses": [{"text": "(vulgar) shit", "tags": []}]})
+    assert desk._crude({"glosses": [{"text": "idiot", "tags": ["derogatory"]}]})
+    assert not desk._crude({"glosses": [{"text": "woman (adult)", "tags": []}]})

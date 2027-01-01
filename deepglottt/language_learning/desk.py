@@ -150,6 +150,17 @@ def _started(store: LanguageStore, code: str) -> list[dict]:
     return words
 
 
+# Crude or insulting words stay in the decks, but are no greeting for the day.
+CRUDE = {"vulgar", "offensive", "derogatory", "pejorative", "slur"}
+
+
+def _crude(word: dict) -> bool:
+    lead = (word.get("glosses") or [{}])[0]
+    label = re.match(r"^\(([^)]*)\)", str(lead.get("text", "")))
+    words = set(re.findall(r"[a-z]+", label.group(1).lower())) if label else set()
+    return bool(CRUDE & (words | {str(t).lower() for t in lead.get("tags") or []}))
+
+
 def _upcoming(store: LanguageStore, code: str) -> list[dict]:
     store.ensure_seeded(code)
     return [w for w in store.new_words(code, 40) if w.get("pos") not in FUNCTION_POS]
@@ -176,7 +187,7 @@ def word_of_the_day(
     pick = random.Random(today.isoformat())
     for pool in (_started, _upcoming):
         for code in order:
-            words = pool(store, code)
+            words = [w for w in pool(store, code) if not _crude(w)]
             with_example = [w for w in words if w.get("examples")]
             choices = with_example or words
             if choices:

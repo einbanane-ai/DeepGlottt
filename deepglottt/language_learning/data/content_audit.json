@@ -1,0 +1,230 @@
+{
+  "about": "Example sentences left out of the decks after reading them (explicit, demeaning, cruel, or a provocation rather than an example), matched by a piece of their text, and sentences written for cards that had only unsuitable ones. \"skip_meanings\" are slurs and demeaning side meanings; \"meanings\" replace entries where Wiktionary lists the everyday word elsewhere (names, prefixes). Used by scripts/build_language_seed.py.",
+  "skip": {
+    "de": [
+      "Israel begeht im Gazastreifen",
+      "so der Johannes",
+      "seinen Jürgen würgen",
+      "auf die Polizei wird gepisst",
+      "immer wieder nackt Fahrrad",
+      "meine rechte Brust",
+      "genug H für den Schuss",
+      "Die highsten und abgefahrensten",
+      "geil wie ein Bock",
+      "rauchen sie dann Haschisch",
+      "du bist so ein Horst",
+      "Fette Menschen",
+      "Die Mission der Heiden",
+      "deutschen Gangster",
+      "ewige Jude",
+      "Wasser lassen",
+      "Bitterer Hass erfüllte"
+    ],
+    "fr": [
+      "Hitler voulait la guerre",
+      "pour la baiser",
+      "Alle est manière",
+      "jeune sein laissez",
+      "Elle a de gros seins",
+      "Il a joui en",
+      "Le cul mène le monde",
+      "très portée sur le sexe",
+      "Dans un bordel",
+      "un certain merdeux",
+      "contre l'avortement",
+      "être complètement chaud",
+      "presque normal d'être raciste",
+      "réduits en esclavage",
+      "qu'il s'est suicidé",
+      "décrets du 16 juillet 1941",
+      "emmerder les récalcitrants",
+      "petit morveux de merde",
+      "Les testicules"
+    ],
+    "pl": [
+      "jeden żyd bardzo",
+      "Czy chciałaś się zabić",
+      "Bije go i bije",
+      "Jo go bić nie bronię",
+      "podać się w niemote",
+      "puscono farbę",
+      "Polskiej Rzeczypospolitej Ludowej ma równe",
+      "[Putin] tak nas nienawidzi",
+      "Oby szlag je trafił",
+      "dać kota",
+      "dostać kota",
+      "Mam chybę",
+      "Naśladując modę",
+      "Pszenica od dupy",
+      "Kielo chłopów",
+      "Załóż ta konie"
+    ],
+    "ja": [
+      "あたしの顔をよーく見て",
+      "嫌な女",
+      "大事なのはエッチシーン",
+      "ハヤクイケエ",
+      "バカプリオ",
+      "生まれつき脳が弱い",
+      "高麗の客に",
+      "食ってクソして寝る",
+      "羞恥プレイ",
+      "性処理",
+      "人類差別に直結",
+      "お前の死は絶対だ",
+      "死にむかって落ちていく",
+      "性的興奮",
+      "やべぇことになるぞ",
+      "性的奴隷",
+      "ぼくが負けるときみたちは",
+      "肩に乗ってる奴を殺せ",
+      "夏木六三四殺せる",
+      "ガチで江戸すぎて",
+      "お前のチチは凶器",
+      "紫のひともと故に",
+      "家出や自殺でも",
+      "冷静に考えるとやばい",
+      "成人向けゲーム",
+      "恋か、食欲か",
+      "首を刎ねる",
+      "太っちまう",
+      "キミが死ぬ時",
+      "意に窮誅",
+      "ローションプレイ",
+      "色不異空",
+      "ブラック・ジャコバン",
+      "あんな変わった子ですからね",
+      "成人済み",
+      "太郎のえっち"
+    ],
+    "nl": [
+      "Steek de Mona Lisa",
+      "Chinchilla's ejecteren",
+      "confisceerde de agent de wiet",
+      "Nigeriaanse prins",
+      "Hij is vet dik",
+      "folteraars van de grenspolitie",
+      "Trump schikt",
+      "Ze is een beest"
+    ]
+  },
+  "examples": {
+    "pl": {
+      "kobieta": [
+        {
+          "text": "Ta kobieta jest moją sąsiadką.",
+          "en": "That woman is my neighbour."
+        }
+      ]
+    }
+  },
+  "skip_meanings": {
+    "nl": {
+      "jood": [
+        "supporter of AFC",
+        "dishonest or sneaky"
+      ],
+      "homo": [
+        "general slur"
+      ],
+      "plant": [
+        "severe brain"
+      ],
+      "blond": [
+        "stupid"
+      ],
+      "taart": [
+        "a hag"
+      ],
+      "draak": [
+        "hag, shrew"
+      ],
+      "doos": [
+        "objectionable woman"
+      ],
+      "mens": [
+        "derogatory) woman"
+      ],
+      "aap": [
+        "not quite human"
+      ]
+    },
+    "fr": {
+      "juif": [
+        "stingy, miserly"
+      ],
+      "bon": [
+        "of a woman) sexy"
+      ],
+      "facile": [
+        "of women) easy"
+      ],
+      "gros": [
+        "pregnant"
+      ]
+    },
+    "de": {
+      "nass": [
+        "sexually aroused"
+      ],
+      "Person": [
+        "not proper company"
+      ]
+    },
+    "pl": {
+      "dziki": [
+        "savage, barbarian"
+      ],
+      "zdarzyć": [
+        "to cause (to be"
+      ],
+      "zdarzać": [
+        "to cause (to be"
+      ],
+      "kobieta": [
+        "derogatory) girl"
+      ]
+    },
+    "ja": {
+      "妹": [
+        "close female compani"
+      ]
+    }
+  },
+  "meanings": {
+    "ja": {
+      "米国": [
+        {
+          "text": "the United States of America",
+          "tags": [],
+          "pos": "noun"
+        }
+      ],
+      "沖縄": [
+        {
+          "text": "Okinawa (islands and prefecture in southern Japan)",
+          "tags": [],
+          "pos": "noun"
+        }
+      ],
+      "くそ": [
+        {
+          "text": "(vulgar) damn!, shit!",
+          "tags": [
+            "vulgar"
+          ],
+          "pos": "intj"
+        }
+      ],
+      "御": [
+        {
+          "text": "honorific prefix, read o- or go- (お茶, ご飯)",
+          "tags": [
+            "honorific"
+          ],
+          "pos": "particle"
+        }
+      ]
+    }
+  }
+}

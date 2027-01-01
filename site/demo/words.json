@@ -49,8 +49,8 @@
     "romanization": null,
     "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/77/De-Hand.ogg/De-Hand.ogg.mp3",
     "meaning": "hand, handwriting",
-    "example": "Es ist Don Carlos' Hand.",
-    "translation": "It is Don Carlos' handwriting.",
+    "example": null,
+    "translation": null,
     "example_ruby": null,
     "links": [
      {
@@ -78,8 +78,8 @@
     "romanization": null,
     "audio": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/75/De-Wasser.ogg/De-Wasser.ogg.mp3",
     "meaning": "water",
-    "example": "Wasser lassen",
-    "translation": "to urinate",
+    "example": null,
+    "translation": null,
     "example_ruby": null,
     "links": [
      {
@@ -783,8 +783,8 @@
     "romanization": null,
     "audio": null,
     "meaning": "cat",
-    "example": "dać kota",
-    "translation": "to win at this game",
+    "example": null,
+    "translation": null,
     "example_ruby": null,
     "links": [],
     "rank": 934
