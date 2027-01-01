@@ -149,7 +149,8 @@ in English.
   steady, maintain or paused), every review first and then the day's lessons, talks and readings back
   to back on one calendar. New words per language are set so all reviews fit, close languages
   (German and Dutch, or any pair you keep mixing up) never get new grammar on the same day, and each
-  textbook gets a pace or a finish date. Once a week the plan moves missed lessons and adjusts new
+  textbook gets a pace or a finish date. Each language has its own goal, so a trip that matters for
+  one doesn't shape the others. Once a week the plan moves missed lessons and adjusts new
   words to how well you remember.
 - **An instructor** that writes each language's sessions around your level, weak spots and textbook,
   and ticks them off as you study.
@@ -195,12 +196,16 @@ in English.
 ## Screenshots
 
 <p align="center">
+  <img src="assets/screenshots/textbook.png" alt="A textbook lesson with objectives, grammar and a comparison with the learner's other languages" width="860">
+</p>
+
+<p align="center">
   <img src="assets/screenshots/false-friend.png" alt="A card with a false-friend warning and its connections" width="860">
 </p>
 
 <p align="center">
   <img src="assets/screenshots/lesson-test.png" alt="A lesson test written from a textbook lesson" width="425">
-  <img src="assets/screenshots/instructor.png" alt="The instructor planning a study schedule" width="425">
+  <img src="assets/screenshots/instructor.png" alt="The instructor's study plan for Polish, with its own goal" width="425">
 </p>
 
 <p align="center">
@@ -236,8 +241,8 @@ flowchart LR
 - **DeepGlottt.app** on the Mac shows the same UI in its own window and runs the large model only
   while it's open. Nothing runs at login.
 - **Graceful fallback:** when the Mac is asleep or away, the gateway switches to the server's smaller
-  model within ~2 seconds. Features that need Claude (lesson tests, study plans) say so instead of
-  silently degrading.
+  model within ~2 seconds. Lesson tests need a more capable model (Claude or a cloud model): until one
+  is around they are queued, and the app says so instead of silently degrading.
 
 ### Tech stack
 
@@ -264,6 +269,9 @@ flowchart LR
 
 ## Getting started
 
+The features above describe version 3.8. The ready-made apps are a little behind: 3.5 for Mac and 3.4
+for Linux. To get everything now, use the [server install](#server).
+
 ### On a Mac
 
 Download **DeepGlottt for Mac** from the [latest release](https://github.com/einbanane-ai/DeepGlottt/releases/latest),
@@ -288,8 +296,8 @@ or Claude suits it better).
 
 ### On Linux
 
-Download the `.deb` for your processor from the [latest release](https://github.com/einbanane-ai/DeepGlottt/releases/latest)
-and install it (`sudo apt install ./DeepGlottt_*.deb`; Ubuntu 22.04 or newer, Debian 12, Raspberry
+Download the `.deb` for your processor from [release 3.4](https://github.com/einbanane-ai/DeepGlottt/releases/tag/v3.4)
+(the newest one with Linux packages) and install it (`sudo apt install ./DeepGlottt_*.deb`; Ubuntu 22.04 or newer, Debian 12, Raspberry
 Pi OS). It asks the same two questions in your system's language and keeps everything in
 `~/.local/share/DeepGlottt`. For a model on the computer, install [Ollama](https://ollama.com) first:
 the Linux app uses that Ollama (and can download Gemma 4 into it) instead of bringing its own.

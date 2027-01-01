@@ -200,3 +200,7 @@ pre { margin: 0; width: 100%; overflow-x: auto; background: #0f0e0d; border: 1px
 .foot div { display: grid; gap: 8px; }
 .foot p { margin: 0; max-width: 70em; }
 .option p.small { flex: 0 0 auto; font-size: 13px; color: var(--muted); margin-top: 10px; }
+
+/* The install command scrolls inside its box instead of widening the page. */
+.option { min-width: 0; }
+.option pre { max-width: 100%; overflow-x: auto; }
