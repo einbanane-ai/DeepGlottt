@@ -408,7 +408,7 @@ def prompt(code: str, para: Paradigm, cell: str, word: str, gender: str | None) 
 def _learner_words(store: LanguageStore, code: str) -> list[dict]:
     with store.connect() as conn:
         rows = conn.execute(
-            "SELECT l.word, l.rank, l.pos, l.data, c.status FROM lexemes l JOIN cards c ON c.lexeme_id=l.id "
+            "SELECT l.word, l.rank, l.pos, l.data, c.status FROM shown_words l JOIN cards c ON c.lexeme_id=l.id "
             "WHERE l.lang=? AND c.status IN ('learning','known') ORDER BY l.rank",
             (code,),
         ).fetchall()
@@ -418,7 +418,7 @@ def _learner_words(store: LanguageStore, code: str) -> list[dict]:
 def _common_words(store: LanguageStore, code: str, limit_rank: int) -> list[dict]:
     with store.connect() as conn:
         rows = conn.execute(
-            "SELECT word, rank, pos, data FROM lexemes WHERE lang=? AND rank<=? ORDER BY rank",
+            "SELECT word, rank, pos, data FROM shown_words WHERE lang=? AND rank<=? ORDER BY rank",
             (code, limit_rank),
         ).fetchall()
     return [dict(r) for r in rows]

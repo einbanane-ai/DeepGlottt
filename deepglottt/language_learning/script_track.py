@@ -79,12 +79,12 @@ def overview(store: LanguageStore) -> dict:
             )
         }
         mine = conn.execute(
-            "SELECT l.word, l.data, c.status FROM lexemes l JOIN cards c ON c.lexeme_id=l.id "
+            "SELECT l.word, l.data, c.status FROM shown_words l JOIN cards c ON c.lexeme_id=l.id "
             "WHERE l.lang='ja' AND l.pos!='kana' AND c.status IN ('learning','known') "
             "ORDER BY COALESCE(c.introduced_at, ''), l.rank"
         ).fetchall()
         upcoming = conn.execute(
-            "SELECT l.word FROM lexemes l LEFT JOIN cards c ON c.lexeme_id=l.id "
+            "SELECT l.word FROM shown_words l LEFT JOIN cards c ON c.lexeme_id=l.id "
             "WHERE l.lang='ja' AND l.pos!='kana' AND c.lexeme_id IS NULL ORDER BY l.rank LIMIT ?",
             (NEXT_WORDS,),
         ).fetchall()
@@ -155,7 +155,7 @@ def character(store: LanguageStore, char: str) -> dict:
     store.ensure_seeded("ja")
     with store.connect() as conn:
         rows = conn.execute(
-            "SELECT l.word, l.data, c.status FROM lexemes l LEFT JOIN cards c ON c.lexeme_id=l.id "
+            "SELECT l.word, l.data, c.status FROM shown_words l LEFT JOIN cards c ON c.lexeme_id=l.id "
             "WHERE l.lang='ja' AND l.word LIKE ? ORDER BY (c.status IN ('learning','known')) DESC, l.rank "
             "LIMIT ?",
             (f"%{char}%", WORDS_SHOWN),

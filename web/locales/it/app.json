@@ -7562,6 +7562,8 @@
   "anki.unmatched": "Non sono parole di questa lingua: {{n}}.",
   "anki.pastDeck": "Oltre il mazzo iniziale (avranno una carta propria): {{n}}",
   "anki.import": "Importa {{n}} parole",
+  "nsfw.title": "Mostra parole NSFW",
+  "nsfw.hint": "Parolacce e slang sessuale sono comuni, quindi sono nei mazzi. Se disattivate, restano nascoste ovunque; le parole già studiate mantengono i progressi.",
   "data.title": "I tuoi dati",
   "data.intro": "Ogni parola, ripasso, piano, lettura e voce di diario in un solo file. I PDF dei manuali non sono inclusi; puoi aggiungerli di nuovo.",
   "data.download": "Scarica un backup",

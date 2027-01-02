@@ -7534,6 +7534,8 @@
   "anki.unmatched": "Bu dilin kelimesi olmayanlar: {{n}}.",
   "anki.pastDeck": "Başlangıç destesinin dışında kalanlar (kendi kartlarını alır): {{n}}",
   "anki.import": "{{n}} kelimeyi içe aktar",
+  "nsfw.title": "NSFW kelimeleri göster",
+  "nsfw.hint": "Küfürler ve cinsel argo yaygın olduğu için destelerde yer alır. Kapalıyken her yerde gizli kalırlar; çalıştığınız kelimelerin ilerlemesi korunur.",
   "data.title": "Verileriniz",
   "data.intro": "Her kelime, tekrar, plan, okuma ve günlük girişi tek bir dosyada. Ders kitabı PDF'leri dahil değildir; onları yeniden ekleyebilirsiniz.",
   "data.download": "Yedek indirin",

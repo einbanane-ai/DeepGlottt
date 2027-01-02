@@ -7534,6 +7534,8 @@
   "anki.unmatched": "Nem ennek a nyelvnek a szavai: {{n}}.",
   "anki.pastDeck": "Az alapszókincsen túl (saját kártyát kapnak): {{n}}",
   "anki.import": "{{n}} szó importálása",
+  "nsfw.title": "NSFW szavak megjelenítése",
+  "nsfw.hint": "A káromkodások és a szexuális szleng gyakoriak, ezért szerepelnek a paklikban. Kikapcsolva mindenhol rejtve maradnak; a már tanult szavak megőrzik az előrehaladásukat.",
   "data.title": "Az Ön adatai",
   "data.intro": "Minden szó, ismétlés, terv, olvasmány és naplóbejegyzés egyetlen fájlban. A tankönyv-PDF-ek nincsenek benne; azokat újra hozzáadhatja.",
   "data.download": "Biztonsági mentés letöltése",

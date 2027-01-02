@@ -25,7 +25,7 @@ MIN_LAPSES = 2
 def _weak_words(store: LanguageStore, code: str) -> list[str]:
     with store.connect() as conn:
         rows = conn.execute(
-            "SELECT l.word FROM cards c JOIN lexemes l ON l.id=c.lexeme_id "
+            "SELECT l.word FROM shown_cards c JOIN deck_words l ON l.id=c.lexeme_id "
             "WHERE l.lang=? AND c.lapses>=? ORDER BY c.lapses DESC, c.last_review DESC LIMIT ?",
             (code, MIN_LAPSES, WEAK_WORDS_PER_LANGUAGE),
         ).fetchall()

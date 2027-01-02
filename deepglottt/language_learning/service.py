@@ -127,7 +127,7 @@ def overview(store: LanguageStore, tz_name: str | None = None) -> dict:
             **{
                 k: v
                 for k, v in store.learner().items()
-                if k in {"onboarded", "pet_name", "fluent", "desktop_pet"}
+                if k in {"onboarded", "pet_name", "fluent", "desktop_pet", "show_nsfw"}
             },
             "desktop_pet_offered": desktop_pet_offered(),
         },
@@ -138,7 +138,10 @@ def annotate_links(store: LanguageStore, words: list[dict]) -> list[dict]:
     """Add the learner's status to links that point at words in their other decks."""
     targets = [link["target"] for w in words for link in w.get("links", []) if link.get("target")]
     statuses = store.statuses(sorted(set(targets)))
+    hidden = store.hidden(targets)
     for word in words:
+        if hidden and word.get("links"):
+            word["links"] = [k for k in word["links"] if k.get("target") not in hidden]
         for link in word.get("links", []):
             if link.get("target"):
                 link["status"] = statuses.get(link["target"], "new")
@@ -338,7 +341,8 @@ def concepts(store: LanguageStore, query: str = "", offset: int = 0, limit: int 
     ids = [rows_id for row in rows for code, rows_id in row["words"].items() if code in active]
     statuses = store.statuses(ids)
     queued = store.is_queued(ids)
-    found = store.lexemes(ids)
+    hidden = store.hidden(ids)
+    found = {i: w for i, w in store.lexemes(ids).items() if i not in hidden}
     out = []
     for row in rows:
         words = {}
@@ -410,4 +414,5 @@ def study_concept(store: LanguageStore, concept: str) -> dict:
         raise KeyError("Concept not found.")
     active = {p["lang"] for p in store.profiles() if p["active"]}
     ids = [i for code, i in row["words"].items() if code in active]
-    return {"concept": concept, "queued": store.queue(ids)}
+    hidden = store.hidden(ids)
+    return {"concept": concept, "queued": store.queue([i for i in ids if i not in hidden])}

@@ -136,7 +136,7 @@ def _started(store: LanguageStore, code: str) -> list[dict]:
     marks = ",".join("?" * len(FUNCTION_POS))
     with store.connect() as conn:
         rows = conn.execute(
-            "SELECT l.id, l.lang, l.data, c.status FROM cards c JOIN lexemes l ON l.id=c.lexeme_id "
+            "SELECT l.id, l.lang, l.data, c.status FROM shown_cards c JOIN deck_words l ON l.id=c.lexeme_id "
             f"WHERE c.lang=? AND c.status IN ('learning', 'known') AND l.pos NOT IN ({marks}) "
             "ORDER BY l.rank",
             (code, *FUNCTION_POS),

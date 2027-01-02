@@ -379,6 +379,17 @@ def put_pet(payload: PetRequest):
     return update_pet(get_language_store(), payload.name, payload.desktop)
 
 
+class NsfwRequest(BaseModel):
+    show: bool
+
+
+@router.put("/nsfw")
+def put_nsfw(payload: NsfwRequest):
+    """Show crude and explicit words, or keep them (and their progress) out of sight."""
+    learner = get_language_store().update_learner({"show_nsfw": payload.show})
+    return {"show_nsfw": learner["show_nsfw"]}
+
+
 @router.get("/{lang}/placement")
 def placement(lang: str, fast: bool = False):
     from deepglottt.language_learning import refresh

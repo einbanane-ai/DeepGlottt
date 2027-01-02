@@ -71,7 +71,7 @@ def lookalikes(store: LanguageStore, code: str, limit: int = LOOKALIKES) -> list
     pos = ",".join("?" for _ in CONTENT_POS)
     with store.connect() as conn:
         rows = conn.execute(
-            "SELECT l.id, l.word, l.data, c.status FROM lexemes l "
+            "SELECT l.id, l.word, l.data, c.status FROM shown_words l "
             "LEFT JOIN cards c ON c.lexeme_id=l.id, json_each(l.data, '$.links') k "
             f"WHERE l.lang=? AND json_extract(k.value, '$.kind') IN ({kinds}) "
             f"AND json_extract(k.value, '$.lang') IN ({marks}) AND l.rank < 5000 "

@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 3.8" src="https://img.shields.io/badge/version-3.8-6084D2">
+  <img alt="Version 3.9" src="https://img.shields.io/badge/version-3.9-6084D2">
   <img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue">
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white">
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white">
@@ -137,6 +137,8 @@ in English.
   plan works back from it and fills the last four weeks with mock sections in the exam's format.
 - **Grammar compared across your languages:** each textbook lesson notes how its grammar compares with
   the languages you know ("Like Polish, German has cases, but only four"), from WALS facts.
+- **NSFW words are your choice:** swear words and sexual slang are in the decks because they're common,
+  but stay hidden until you turn them on.
 - **A word browser** to search by word or meaning and filter by progress or kind of connection.
 
 ### Learning with an AI tutor
@@ -269,7 +271,7 @@ flowchart LR
 
 ## Getting started
 
-The features above describe version 3.8. The ready-made apps are a little behind: 3.5 for Mac and 3.4
+The features above describe version 3.9. The ready-made apps are a little behind: 3.5 for Mac and 3.4
 for Linux. To get everything now, use the [server install](#server).
 
 ### On a Mac
@@ -424,6 +426,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for conventions (translations, routers, c
 | ✅ | **v3.6 Taught first:** the forms trainer explains a pattern and shows its tables before it asks, a Language menu in chat (what to talk about, which lessons, which language to answer in), Dutch as an answer language, and short review sessions tick themselves off in the study plan |
 | ✅ | **v3.7 One clear path:** five tabs instead of thirteen, with the textbook lessons as the core, talks and readings about your current lesson, an alphabet page for German, French, Polish and Dutch, and study plans that always include textbook lessons |
 | ✅ | **v3.8 A goal per language:** the study plan asks what you want from each language, so a trip that matters for one no longer shapes the others |
+| ✅ | **v3.9 Cleaner decks:** current meanings and decent example sentences on about 1,100 cards, and an NSFW setting: swear words and sexual slang stay hidden until you turn them on |
 
 Details, decisions and measured performance are in [DEEPGLOTTT.md](DEEPGLOTTT.md).
 

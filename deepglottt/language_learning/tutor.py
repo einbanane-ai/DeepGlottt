@@ -432,7 +432,7 @@ def practice_words(store: LanguageStore, code: str, limit: int = 12) -> list[str
     """Words the learner is working on now: learning cards, soonest due first."""
     with store.connect() as conn:
         rows = conn.execute(
-            "SELECT l.word FROM cards c JOIN lexemes l ON l.id=c.lexeme_id "
+            "SELECT l.word FROM shown_cards c JOIN deck_words l ON l.id=c.lexeme_id "
             "WHERE c.lang=? AND c.status='learning' ORDER BY c.due LIMIT ?",
             (code, limit),
         ).fetchall()

@@ -7576,6 +7576,8 @@
   "anki.unmatched": "To nie są słowa tego języka: {{n}}.",
   "anki.pastDeck": "Spoza talii podstawowej (dostaną własne karty): {{n}}",
   "anki.import": "Importuj słowa ({{n}})",
+  "nsfw.title": "Pokazuj słowa NSFW",
+  "nsfw.hint": "Wulgaryzmy i slang seksualny są częste, więc znajdują się w taliach. Po wyłączeniu są wszędzie ukryte; słowa już uczone zachowują postępy.",
   "data.title": "Twoje dane",
   "data.intro": "Każde słowo, powtórka, plan, tekst i wpis w dzienniku w jednym pliku. Nie ma w nim plików PDF podręczników; można je dodać ponownie.",
   "data.download": "Pobierz kopię zapasową",

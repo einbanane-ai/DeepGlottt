@@ -356,6 +356,17 @@ YEAR = re.compile(r"\b1[0-9]{3}\b")
 CITATION = re.compile(r"^(?:1[0-9]|20)\d\d\b.{0,20},|\bVerlag,|\bEm\. Querido|\(Haarlem 1|, chap\. \d|^Lothar Berg,")
 
 
+def mark_nsfw(row: dict, code: str) -> dict:
+    """Flag crude words, and crude side meanings of ordinary words, for the app's NSFW setting."""
+    if row["word"] in AUDIT["nsfw"].get(code, ()):
+        return {**row, "nsfw": True}
+    pieces = AUDIT["nsfw_meanings"].get(code, {}).get(row["word"], ())
+    glosses = [
+        {**g, "nsfw": True} if any(p in g["text"] for p in pieces) else g for g in row["glosses"]
+    ]
+    return {**row, "glosses": glosses} if pieces else row
+
+
 def suitable_example(text: str, source: str, code: str | None) -> bool:
     if "ſ" in text or CITATION.search(text):  # ſ: spelling from before modern print
         return False
@@ -797,6 +808,9 @@ def build(code: str, cache: Path, size: int, forms_out: dict | None = None) -> l
         if meanings := AUDIT["meanings"].get(code, {}).get(word):
             row = {**row, "pos": meanings[0]["pos"], "glosses": meanings,
                    "parts_of_speech": [meanings[0]["pos"]], "examples": []}  # fmt: skip
+            if row["pos"] != words[word]["pos"]:
+                row["forms"] = []
+        row = mark_nsfw(row, code)
         rows.append({"rank": len(rows) + 1, "freq": round(score * 1e6, 3), **row})
         if len(rows) >= size + len(kana):
             break

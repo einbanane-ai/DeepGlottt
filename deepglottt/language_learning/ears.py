@@ -23,7 +23,7 @@ import random
 import re
 
 from deepglottt.language_learning.languages import require_language
-from deepglottt.language_learning.store import LanguageStore
+from deepglottt.language_learning.store import LanguageStore, lexeme_id
 
 PAIRS_DIR = Path(__file__).parent / "data" / "pairs"
 SHADOW_SIZE = 8
@@ -94,7 +94,7 @@ def shadowing(store: LanguageStore, code: str, size: int = SHADOW_SIZE) -> dict:
     found: dict[str, dict] = {}
     with store.connect() as conn:
         rows = conn.execute(
-            "SELECT l.word, l.data FROM cards c JOIN lexemes l ON l.id=c.lexeme_id "
+            "SELECT l.word, l.data FROM shown_cards c JOIN deck_words l ON l.id=c.lexeme_id "
             "WHERE c.lang=? AND c.status IN ('learning', 'known') AND l.pos != 'kana' "
             "ORDER BY l.rank LIMIT 400",
             (code,),
@@ -221,7 +221,10 @@ def pair_set(
     chosen = contrast if contrast in pair_data(code) else listing[0]["id"]
     data = pair_data(code)[chosen]
     # Mostly common pairs: the first half of the list twice as likely.
-    pool = data["pairs"]
+    hidden = store.hidden([lexeme_id(code, p[i]) for p in data["pairs"] for i in (0, 3)])
+    pool = [
+        p for p in data["pairs"] if not {lexeme_id(code, p[0]), lexeme_id(code, p[3])} & hidden
+    ]
     weights = [2 if i < len(pool) // 2 else 1 for i in range(len(pool))]
     picked: list[list] = []
     seen: set[int] = set()

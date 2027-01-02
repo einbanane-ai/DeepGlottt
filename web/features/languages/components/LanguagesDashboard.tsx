@@ -23,6 +23,7 @@ const TodayPlan = dynamic(() => import('./TodayPlan'))
 const UpdateNotice = dynamic(() => import('./UpdateNotice'))
 const WordOfTheDay = dynamic(() => import('./WordOfTheDay'))
 const YourData = dynamic(() => import('./YourData'))
+const NsfwSetting = dynamic(() => import('./NsfwSetting'))
 
 const AUTO_START_KEY = 'deepglottt.autoStartMac'
 
@@ -394,6 +395,7 @@ export default function LanguagesDashboard() {
             ))}
           </div>
           <ActivityStrip overview={overview} />
+          <NsfwSetting show={overview.learner.show_nsfw ?? false} onChanged={() => load()} />
           <YourData onRestored={() => load()} />
         </div>
       ) : (

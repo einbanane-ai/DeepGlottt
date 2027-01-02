@@ -804,6 +804,15 @@ A review of the code, no new features.
   One shared text used to go into every language's prompt. `split_focus` moves a saved shared text to
   the languages or countries it names, or to all of them when it names none.
 
+### v3.9: Cleaner decks *(done 2027-01-01)*
+
+- [x] **Content audit** (`data/content_audit.json`, applied by `scripts/build_language_seed.py`): outdated
+  meanings, slurs and crude example sentences left the decks.
+- [x] **NSFW setting** (`learner.show_nsfw`, off by default; a switch on the dashboard). Crude words and
+  crude side meanings are flagged in the decks. Code that picks or shows words reads the views
+  `shown_words`, `shown_cards` and `deck_words` (`store.py`), not the tables. Progress on hidden words
+  is kept, and words the learner added themselves stay visible.
+
 ### Ideas (not scheduled)
 - Never: phone notifications or reminders outside the app (the learner doesn't want them).
 

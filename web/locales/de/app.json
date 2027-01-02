@@ -7534,6 +7534,8 @@
   "anki.unmatched": "Keine Wörter dieser Sprache: {{n}}.",
   "anki.pastDeck": "Jenseits des Grundwortschatzes (sie bekommen eigene Karten): {{n}}",
   "anki.import": "{{n}} Wörter importieren",
+  "nsfw.title": "NSFW-Wörter anzeigen",
+  "nsfw.hint": "Schimpfwörter und sexuelle Umgangssprache sind häufig und deshalb in den Wortlisten. Ausgeschaltet bleiben sie überall verborgen; bereits gelernte Wörter behalten ihren Fortschritt.",
   "data.title": "Deine Daten",
   "data.intro": "Jedes Wort, jede Wiederholung, jeder Plan, jeder Lesetext und jeder Tagebucheintrag in einer Datei. Lehrbuch-PDFs sind nicht dabei; du kannst sie wieder hinzufügen.",
   "data.download": "Sicherung herunterladen",

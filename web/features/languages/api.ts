@@ -104,7 +104,7 @@ export interface Badge {
 export interface Overview {
   badges?: Badge[]
   /** desktop_pet: the pet on the Mac desktop; null until setup has asked. */
-  learner: { onboarded: boolean; pet_name: string; fluent: string[]; desktop_pet?: boolean | null; desktop_pet_offered?: boolean }
+  learner: { onboarded: boolean; pet_name: string; fluent: string[]; desktop_pet?: boolean | null; desktop_pet_offered?: boolean; show_nsfw?: boolean }
   languages: LanguageSummary[]
   totals: { due: number; new_available: number; reviews_today: number }
   activity: { days: { date: string; by_lang: Partial<Record<LangCode, number>> }[]; streak: number; studied_today: boolean }
@@ -358,6 +358,11 @@ export function saveSetup(body: {
   desktop_pet?: boolean
 }): Promise<SetupState> {
   return json('/setup', { method: 'PUT', body: JSON.stringify(body) })
+}
+
+/** Show crude and explicit words, or hide them everywhere (their progress is kept). */
+export function setShowNsfw(show: boolean): Promise<{ show_nsfw: boolean }> {
+  return json('/nsfw', { method: 'PUT', body: JSON.stringify({ show }) })
 }
 
 /** Rename the pet, or turn the desktop pet (Mac app) on or off. */

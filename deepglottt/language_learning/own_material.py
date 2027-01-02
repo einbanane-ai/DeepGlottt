@@ -161,7 +161,7 @@ class Resolver:
         self.deck_forms = _deck_forms(code)
         with store.connect() as conn:
             rows = conn.execute(
-                "SELECT l.id, l.word, l.rank, l.pos, l.data, c.status FROM lexemes l "
+                "SELECT l.id, l.word, l.rank, l.pos, l.data, c.status FROM deck_words l "
                 "LEFT JOIN cards c ON c.lexeme_id=l.id WHERE l.lang=? AND l.pos!='kana'",
                 (code,),
             ).fetchall()

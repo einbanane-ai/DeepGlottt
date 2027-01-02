@@ -7534,6 +7534,8 @@
   "anki.unmatched": "Not words of this language: {{n}}.",
   "anki.pastDeck": "Past the starter deck (they get their own cards): {{n}}",
   "anki.import": "Import {{n}} words",
+  "nsfw.title": "Show NSFW words",
+  "nsfw.hint": "Swear words and sexual slang are common, so they're in the decks. Off, they stay hidden everywhere; words you've already studied keep their progress.",
   "data.title": "Your data",
   "data.intro": "Every word, review, plan, reading and journal entry in one file. Textbook PDFs aren't in it; you can add them again.",
   "data.download": "Download a backup",

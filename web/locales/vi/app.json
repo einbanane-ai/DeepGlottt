@@ -7534,6 +7534,8 @@
   "anki.unmatched": "Không phải từ của ngôn ngữ này: {{n}}.",
   "anki.pastDeck": "Ngoài bộ từ cơ bản (có thẻ riêng): {{n}}",
   "anki.import": "Nhập {{n}} từ",
+  "nsfw.title": "Hiện từ NSFW",
+  "nsfw.hint": "Từ chửi thề và tiếng lóng tình dục khá phổ biến nên có trong bộ từ. Khi tắt, chúng được ẩn ở mọi nơi; các từ đã học vẫn giữ tiến độ.",
   "data.title": "Dữ liệu của bạn",
   "data.intro": "Mọi từ, lượt ôn, kế hoạch, bài đọc và nhật ký trong một tệp. Không gồm các tệp PDF giáo trình; bạn có thể thêm lại sau.",
   "data.download": "Tải bản sao lưu",

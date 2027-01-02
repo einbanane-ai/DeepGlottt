@@ -222,7 +222,7 @@ def due_per_day(store: LanguageStore, code: str) -> float:
     until = datetime.now(UTC) + timedelta(days=FORECAST_DAYS)
     with store.connect() as conn:
         count = conn.execute(
-            "SELECT COUNT(*) FROM cards WHERE lang=? AND status='learning' AND due IS NOT NULL "
+            "SELECT COUNT(*) FROM shown_cards WHERE lang=? AND status='learning' AND due IS NOT NULL "
             "AND due<=?",
             (code, until.isoformat()),
         ).fetchone()[0]

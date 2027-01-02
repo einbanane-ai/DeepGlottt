@@ -1,5 +1,5 @@
 {
-  "fingerprint": "6630ce25f2e28e924fcfc05c1fd93cfe6403f01b0b19ffa63d55f4012f036774",
+  "fingerprint": "ad51ab9c0cb4806416cf29c2a434c43822ccbe242df2e6194252af4c6a7e437b",
   "routers": {
     "deepglottt.api.routers.auth:router": [
       {
@@ -911,6 +911,14 @@
       {
         "path": "/pet",
         "name": "put_pet",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/nsfw",
+        "name": "put_nsfw",
         "kind": "http",
         "methods": [
           "PUT"

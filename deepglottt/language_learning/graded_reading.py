@@ -85,13 +85,13 @@ def vocabulary(
     """(words the learner has started, most frequent first; the next unseen deck words)."""
     with store.connect() as conn:
         known = conn.execute(
-            "SELECT l.word FROM cards c JOIN lexemes l ON l.id=c.lexeme_id "
+            "SELECT l.word FROM shown_cards c JOIN deck_words l ON l.id=c.lexeme_id "
             "WHERE c.lang=? AND c.status IN ('learning', 'known') AND l.pos != 'kana' "
             "ORDER BY l.rank LIMIT ?",
             (code, known_limit),
         ).fetchall()
         fresh = conn.execute(
-            "SELECT l.word FROM lexemes l LEFT JOIN cards c ON c.lexeme_id=l.id "
+            "SELECT l.word FROM shown_words l LEFT JOIN cards c ON c.lexeme_id=l.id "
             "WHERE l.lang=? AND c.lexeme_id IS NULL AND l.pos != 'kana' AND l.rank < 100000 "
             "ORDER BY l.rank LIMIT ?",
             (code, new_limit),

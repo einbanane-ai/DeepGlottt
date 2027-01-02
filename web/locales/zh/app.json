@@ -7534,6 +7534,8 @@
   "anki.unmatched": "不是该语言的单词：{{n}}。",
   "anki.pastDeck": "基础词库之外（将单独建卡）：{{n}}",
   "anki.import": "导入 {{n}} 个单词",
+  "nsfw.title": "显示 NSFW 单词",
+  "nsfw.hint": "脏话和性俚语很常见，所以词库里有。关闭时它们在所有地方都隐藏；已学过的单词会保留进度。",
   "data.title": "你的数据",
   "data.intro": "所有单词、复习、计划、阅读和日记都在一个文件里。不包括教材 PDF，可以之后重新添加。",
   "data.download": "下载备份",

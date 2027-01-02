@@ -8449,6 +8449,8 @@
   "anki.unmatched": "Pas des mots de cette langue : {{n}}.",
   "anki.pastDeck": "Au-delà du paquet de départ (ils ont leur propre carte) : {{n}}",
   "anki.import": "Importer {{n}} mots",
+  "nsfw.title": "Afficher les mots NSFW",
+  "nsfw.hint": "Les gros mots et l'argot sexuel sont courants, ils font donc partie des listes. Désactivés, ils restent cachés partout ; les mots déjà étudiés gardent leur progression.",
   "data.title": "Vos données",
   "data.intro": "Chaque mot, révision, plan, lecture et entrée de journal dans un seul fichier. Les PDF de manuels n'y sont pas ; vous pouvez les ajouter à nouveau.",
   "data.download": "Télécharger une sauvegarde",

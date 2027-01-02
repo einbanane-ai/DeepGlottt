@@ -1,5 +1,5 @@
 {
-  "about": "Example sentences left out of the decks after reading them (explicit, demeaning, cruel, or a provocation rather than an example), matched by a piece of their text, and sentences written for cards that had only unsuitable ones. \"skip_meanings\" are slurs and demeaning side meanings; \"meanings\" replace entries where Wiktionary lists the everyday word elsewhere (names, prefixes). Used by scripts/build_language_seed.py.",
+  "about": "Example sentences left out of the decks after reading them (explicit, demeaning, cruel, or a provocation rather than an example), matched by a piece of their text, and sentences written for cards that had only unsuitable ones. \"skip_meanings\" are slurs and demeaning side meanings; \"meanings\" replace entries where Wiktionary lists the everyday word elsewhere (names, prefixes). Used by scripts/build_language_seed.py. \"nsfw\" are crude or explicit words and \"nsfw_meanings\" crude side meanings of ordinary words: both are hidden until the learner turns on \"Show NSFW words\". Neutral words (body parts, sexuality, news vocabulary) are not in it.",
   "skip": {
     "de": [
       "Israel begeht im Gazastreifen",
@@ -18,7 +18,8 @@
       "deutschen Gangster",
       "ewige Jude",
       "Wasser lassen",
-      "Bitterer Hass erfüllte"
+      "Bitterer Hass erfüllte",
+      "Schlagzeugtechniker"
     ],
     "fr": [
       "Hitler voulait la guerre",
@@ -224,6 +225,198 @@
           ],
           "pos": "particle"
         }
+      ],
+      "江戸": [
+        {
+          "text": "Edo (the old name of Tokyo)",
+          "tags": [],
+          "pos": "noun"
+        }
+      ]
+    },
+    "de": {
+      "Französisch": [
+        {
+          "text": "French (language)",
+          "tags": [],
+          "pos": "noun"
+        }
+      ],
+      "Johannes": [
+        {
+          "text": "John (male given name)",
+          "tags": [],
+          "pos": "noun"
+        }
+      ]
+    }
+  },
+  "nsfw": {
+    "de": [
+      "geil",
+      "Scheiß",
+      "ficken",
+      "Arsch",
+      "Scheiße",
+      "scheiße",
+      "Arschloch"
+    ],
+    "fr": [
+      "merde",
+      "putain",
+      "foutre",
+      "con",
+      "cul",
+      "gueuler",
+      "chier",
+      "robert",
+      "baiser",
+      "bordel",
+      "connerie",
+      "pute",
+      "connard"
+    ],
+    "pl": [
+      "de",
+      "kurwa",
+      "dupa",
+      "chuj",
+      "gówno",
+      "pierdolić",
+      "kurde",
+      "jebać",
+      "zajebisty",
+      "suka",
+      "cholernie",
+      "dziwka",
+      "zajebiście"
+    ],
+    "ja": [
+      "エッチ",
+      "エロ",
+      "くそ",
+      "野郎",
+      "セフレ",
+      "オナニー",
+      "糞",
+      "巨乳",
+      "ホモ",
+      "おっぱい"
+    ],
+    "nl": [
+      "geil",
+      "neuken",
+      "kont",
+      "shit",
+      "lullen",
+      "hoer",
+      "kutten",
+      "tiet",
+      "slet",
+      "vingeren"
+    ]
+  },
+  "nsfw_meanings": {
+    "de": {
+      "Schwanz": [
+        "cock, dick",
+        "prick, dickhead"
+      ],
+      "heiß": [
+        "horny"
+      ],
+      "Mist": [
+        "crap, bullshit"
+      ],
+      "Bock": [
+        "lecherous"
+      ],
+      "Haufen": [
+        "feces, turd"
+      ],
+      "Sack": [
+        "prick; sod"
+      ]
+    },
+    "fr": {
+      "venir": [
+        "to cum"
+      ],
+      "chaud": [
+        "horny"
+      ],
+      "chiner": [
+        "take the piss"
+      ],
+      "membre": [
+        "member, penis"
+      ]
+    },
+    "pl": {
+      "mały": [
+        "penis"
+      ],
+      "cholera": [
+        "mildly vulgar"
+      ],
+      "jajo": [
+        "mildly vulgar"
+      ],
+      "ptak": [
+        "wang, willy"
+      ],
+      "kupa": [
+        "poo, poop"
+      ],
+      "laska": [
+        "blowjob"
+      ],
+      "pieprzyć": [
+        "to talk bullshit",
+        "to fuck"
+      ],
+      "towar": [
+        "sexually attractive"
+      ],
+      "cycek": [
+        "tit, nipple"
+      ]
+    },
+    "ja": {
+      "息子": [
+        "penis"
+      ],
+      "美味しい": [
+        "sexually attractive"
+      ]
+    },
+    "nl": {
+      "komen": [
+        "orgasm"
+      ],
+      "lid": [
+        "member, penis"
+      ],
+      "gat": [
+        "arsehole"
+      ],
+      "ballen": [
+        "to fuck"
+      ],
+      "beurt": [
+        "(vulgar)"
+      ],
+      "vuil": [
+        "obscene, lewd"
+      ],
+      "doos": [
+        "vagina"
+      ],
+      "mars": [
+        "ass, arse"
+      ],
+      "noot": [
+        "testicle"
       ]
     }
   }

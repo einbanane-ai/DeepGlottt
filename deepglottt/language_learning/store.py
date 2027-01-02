@@ -45,7 +45,9 @@ CREATE TABLE IF NOT EXISTS lexemes (
     word TEXT NOT NULL,
     rank INTEGER NOT NULL,
     pos TEXT NOT NULL,
-    data TEXT NOT NULL
+    data TEXT NOT NULL,
+    nsfw INTEGER NOT NULL DEFAULT 0,  -- a crude or explicit word
+    clean TEXT                        -- data without crude side meanings, when it has any
 );
 CREATE INDEX IF NOT EXISTS lexemes_lang_rank ON lexemes(lang, rank);
 CREATE TABLE IF NOT EXISTS cards (
@@ -153,6 +155,41 @@ CREATE INDEX IF NOT EXISTS mistakes_lang_time ON mistakes(lang, created_at);
 """
 
 
+# NSFW words stay out of sight until the learner turns them on ("show_nsfw"). Whatever picks or
+# shows words reads these views instead of the tables: deck_words has every word, without its
+# crude side meanings; shown_words and shown_cards leave NSFW words out as well. A word the
+# learner added (from a text, a concept, Anki) is their choice and stays.
+VIEWS = """
+CREATE INDEX IF NOT EXISTS lexemes_nsfw ON lexemes(id) WHERE nsfw=1;
+DROP VIEW IF EXISTS shown_cards;
+DROP VIEW IF EXISTS shown_words;
+DROP VIEW IF EXISTS deck_words;
+CREATE VIEW deck_words AS
+    SELECT id, lang, word, rank, pos, nsfw, CASE
+        WHEN clean IS NULL
+            OR EXISTS (SELECT 1 FROM learner WHERE key='show_nsfw' AND value='true') THEN data
+        ELSE clean END AS data
+    FROM lexemes;
+CREATE VIEW shown_words AS
+    SELECT * FROM deck_words w WHERE nsfw=0
+        OR EXISTS (SELECT 1 FROM learner WHERE key='show_nsfw' AND value='true')
+        OR EXISTS (SELECT 1 FROM queued WHERE lexeme_id=w.id);
+CREATE VIEW shown_cards AS
+    SELECT * FROM cards c
+    WHERE NOT EXISTS (SELECT 1 FROM lexemes WHERE id=c.lexeme_id AND nsfw=1)
+        OR EXISTS (SELECT 1 FROM learner WHERE key='show_nsfw' AND value='true')
+        OR EXISTS (SELECT 1 FROM queued WHERE lexeme_id=c.lexeme_id);
+"""
+
+
+def without_nsfw(row: dict) -> dict | None:
+    """A deck row without its crude side meanings and examples; None when it has none."""
+    parts = {k: [x for x in row.get(k) or [] if not x.get("nsfw")] for k in ("glosses", "examples")}
+    if all(len(kept) == len(row.get(k) or []) for k, kept in parts.items()):
+        return None
+    return {**row, **parts}
+
+
 def now_utc() -> datetime:
     return datetime.now(UTC)
 
@@ -204,6 +241,11 @@ class LanguageStore:
             columns = {r["name"] for r in conn.execute("PRAGMA table_info(courses)")}
             if "note" not in columns:  # progress while a book is read, e.g. "page 40 of 164"
                 conn.execute("ALTER TABLE courses ADD COLUMN note TEXT")
+            columns = {r["name"] for r in conn.execute("PRAGMA table_info(lexemes)")}
+            if "nsfw" not in columns:
+                conn.execute("ALTER TABLE lexemes ADD COLUMN nsfw INTEGER NOT NULL DEFAULT 0")
+                conn.execute("ALTER TABLE lexemes ADD COLUMN clean TEXT")
+            conn.executescript(VIEWS)
             _default_profiles(conn)
             # Words an earlier Anki import marked as started without a due date never came up.
             conn.execute(
@@ -245,9 +287,11 @@ class LanguageStore:
                 rows = [json.loads(line) for line in handle]
             # Upsert keeps ids stable, so existing cards survive a seed refresh.
             conn.executemany(
-                """INSERT INTO lexemes(id, lang, word, rank, pos, data) VALUES (?,?,?,?,?,?)
+                """INSERT INTO lexemes(id, lang, word, rank, pos, data, nsfw, clean)
+                   VALUES (?,?,?,?,?,?,?,?)
                    ON CONFLICT(id) DO UPDATE SET word=excluded.word, rank=excluded.rank,
-                     pos=excluded.pos, data=excluded.data""",
+                     pos=excluded.pos, data=excluded.data, nsfw=excluded.nsfw,
+                     clean=excluded.clean""",
                 [
                     (
                         lexeme_id(code, r.get("key") or r["word"]),
@@ -256,6 +300,8 @@ class LanguageStore:
                         r["rank"],
                         r["pos"],
                         json.dumps(r, ensure_ascii=False),
+                        int(bool(r.get("nsfw"))),
+                        json.dumps(clean, ensure_ascii=False) if (clean := without_nsfw(r)) else None,
                     )
                     for r in rows
                 ],
@@ -324,7 +370,7 @@ class LanguageStore:
                 part = ids[start : start + 500]
                 rows = conn.execute(
                     "SELECT l.*, c.status, c.state, c.step, c.stability, c.difficulty, c.due, "
-                    "c.last_review, c.introduced_at, c.reps, c.lapses FROM lexemes l "
+                    "c.last_review, c.introduced_at, c.reps, c.lapses FROM deck_words l "
                     "LEFT JOIN cards c ON c.lexeme_id=l.id "
                     f"WHERE l.id IN ({','.join('?' * len(part))})",
                     part,
@@ -336,16 +382,28 @@ class LanguageStore:
         with self.connect() as conn:
             row = conn.execute(
                 "SELECT l.*, c.status, c.state, c.step, c.stability, c.difficulty, c.due, c.last_review, "
-                "c.introduced_at, c.reps, c.lapses FROM lexemes l LEFT JOIN cards c ON c.lexeme_id=l.id WHERE l.id=?",
+                "c.introduced_at, c.reps, c.lapses FROM deck_words l LEFT JOIN cards c ON c.lexeme_id=l.id WHERE l.id=?",
                 (lexeme_id_,),
             ).fetchone()
         return word_dict(row) if row else None
+
+    def hidden(self, ids: list[str]) -> set[str]:
+        """Which of these are NSFW words the learner doesn't see."""
+        if not ids:
+            return set()
+        with self.connect() as conn:
+            rows = conn.execute(
+                "SELECT id FROM lexemes WHERE nsfw=1 AND id IN (SELECT value FROM json_each(?)) "
+                "AND id NOT IN (SELECT id FROM shown_words WHERE nsfw=1)",
+                (json.dumps(ids),),
+            ).fetchall()
+        return {r["id"] for r in rows}
 
     def due_cards(self, code: str, now: datetime, limit: int) -> list[dict]:
         with self.connect() as conn:
             rows = conn.execute(
                 "SELECT l.*, c.status, c.state, c.step, c.stability, c.difficulty, c.due, c.last_review, "
-                "c.introduced_at, c.reps, c.lapses FROM cards c JOIN lexemes l ON l.id=c.lexeme_id "
+                "c.introduced_at, c.reps, c.lapses FROM shown_cards c JOIN deck_words l ON l.id=c.lexeme_id "
                 "WHERE c.lang=? AND c.status='learning' AND c.due<=? ORDER BY c.due LIMIT ?",
                 (code, iso(now), limit),
             ).fetchall()
@@ -356,7 +414,7 @@ class LanguageStore:
             return []
         with self.connect() as conn:
             rows = conn.execute(
-                "SELECT l.*, q.lexeme_id IS NOT NULL AS queued FROM lexemes l "
+                "SELECT l.*, q.lexeme_id IS NOT NULL AS queued FROM shown_words l "
                 "LEFT JOIN cards c ON c.lexeme_id=l.id "
                 "LEFT JOIN queued q ON q.lexeme_id=l.id "
                 "WHERE l.lang=? AND c.lexeme_id IS NULL "
@@ -369,7 +427,7 @@ class LanguageStore:
         """Unstarted common words that carry an English cognate link, by rank."""
         with self.connect() as conn:
             rows = conn.execute(
-                "SELECT l.* FROM lexemes l LEFT JOIN cards c ON c.lexeme_id=l.id "
+                "SELECT l.* FROM shown_words l LEFT JOIN cards c ON c.lexeme_id=l.id "
                 "WHERE l.lang=? AND c.lexeme_id IS NULL AND l.rank<=? AND EXISTS ("
                 "SELECT 1 FROM json_each(l.data, '$.links') k "
                 "WHERE json_extract(k.value,'$.lang')='en' "
@@ -423,12 +481,12 @@ class LanguageStore:
         clause = " AND ".join(where)
         with self.connect() as conn:
             total = conn.execute(
-                f"SELECT COUNT(*) FROM lexemes l LEFT JOIN cards c ON c.lexeme_id=l.id WHERE {clause}",
+                f"SELECT COUNT(*) FROM shown_words l LEFT JOIN cards c ON c.lexeme_id=l.id WHERE {clause}",
                 params,
             ).fetchone()[0]
             rows = conn.execute(
                 "SELECT l.*, c.status, c.state, c.step, c.stability, c.difficulty, c.due, c.last_review, "
-                "c.introduced_at, c.reps, c.lapses FROM lexemes l LEFT JOIN cards c ON c.lexeme_id=l.id "
+                "c.introduced_at, c.reps, c.lapses FROM shown_words l LEFT JOIN cards c ON c.lexeme_id=l.id "
                 f"WHERE {clause} ORDER BY {order} LIMIT ? OFFSET ?",
                 (*params, *order_params, limit, offset),
             ).fetchall()
@@ -657,6 +715,7 @@ class LanguageStore:
         data.setdefault("pet_name", "Glotti")
         # The desktop pet in the Mac app: None until setup has asked, then True / False.
         data.setdefault("desktop_pet", None)
+        data.setdefault("show_nsfw", False)
         return data
 
     def update_learner(self, changes: dict) -> dict:
@@ -665,12 +724,15 @@ class LanguageStore:
                 "INSERT OR REPLACE INTO learner(key, value) VALUES (?, ?)",
                 [(k, json.dumps(v, ensure_ascii=False)) for k, v in changes.items()],
             )
+        if "show_nsfw" in changes:
+            with self._lock:
+                self._link_counts.clear()
         return self.learner()
 
     def words_in_rank_range(self, code: str, first: int, last: int) -> list[dict]:
         with self.connect() as conn:
             rows = conn.execute(
-                "SELECT l.* FROM lexemes l WHERE l.lang=? AND l.rank BETWEEN ? AND ? ORDER BY l.rank",
+                "SELECT l.* FROM shown_words l WHERE l.lang=? AND l.rank BETWEEN ? AND ? ORDER BY l.rank",
                 (code, first, last),
             ).fetchall()
         return [word_dict(r) for r in rows]
@@ -680,7 +742,7 @@ class LanguageStore:
         with self.connect() as conn:
             cursor = conn.execute(
                 "INSERT INTO cards(lexeme_id, lang, status, introduced_at) "
-                "SELECT l.id, l.lang, 'known', ? FROM lexemes l "
+                "SELECT l.id, l.lang, 'known', ? FROM shown_words l "
                 "LEFT JOIN cards c ON c.lexeme_id=l.id "
                 "WHERE l.lang=? AND l.rank BETWEEN ? AND ? AND c.lexeme_id IS NULL",
                 # A fixed old date: words known from the intro test must not use up
@@ -803,7 +865,7 @@ class LanguageStore:
                         "SELECT json_extract(k.value, '$.kind') AS kind, "
                         "COUNT(DISTINCT l.id) AS n, COUNT(DISTINCT CASE WHEN "
                         "json_extract(k.value, '$.same')=1 THEN l.id END) AS same "
-                        "FROM lexemes l, json_each(l.data, '$.links') k "
+                        "FROM shown_words l, json_each(l.data, '$.links') k "
                         "WHERE l.lang=? GROUP BY kind",
                         (code,),
                     ).fetchall()
@@ -836,7 +898,7 @@ class LanguageStore:
         marks = ",".join("?" for _ in ids)
         with self.connect() as conn:
             rows = conn.execute(
-                f"SELECT lexeme_id, due FROM cards WHERE status='learning' AND lexeme_id IN ({marks})",
+                f"SELECT lexeme_id, due FROM shown_cards WHERE status='learning' AND lexeme_id IN ({marks})",
                 ids,
             ).fetchall()
         return {r["lexeme_id"]: r["due"] for r in rows}
@@ -878,6 +940,12 @@ class LanguageStore:
                     for ident, status, state in rows
                 ],  # fmt: skip
             )
+            # Words the learner brought along are their choice: NSFW ones stay visible.
+            conn.executemany(
+                "INSERT OR IGNORE INTO queued(lexeme_id, queued_at) "
+                "SELECT id, ? FROM lexemes WHERE id=? AND nsfw=1",
+                [(iso(now_utc()), ident) for ident, _, _ in rows],
+            )
 
     def started_count(self, code: str) -> int:
         with self.connect() as conn:
@@ -889,7 +957,7 @@ class LanguageStore:
     def due_count(self, code: str, now: datetime) -> int:
         with self.connect() as conn:
             return conn.execute(
-                "SELECT COUNT(*) FROM cards WHERE lang=? AND status='learning' AND due<=?",
+                "SELECT COUNT(*) FROM shown_cards WHERE lang=? AND status='learning' AND due<=?",
                 (code, iso(now)),
             ).fetchone()[0]
 
@@ -989,23 +1057,23 @@ class LanguageStore:
         with self.connect() as conn:
             q = lambda sql, *p: conn.execute(sql, p).fetchone()[0]  # noqa: E731
             return {
-                "total_words": q("SELECT COUNT(*) FROM lexemes WHERE lang=?", code),
+                "total_words": q("SELECT COUNT(*) FROM shown_words WHERE lang=?", code),
                 "due": q(
-                    "SELECT COUNT(*) FROM cards WHERE lang=? AND status='learning' AND due<=?",
+                    "SELECT COUNT(*) FROM shown_cards WHERE lang=? AND status='learning' AND due<=?",
                     code,
                     iso(now),
                 ),
                 "learning": q(
-                    "SELECT COUNT(*) FROM cards WHERE lang=? AND status='learning'", code
+                    "SELECT COUNT(*) FROM shown_cards WHERE lang=? AND status='learning'", code
                 ),
                 "mature": q(
-                    "SELECT COUNT(*) FROM cards WHERE lang=? AND status='learning' AND stability>=21",
+                    "SELECT COUNT(*) FROM shown_cards WHERE lang=? AND status='learning' AND stability>=21",
                     code,
                 ),
-                "known": q("SELECT COUNT(*) FROM cards WHERE lang=? AND status='known'", code),
-                "skipped": q("SELECT COUNT(*) FROM cards WHERE lang=? AND status='skipped'", code),
+                "known": q("SELECT COUNT(*) FROM shown_cards WHERE lang=? AND status='known'", code),
+                "skipped": q("SELECT COUNT(*) FROM shown_cards WHERE lang=? AND status='skipped'", code),
                 "new_today": q(
-                    "SELECT COUNT(*) FROM cards WHERE lang=? AND status!='skipped' AND introduced_at>=?",
+                    "SELECT COUNT(*) FROM shown_cards WHERE lang=? AND status!='skipped' AND introduced_at>=?",
                     code,
                     iso(day_start),
                 ),
@@ -1041,7 +1109,7 @@ class LanguageStore:
     def upcoming(self, code: str, now: datetime, until: datetime) -> list[datetime]:
         with self.connect() as conn:
             rows = conn.execute(
-                "SELECT due FROM cards WHERE lang=? AND status='learning' AND due>? AND due<=?",
+                "SELECT due FROM shown_cards WHERE lang=? AND status='learning' AND due>? AND due<=?",
                 (code, iso(now), iso(until)),
             ).fetchall()
         return [parse(r["due"]) for r in rows]

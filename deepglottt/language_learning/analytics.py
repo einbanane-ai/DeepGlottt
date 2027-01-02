@@ -152,7 +152,7 @@ def growth(conn: sqlite3.Connection, code: str, today: date, tz) -> dict:
 def forecast(conn: sqlite3.Connection, code: str, now: datetime, tz) -> dict:
     today = now.astimezone(tz).date()
     rows = conn.execute(
-        "SELECT due FROM cards WHERE lang=? AND status='learning' AND due IS NOT NULL", (code,)
+        "SELECT due FROM shown_cards WHERE lang=? AND status='learning' AND due IS NOT NULL", (code,)
     ).fetchall()
     per_day: Counter = Counter()
     overdue = 0

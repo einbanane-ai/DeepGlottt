@@ -7562,6 +7562,8 @@
   "anki.unmatched": "Não são palavras deste idioma: {{n}}.",
   "anki.pastDeck": "Além do baralho inicial (ganham cartões próprios): {{n}}",
   "anki.import": "Importar {{n}} palavras",
+  "nsfw.title": "Mostrar palavras NSFW",
+  "nsfw.hint": "Palavrões e gírias sexuais são comuns, por isso estão nos baralhos. Desativadas, ficam ocultas em todo lugar; as palavras já estudadas mantêm o progresso.",
   "data.title": "Seus dados",
   "data.intro": "Cada palavra, revisão, plano, leitura e entrada do diário em um só arquivo. Os PDFs dos livros didáticos não estão incluídos; você pode adicioná-los de novo.",
   "data.download": "Baixar um backup",
