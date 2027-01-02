@@ -32,9 +32,10 @@ v0.4 seeds first.
 | `apps/desktop/` | DeepGlottt for Mac (Tauri): the whole app on one computer, set up by a few questions |
 | `apps/mac/` | DeepGlottt.app (companion for a server): the app window, the model + Claude bridge while it's open, and Glotti, the desktop pet (stays when the window closes, if it's on) |
 | `deploy/pi/` | Docker Compose for the Raspberry Pi |
-| `docs/polyglott/` | The Polyglott spec, kept under its MIT license |
+| `docs/` | The website, served by GitHub Pages from `main` |
+| `third_party/polyglott/` | The Polyglott spec, kept under its MIT license |
 
-Git: private repo `einbanane-ai/DeepGlottt`, working branch `develop`.
+Git: public repo `einbanane-ai/DeepGlottt`, one branch, `main`.
 
 ## Roadmap
 
@@ -871,7 +872,7 @@ ssh user@raspberrypi.local 'cd ~/deepglottt && docker compose -f deploy/pi/compo
 ## Licensing
 
 - The application code is under the Apache License 2.0 (`LICENSE`).
-- Polyglott material in `docs/polyglott/` keeps its MIT `LICENSE` file.
+- Polyglott material in `third_party/polyglott/` keeps its MIT `LICENSE` file.
 - Seed vocabulary (`deepglottt/language_learning/data/seed/`) is derived from Wiktionary and is CC BY-SA 4.0;
   see `deepglottt/language_learning/data/README.md`.
 - Grammar facts (`deepglottt/language_learning/data/wals_facts.json`) come from WALS Online (Dryer &

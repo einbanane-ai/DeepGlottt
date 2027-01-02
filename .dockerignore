@@ -18,6 +18,7 @@
 *.md
 !README.md
 docs/
+third_party/
 
 # ============================================
 # Python

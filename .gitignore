@@ -9,7 +9,6 @@
 data/
 /multi-user/
 # Keep obsolete local notes and downloaded references out of the repository.
-/docs/
 /docs-for-use/
 /docs-for-user/
 /design-qa.md
@@ -296,9 +295,6 @@ dmypy.json
 # DeepGlottt: bundled seed vocabulary is source, not runtime data
 !deepglottt/language_learning/data/
 !deepglottt/language_learning/data/**
-!/docs/
-/docs/*
-!/docs/polyglott/
 
 # Desktop app build output
 /apps/desktop/src-tauri/target/

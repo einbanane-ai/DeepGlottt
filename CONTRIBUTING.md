@@ -25,7 +25,7 @@ cd web && npm ci && npm run dev
 
 ## Conventions
 
-- **Branches:** work on a topic branch off `develop` and open a pull request into `develop`.
+- **Branches:** work on a topic branch off `main` and open a pull request into `main`.
 - **Translations:** every new UI string goes into all 13 locales in `web/locales/*/app.json`. The keys
   are the English source strings. Keep each locale's register (for example *vous* in French, *Ön* in
   Hungarian).

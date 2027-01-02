@@ -1,4 +1,4 @@
-"""Build the website demo deck: site/demo/words.json.
+"""Build the website demo deck: docs/demo/words.json.
 
 A dozen real cards per language from the starter decks, with the connections the app makes
 (English look-alikes, words shared with your other languages, false friends). Favours nouns,
@@ -21,7 +21,7 @@ from deepglottt.language_learning.languages import LANGUAGES, article_for
 from deepglottt.language_learning.store import LanguageStore
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "site" / "demo" / "words.json"
+OUT = ROOT / "docs" / "demo" / "words.json"
 CODES = ["de", "fr", "pl", "ja", "nl"]
 PER_LANGUAGE = 12
 CONTENT = {"noun", "verb", "adj"}

@@ -11,4 +11,4 @@ expect. You'll get a reply within a week.
 
 ## Supported versions
 
-Only the latest release on `develop` receives fixes.
+Only the latest release on `main` receives fixes.

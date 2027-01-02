@@ -418,7 +418,7 @@ export default function AboutSettingsPage() {
         <ResourceRow
           title={t("Documentation")}
           description={t("Installation, configuration, and guides")}
-          href="https://github.com/einbanane-ai/DeepGlottt/blob/develop/DEEPGLOTTT.md"
+          href="https://github.com/einbanane-ai/DeepGlottt/blob/main/DEEPGLOTTT.md"
           icon={<ArrowUpRight className="h-4 w-4" />}
         />
       </SettingSection>
